@@ -35,7 +35,7 @@
         "line": 6,
         "column": 5,
         "length": 9,
-        "masked": "•••••678Z",
+        "masked": "•••••••••",
         "evidence": "confirmed",
         "confidence": 1.0,
         "validators_passed": [
@@ -105,7 +105,7 @@
         "line": 11,
         "column": 7,
         "length": 20,
-        "masked": "•••.•••••@•••••le.pt",
+        "masked": "•••.•••••@•••••••.••",
         "evidence": "pattern",
         "confidence": 1.0,
         "validators_passed": [],
@@ -155,10 +155,10 @@
         "fingerprint": "id-71465414b38aa8eb"
       }
     ],
-    "masked": "Ficha de cliente / Kundendaten\n\nNome: Ana Silva\nNIF: •••••6789\nIBAN: •••• •••• •••• •••• •••• •015 4\nDNI: •••••678Z\nSteuer-ID: •••••••2719\nNIR: • •• •• •• ••• •89 46\nBSN: •••••2333\nPESEL: •••••••1359\nEmail: •••.•••••@•••••le.pt\nTelefone: +••• ••• ••5 678\nVAT: •••••••6789\nSSN: •••-••-6789\n\nOs dados acima são confidenciais.\n",
+    "masked": "Ficha de cliente / Kundendaten\n\nNome: Ana Silva\nNIF: •••••6789\nIBAN: •••• •••• •••• •••• •••• •015 4\nDNI: •••••••••\nSteuer-ID: •••••••2719\nNIR: • •• •• •• ••• •89 46\nBSN: •••••2333\nPESEL: •••••••1359\nEmail: •••.•••••@•••••••.••\nTelefone: +••• ••• ••5 678\nVAT: •••••••6789\nSSN: •••-••-6789\n\nOs dados acima são confidenciais.\n",
     "hidden": [],
     "gateway": {
-      "text": "Ficha de cliente / Kundendaten\n\nNome: Ana Silva\nNIF: •••••6789\nIBAN: •••• •••• •••• •••• •••• •015 4\nDNI: •••••678Z\nSteuer-ID: •••••••2719\nNIR: • •• •• •• ••• •89 46\nBSN: •••••2333\nPESEL: •••••••1359\nEmail: •••.•••••@•••••le.pt\nTelefone: +••• ••• ••5 678\nVAT: •••••••6789\nSSN: •••-••-6789\n\nOs dados acima são confidenciais.\n",
+      "text": "Ficha de cliente / Kundendaten\n\nNome: Ana Silva\nNIF: •••••6789\nIBAN: •••• •••• •••• •••• •••• •015 4\nDNI: •••••••••\nSteuer-ID: •••••••2719\nNIR: • •• •• •• ••• •89 46\nBSN: •••••2333\nPESEL: •••••••1359\nEmail: •••.•••••@•••••••.••\nTelefone: +••• ••• ••5 678\nVAT: •••••••6789\nSSN: •••-••-6789\n\nOs dados acima são confidenciais.\n",
       "verdict": "stop",
       "masked": 11,
       "removed": 0,
@@ -245,7 +245,7 @@
         "line": 4,
         "column": 5,
         "length": 9,
-        "masked": "•••••678Z",
+        "masked": "•••••••••",
         "evidence": "confirmed",
         "confidence": 1.0,
         "validators_passed": [
@@ -315,7 +315,7 @@
         "line": 9,
         "column": 7,
         "length": 20,
-        "masked": "•••.•••••@•••••le.pt",
+        "masked": "•••.•••••@•••••••.••",
         "evidence": "pattern",
         "confidence": 1.0,
         "validators_passed": [],
@@ -365,10 +365,10 @@
         "fingerprint": "id-71465414b38aa8eb"
       }
     ],
-    "masked": "Nome: Ana Silva\nNIF: •••••6789\nIBAN: •••• •••• •••• •••• •••• •015 4\nDNI: •••••678Z\nSteuer-ID: •••••••2719\nNIR: • •• •• •• ••• •89 46\nBSN: •••••2333\nPESEL: •••••••1359\nEmail: •••.•••••@•••••le.pt\nTelefone: +••• ••• ••5 678\nVAT: •••••••6789\nSSN: •••-••-6789",
+    "masked": "Nome: Ana Silva\nNIF: •••••6789\nIBAN: •••• •••• •••• •••• •••• •015 4\nDNI: •••••••••\nSteuer-ID: •••••••2719\nNIR: • •• •• •• ••• •89 46\nBSN: •••••2333\nPESEL: •••••••1359\nEmail: •••.•••••@•••••••.••\nTelefone: +••• ••• ••5 678\nVAT: •••••••6789\nSSN: •••-••-6789",
     "hidden": [],
     "gateway": {
-      "text": "Nome: Ana Silva\nNIF: •••••6789\nIBAN: •••• •••• •••• •••• •••• •015 4\nDNI: •••••678Z\nSteuer-ID: •••••••2719\nNIR: • •• •• •• ••• •89 46\nBSN: •••••2333\nPESEL: •••••••1359\nEmail: •••.•••••@•••••le.pt\nTelefone: +••• ••• ••5 678\nVAT: •••••••6789\nSSN: •••-••-6789",
+      "text": "Nome: Ana Silva\nNIF: •••••6789\nIBAN: •••• •••• •••• •••• •••• •015 4\nDNI: •••••••••\nSteuer-ID: •••••••2719\nNIR: • •• •• •• ••• •89 46\nBSN: •••••2333\nPESEL: •••••••1359\nEmail: •••.•••••@•••••••.••\nTelefone: +••• ••• ••5 678\nVAT: •••••••6789\nSSN: •••-••-6789",
       "verdict": "stop",
       "masked": 11,
       "removed": 0,
