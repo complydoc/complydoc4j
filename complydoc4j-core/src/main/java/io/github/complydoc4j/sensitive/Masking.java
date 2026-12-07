@@ -23,7 +23,7 @@ public final class Masking {
         return !config.neverReveal().contains(category);
     }
 
-    /** Every character but the last few masked, separators kept so the shape stays legible. */
+    /** Every character but the last few digits masked, separators kept so the shape stays legible. */
     public static String maskValue(String value, Config.Masking config) {
         int tail = Math.max(0, config.revealTailChars());
         int[] chars = value.codePoints().toArray();
@@ -35,7 +35,12 @@ public final class Masking {
         }
         Set<Integer> keep = new HashSet<>();
         if (significant.size() > tail && tail > 0) {
-            keep.addAll(significant.subList(significant.size() - tail, significant.size()));
+            // Only a tail of digits is shown, as on a card or account number. A name, an
+            // address or an email keeps no letters: the end of a surname is still part of it.
+            List<Integer> last = significant.subList(significant.size() - tail, significant.size());
+            if (last.stream().allMatch(i -> Py.isDigit(chars[i]))) {
+                keep.addAll(last);
+            }
         }
         StringBuilder out = new StringBuilder();
         for (int i = 0; i < chars.length; i++) {

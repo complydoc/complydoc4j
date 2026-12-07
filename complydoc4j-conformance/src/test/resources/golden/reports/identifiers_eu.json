@@ -30,18 +30,18 @@
     "pages_total": 1,
     "pages_unreadable": 0,
     "projected_seconds": {
-      "100": 0.2,
-      "1000": 2.0,
-      "10000": 20.0,
-      "100000": 200.0
+      "100": 0.3,
+      "1000": 3.0,
+      "10000": 30.0,
+      "100000": 300.0
     },
     "read_seconds": 0.0,
     "readiness_bands": {
       "ready": 1
     },
-    "scan_seconds": 0.002,
-    "seconds_per_document": 0.002,
-    "seconds_per_page": 0.002,
+    "scan_seconds": 0.003,
+    "seconds_per_document": 0.003,
+    "seconds_per_page": 0.003,
     "sensitive_by_category": {
       "de_steuer_id": 1,
       "email_address": 1,
@@ -224,7 +224,7 @@
         "poor": 0
       }
     },
-    "total_seconds": 0.002,
+    "total_seconds": 0.003,
     "total_text_path_usd": 1.4300000000000002e-05,
     "total_vision_path_usd": null
   },
@@ -263,12 +263,12 @@
           "identifiers": [
             "Portuguese NIF: •••••6789",
             "IBAN: •••• •••• •••• •••• •••• •015 4",
-            "Spanish DNI or NIE: •••••678Z",
+            "Spanish DNI or NIE: •••••••••",
             "German tax identification number: •••••••2719",
             "French social security number: • •• •• •• ••• •89 46",
             "Dutch BSN: •••••2333",
             "Polish PESEL: •••••••1359",
-            "Email address: •••.•••••@•••••le.pt",
+            "Email address: •••.•••••@•••••••.••",
             "International phone number: +••• ••• ••5 678",
             "EU VAT number: •••••••6789",
             "US Social Security number: •••-••-6789"
@@ -279,7 +279,7 @@
           ],
           "page": null,
           "page_characters": 324,
-          "preview": "Nome: Ana Silva NIF: •••••6789 IBAN: •••• •••• •••• •••• •••• •015 4 DNI: •••••678Z Steuer-ID: •••••••2719 NIR: • •• •• ",
+          "preview": "Nome: Ana Silva NIF: •••••6789 IBAN: •••• •••• •••• •••• •••• •015 4 DNI: ••••••••• Steuer-ID: •••••••2719 NIR: • •• •• ",
           "start": 32,
           "tokens": 127
         },
@@ -804,54 +804,6 @@
             "annual_usd": null,
             "documents_served": 1,
             "documents_total": 1,
-            "folder_usd": 0.00010725,
-            "key": "text_ocr",
-            "label": "Text + local OCR",
-            "note": "Every document. Scans are read locally first, which costs nothing to send.",
-            "per_1000_usd": 0.10725,
-            "per_document_usd": 0.00010725
-          },
-          {
-            "annual_usd": null,
-            "documents_served": 0,
-            "documents_total": 1,
-            "folder_usd": null,
-            "key": "vision",
-            "label": "Vision",
-            "note": "Every document, sent as page images.",
-            "per_1000_usd": null,
-            "per_document_usd": null
-          }
-        ],
-        "batch_per_1000_usd": 0.053625,
-        "display_name": "Gemini 3.8 Flash",
-        "input_per_mtok_usd": 0.75,
-        "max_input_tokens": 1048576,
-        "model_id": "gemini-3.8-flash",
-        "price_source": "imported",
-        "provider": "gemini",
-        "supports_vision": true,
-        "tokenizer": "o200k_basex1",
-        "vision_formula": "flat_then_tiled"
-      },
-      {
-        "accepts_pdf": true,
-        "architectures": [
-          {
-            "annual_usd": null,
-            "documents_served": 0,
-            "documents_total": 1,
-            "folder_usd": null,
-            "key": "text_layer",
-            "label": "Text layer",
-            "note": "Only documents that already carry a text layer.",
-            "per_1000_usd": null,
-            "per_document_usd": null
-          },
-          {
-            "annual_usd": null,
-            "documents_served": 1,
-            "documents_total": 1,
             "folder_usd": 0.000286,
             "key": "text_ocr",
             "label": "Text + local OCR",
@@ -972,6 +924,54 @@
         "input_per_mtok_usd": 1.5,
         "max_input_tokens": 1048576,
         "model_id": "gemini-4-hydrogen",
+        "price_source": "imported",
+        "provider": "gemini",
+        "supports_vision": true,
+        "tokenizer": "o200k_basex1",
+        "vision_formula": "flat_then_tiled"
+      },
+      {
+        "accepts_pdf": true,
+        "architectures": [
+          {
+            "annual_usd": null,
+            "documents_served": 0,
+            "documents_total": 1,
+            "folder_usd": null,
+            "key": "text_layer",
+            "label": "Text layer",
+            "note": "Only documents that already carry a text layer.",
+            "per_1000_usd": null,
+            "per_document_usd": null
+          },
+          {
+            "annual_usd": null,
+            "documents_served": 1,
+            "documents_total": 1,
+            "folder_usd": 0.000429,
+            "key": "text_ocr",
+            "label": "Text + local OCR",
+            "note": "Every document. Scans are read locally first, which costs nothing to send.",
+            "per_1000_usd": 0.429,
+            "per_document_usd": 0.000429
+          },
+          {
+            "annual_usd": null,
+            "documents_served": 0,
+            "documents_total": 1,
+            "folder_usd": null,
+            "key": "vision",
+            "label": "Vision",
+            "note": "Every document, sent as page images.",
+            "per_1000_usd": null,
+            "per_document_usd": null
+          }
+        ],
+        "batch_per_1000_usd": 0.2145,
+        "display_name": "Gemini 4 Neon",
+        "input_per_mtok_usd": 3.0,
+        "max_input_tokens": 1048576,
+        "model_id": "gemini-4-neon",
         "price_source": "imported",
         "provider": "gemini",
         "supports_vision": true,
@@ -1140,54 +1140,6 @@
             "annual_usd": null,
             "documents_served": 1,
             "documents_total": 1,
-            "folder_usd": 0.00143,
-            "key": "text_ocr",
-            "label": "Text + local OCR",
-            "note": "Every document. Scans are read locally first, which costs nothing to send.",
-            "per_1000_usd": 1.4300000000000002,
-            "per_document_usd": 0.00143
-          },
-          {
-            "annual_usd": null,
-            "documents_served": 0,
-            "documents_total": 1,
-            "folder_usd": null,
-            "key": "vision",
-            "label": "Vision",
-            "note": "Every document, sent as page images.",
-            "per_1000_usd": null,
-            "per_document_usd": null
-          }
-        ],
-        "batch_per_1000_usd": 0.7150000000000001,
-        "display_name": "GPT-6 Astra",
-        "input_per_mtok_usd": 10.0,
-        "max_input_tokens": 1050000,
-        "model_id": "gpt-6-astra",
-        "price_source": "imported",
-        "provider": "openai",
-        "supports_vision": true,
-        "tokenizer": "o200k_base",
-        "vision_formula": "tiled_512"
-      },
-      {
-        "accepts_pdf": true,
-        "architectures": [
-          {
-            "annual_usd": null,
-            "documents_served": 0,
-            "documents_total": 1,
-            "folder_usd": null,
-            "key": "text_layer",
-            "label": "Text layer",
-            "note": "Only documents that already carry a text layer.",
-            "per_1000_usd": null,
-            "per_document_usd": null
-          },
-          {
-            "annual_usd": null,
-            "documents_served": 1,
-            "documents_total": 1,
             "folder_usd": 1.4300000000000002e-05,
             "key": "text_ocr",
             "label": "Text + local OCR",
@@ -1236,54 +1188,6 @@
             "annual_usd": null,
             "documents_served": 1,
             "documents_total": 1,
-            "folder_usd": 0.000286,
-            "key": "text_ocr",
-            "label": "Text + local OCR",
-            "note": "Every document. Scans are read locally first, which costs nothing to send.",
-            "per_1000_usd": 0.28600000000000003,
-            "per_document_usd": 0.000286
-          },
-          {
-            "annual_usd": null,
-            "documents_served": 0,
-            "documents_total": 1,
-            "folder_usd": null,
-            "key": "vision",
-            "label": "Vision",
-            "note": "Every document, sent as page images.",
-            "per_1000_usd": null,
-            "per_document_usd": null
-          }
-        ],
-        "batch_per_1000_usd": 0.14300000000000002,
-        "display_name": "GPT-6.1 Sol",
-        "input_per_mtok_usd": 2.0,
-        "max_input_tokens": 1050000,
-        "model_id": "gpt-6.1-sol",
-        "price_source": "imported",
-        "provider": "openai",
-        "supports_vision": true,
-        "tokenizer": "o200k_base",
-        "vision_formula": "tiled_512"
-      },
-      {
-        "accepts_pdf": true,
-        "architectures": [
-          {
-            "annual_usd": null,
-            "documents_served": 0,
-            "documents_total": 1,
-            "folder_usd": null,
-            "key": "text_layer",
-            "label": "Text layer",
-            "note": "Only documents that already carry a text layer.",
-            "per_1000_usd": null,
-            "per_document_usd": null
-          },
-          {
-            "annual_usd": null,
-            "documents_served": 1,
-            "documents_total": 1,
             "folder_usd": 0.000143,
             "key": "text_ocr",
             "label": "Text + local OCR",
@@ -1308,6 +1212,102 @@
         "input_per_mtok_usd": 1.0,
         "max_input_tokens": 1050000,
         "model_id": "gpt-6.1-terra",
+        "price_source": "imported",
+        "provider": "openai",
+        "supports_vision": true,
+        "tokenizer": "o200k_base",
+        "vision_formula": "tiled_512"
+      },
+      {
+        "accepts_pdf": true,
+        "architectures": [
+          {
+            "annual_usd": null,
+            "documents_served": 0,
+            "documents_total": 1,
+            "folder_usd": null,
+            "key": "text_layer",
+            "label": "Text layer",
+            "note": "Only documents that already carry a text layer.",
+            "per_1000_usd": null,
+            "per_document_usd": null
+          },
+          {
+            "annual_usd": null,
+            "documents_served": 1,
+            "documents_total": 1,
+            "folder_usd": 0.001144,
+            "key": "text_ocr",
+            "label": "Text + local OCR",
+            "note": "Every document. Scans are read locally first, which costs nothing to send.",
+            "per_1000_usd": 1.1440000000000001,
+            "per_document_usd": 0.001144
+          },
+          {
+            "annual_usd": null,
+            "documents_served": 0,
+            "documents_total": 1,
+            "folder_usd": null,
+            "key": "vision",
+            "label": "Vision",
+            "note": "Every document, sent as page images.",
+            "per_1000_usd": null,
+            "per_document_usd": null
+          }
+        ],
+        "batch_per_1000_usd": 0.5720000000000001,
+        "display_name": "GPT-6.2 Astra",
+        "input_per_mtok_usd": 8.0,
+        "max_input_tokens": 1050000,
+        "model_id": "gpt-6.2-astra",
+        "price_source": "imported",
+        "provider": "openai",
+        "supports_vision": true,
+        "tokenizer": "o200k_base",
+        "vision_formula": "tiled_512"
+      },
+      {
+        "accepts_pdf": true,
+        "architectures": [
+          {
+            "annual_usd": null,
+            "documents_served": 0,
+            "documents_total": 1,
+            "folder_usd": null,
+            "key": "text_layer",
+            "label": "Text layer",
+            "note": "Only documents that already carry a text layer.",
+            "per_1000_usd": null,
+            "per_document_usd": null
+          },
+          {
+            "annual_usd": null,
+            "documents_served": 1,
+            "documents_total": 1,
+            "folder_usd": 0.000286,
+            "key": "text_ocr",
+            "label": "Text + local OCR",
+            "note": "Every document. Scans are read locally first, which costs nothing to send.",
+            "per_1000_usd": 0.28600000000000003,
+            "per_document_usd": 0.000286
+          },
+          {
+            "annual_usd": null,
+            "documents_served": 0,
+            "documents_total": 1,
+            "folder_usd": null,
+            "key": "vision",
+            "label": "Vision",
+            "note": "Every document, sent as page images.",
+            "per_1000_usd": null,
+            "per_document_usd": null
+          }
+        ],
+        "batch_per_1000_usd": 0.14300000000000002,
+        "display_name": "GPT-6.2 Sol",
+        "input_per_mtok_usd": 2.0,
+        "max_input_tokens": 1050000,
+        "model_id": "gpt-6.2-sol",
         "price_source": "imported",
         "provider": "openai",
         "supports_vision": true,
@@ -1651,7 +1651,7 @@
         "vision_formula": "tiled_512"
       }
     ],
-    "prices_as_of": "2026-11-16",
+    "prices_as_of": "2026-11-23",
     "resolutions": [
       "low",
       "medium",
@@ -1718,7 +1718,7 @@
           "readings": {},
           "seconds": {},
           "source": "loader",
-          "text": "Ficha de cliente / Kundendaten\n\nNome: ••• •ilva\nNIF: •••••6789\nIBAN: •••• •••• •••• •••• •••• •015 4\nDNI: •••••678Z\nSteuer-ID: •••••••2719\nNIR: • •• •• •• ••• •89 46\nBSN: •••••2333\nPESEL: •••••••1359\nEmail: •••.•••••@•••••le.pt\nTelefone: +••• ••• ••5 678\nVAT: •••••••6789\nSSN: •••-••-6789\n\nOs dados acima são confidenciais.\n",
+          "text": "Ficha de cliente / Kundendaten\n\nNome: ••• •••••\nNIF: •••••6789\nIBAN: •••• •••• •••• •••• •••• •015 4\nDNI: •••••••••\nSteuer-ID: •••••••2719\nNIR: • •• •• •• ••• •89 46\nBSN: •••••2333\nPESEL: •••••••1359\nEmail: •••.•••••@•••••••.••\nTelefone: +••• ••• ••5 678\nVAT: •••••••6789\nSSN: •••-••-6789\n\nOs dados acima são confidenciais.\n",
           "tokens": {
             "documents": {
               "o200k_base": 143,
@@ -2102,6 +2102,7 @@
           {
             "characters": 324,
             "number": 1,
+            "reader": null,
             "reason": "a text layer covering 0% of the page",
             "route": "text"
           }
@@ -2155,7 +2156,7 @@
             "label": "Spanish DNI or NIE",
             "length": 9,
             "line": 6,
-            "masked": "•••••678Z",
+            "masked": "•••••••••",
             "page": 1,
             "revealed": null,
             "severity": "high",
@@ -2245,7 +2246,7 @@
             "label": "Email address",
             "length": 20,
             "line": 11,
-            "masked": "•••.•••••@•••••le.pt",
+            "masked": "•••.•••••@•••••••.••",
             "page": 1,
             "revealed": null,
             "severity": "medium",
@@ -2322,7 +2323,7 @@
             "label": "Person name",
             "length": 9,
             "line": 3,
-            "masked": "••• •ilva",
+            "masked": "••• •••••",
             "page": 1,
             "revealed": null,
             "severity": "medium",
@@ -2347,10 +2348,10 @@
       "timing": {
         "analyse_seconds": 0.0,
         "read_seconds": 0.0,
-        "scan_seconds": 0.002,
-        "seconds_per_page": 0.002,
+        "scan_seconds": 0.003,
+        "seconds_per_page": 0.003,
         "started_at": null,
-        "total_seconds": 0.002
+        "total_seconds": 0.003
       },
       "verification": null,
       "visibility_checked": false,
@@ -2392,7 +2393,7 @@
       "affected": [],
       "area": "Price provenance",
       "severity": "info",
-      "statement": "Prices are as of 2026-11-16, from the price table complydoc carries, refreshed each week from models.dev and litellm. A provider can change a price between refreshes."
+      "statement": "Prices are as of 2026-11-23, from the price table complydoc carries, refreshed each week from models.dev and litellm. A provider can change a price between refreshes."
     },
     {
       "affected": [
@@ -2449,6 +2450,7 @@
         "gemini-3.5-flash-lite",
         "gemini-3.5-live-translate-preview",
         "gemini-3.6-flash",
+        "gemini-3.8-flash",
         "gemini-flash-latest",
         "gemini-flash-lite-latest",
         "gemini-omni-flash-preview",
@@ -2497,7 +2499,9 @@
         "gpt-5.6-luna",
         "gpt-5.6-sol",
         "gpt-5.6-terra",
+        "gpt-6-astra",
         "gpt-6-sol",
+        "gpt-6.1-sol",
         "gpt-daybreak-blue-latest",
         "gpt-daybreak-red-latest",
         "gpt-realtime-2.1",
@@ -2507,7 +2511,6 @@
         "grok-4.3",
         "grok-4.5",
         "grok-4.6",
-        "grok-build-0.1",
         "kimi-k2.6",
         "kimi-k2.7-code-highspeed",
         "kimi-k3.1-pro-highspeed",
@@ -2541,7 +2544,7 @@
       ],
       "area": "Models not costed",
       "severity": "info",
-      "statement": "126 model entr(y/ies) in pricing.yaml carry no price and are switched off, so no cost was computed for them. complydoc does not invent prices; fill them in and set last_verified to include them."
+      "statement": "128 model entr(y/ies) in pricing.yaml carry no price and are switched off, so no cost was computed for them. complydoc does not invent prices; fill them in and set last_verified to include them."
     },
     {
       "affected": [
@@ -2596,10 +2599,10 @@
     },
     {
       "affected": [
-        "Gemini 3.8 Flash",
         "Gemini 4 Argon",
         "Gemini 4 Carbon",
-        "Gemini 4 Hydrogen"
+        "Gemini 4 Hydrogen",
+        "Gemini 4 Neon"
       ],
       "area": "Token counting",
       "severity": "info",
@@ -2754,12 +2757,12 @@
       "readiness",
       "sensitive"
     ],
-    "config_digest": "cb754883de370483",
+    "config_digest": "8c1b90f3eb713eac",
     "config_dir": "<complydoc>/src/complydoc/config",
     "content_sent_to": [],
     "context": {
-      "branch": "feature/gateway-primitive",
-      "commit": "3fae291524d79520dff6277de7dfd90bf9d8e9c6",
+      "branch": "fix/mask-names-fully",
+      "commit": "397ad541ba5484dcc58e58207451e0a006c129fa",
       "dirty": true,
       "repository": "github.com/complydoc/complydoc",
       "url": null,
@@ -2769,7 +2772,7 @@
     "duration_seconds": 0.001,
     "extracted_text_used": true,
     "extractor": "documents",
-    "finished_at": "2026-11-21T14:59:52+00:00",
+    "finished_at": "2026-12-07T16:25:00+00:00",
     "jobs": 1,
     "monthly_volume": null,
     "ner_available": false,
@@ -2784,11 +2787,11 @@
     "reveal_used": false,
     "sample_size": null,
     "sampled_from": null,
-    "schema_version": 27,
-    "started_at": "2026-11-21T14:59:52+00:00",
+    "schema_version": 28,
+    "started_at": "2026-12-07T16:25:00+00:00",
     "target": "documents",
     "timeout_seconds": null,
-    "tool_version": "0.8.2",
+    "tool_version": "0.8.4",
     "verify_model": null,
     "verify_scope": null
   },
@@ -2838,7 +2841,7 @@
       "pypdf": "6.21.4"
     },
     "name": "identifiers_eu",
-    "overhead_seconds": 0.078,
+    "overhead_seconds": 0.108,
     "scan": "patterns",
     "seconds": 0.001,
     "stages": [
@@ -2936,7 +2939,7 @@
             "fingerprint": "id-896204319574a309",
             "items": [],
             "label": "Spanish DNI or NIE",
-            "masked": "•••••678Z",
+            "masked": "•••••••••",
             "occurrences": 1,
             "severity": "high"
           },
@@ -2954,7 +2957,7 @@
             "fingerprint": "id-08485c0be77fe430",
             "items": [],
             "label": "Email address",
-            "masked": "•••.•••••@•••••le.pt",
+            "masked": "•••.•••••@•••••••.••",
             "occurrences": 1,
             "severity": "medium"
           },
@@ -3014,7 +3017,7 @@
             },
             "page": null,
             "source": "identifiers_eu.txt",
-            "text": "Nome: ••• •ilva\nNIF: •••••6789\nIBAN: •••• •••• •••• •••• •••• •015 4\nDNI: •••••678Z\nSteuer-ID: •••••••2719\nNIR: • •• •• •• ••• •89 46\nBSN: •••••2333\nPESEL: •••••••1359\nEmail: •••.•••••@•••••le.pt\nTelefone: +••• ••• ••5 678\nVAT: •••••••6789\nSSN: •••-••-6789",
+            "text": "Nome: ••• •••••\nNIF: •••••6789\nIBAN: •••• •••• •••• •••• •••• •015 4\nDNI: •••••••••\nSteuer-ID: •••••••2719\nNIR: • •• •• •• ••• •89 46\nBSN: •••••2333\nPESEL: •••••••1359\nEmail: •••.•••••@•••••••.••\nTelefone: +••• ••• ••5 678\nVAT: •••••••6789\nSSN: •••-••-6789",
             "tokens": 127
           },
           {
@@ -3029,11 +3032,11 @@
           }
         ],
         "scanned": "patterns",
-        "seconds": 0.0,
+        "seconds": 0.0001,
         "sources": [
           "identifiers_eu.txt"
         ],
-        "started": 0.0,
+        "started": 0.0001,
         "tags": [],
         "tokens_in": 143,
         "tokens_out": 141,
@@ -3159,7 +3162,7 @@
               1
             ],
             "label": "Spanish DNI or NIE",
-            "masked": "•••••678Z",
+            "masked": "•••••••••",
             "occurrences": 1,
             "severity": "high"
           },
@@ -3181,7 +3184,7 @@
               1
             ],
             "label": "Email address",
-            "masked": "•••.•••••@•••••le.pt",
+            "masked": "•••.•••••@•••••••.••",
             "occurrences": 1,
             "severity": "medium"
           },
@@ -3209,9 +3212,9 @@
           }
         ],
         "ids": [
-          "90dc3f77-8672-4cc3-96e0-fd6303b99cb7",
-          "9c2b82a9-0ef1-472f-bd48-107e4ed34bdc",
-          "b00874ad-6ec2-4baa-b6ac-180a267642fc"
+          "30c91fa2-0ad9-4f05-9d9b-7a2661847dfd",
+          "3ca59611-2e86-4317-999a-aa697c9bf247",
+          "0447dbaf-6f8e-421f-a266-c337fd41f6f2"
         ],
         "index": 1,
         "kind": "store",
@@ -3242,7 +3245,7 @@
             },
             "page": null,
             "source": "identifiers_eu.txt",
-            "text": "Nome: ••• •ilva\nNIF: •••••6789\nIBAN: •••• •••• •••• •••• •••• •015 4\nDNI: •••••678Z\nSteuer-ID: •••••••2719\nNIR: • •• •• •• ••• •89 46\nBSN: •••••2333\nPESEL: •••••••1359\nEmail: •••.•••••@•••••le.pt\nTelefone: +••• ••• ••5 678\nVAT: •••••••6789\nSSN: •••-••-6789",
+            "text": "Nome: ••• •••••\nNIF: •••••6789\nIBAN: •••• •••• •••• •••• •••• •015 4\nDNI: •••••••••\nSteuer-ID: •••••••2719\nNIR: • •• •• •• ••• •89 46\nBSN: •••••2333\nPESEL: •••••••1359\nEmail: •••.•••••@•••••••.••\nTelefone: +••• ••• ••5 678\nVAT: •••••••6789\nSSN: •••-••-6789",
             "tokens": 127
           },
           {
@@ -3257,7 +3260,7 @@
           }
         ],
         "scanned": "patterns",
-        "seconds": 0.0003,
+        "seconds": 0.0004,
         "sources": [
           "identifiers_eu.txt"
         ],
@@ -3367,7 +3370,7 @@
             "fingerprint": "id-896204319574a309",
             "items": [],
             "label": "Spanish DNI or NIE",
-            "masked": "•••••678Z",
+            "masked": "•••••••••",
             "occurrences": 1,
             "severity": "high"
           },
@@ -3385,7 +3388,7 @@
             "fingerprint": "id-08485c0be77fe430",
             "items": [],
             "label": "Email address",
-            "masked": "•••.•••••@•••••le.pt",
+            "masked": "•••.•••••@•••••••.••",
             "occurrences": 1,
             "severity": "medium"
           },
@@ -3434,7 +3437,7 @@
             "metadata": {},
             "page": null,
             "source": null,
-            "text": "Nome: ••• •ilva\nNIF: •••••6789\nIBAN: •••• •••• •••• •••• •••• •015 4\nDNI: •••••678Z\nSteuer-ID: •••••••2719\nNIR: • •• •• •• ••• •89 46\nBSN: •••••2333\nPESEL: •••••••1359\nEmail: •••.•••••@•••••le.pt\nTelefone: +••• ••• ••5 678\nVAT: •••••••6789\nSSN: •••-••-6789",
+            "text": "Nome: ••• •••••\nNIF: •••••6789\nIBAN: •••• •••• •••• •••• •••• •015 4\nDNI: •••••••••\nSteuer-ID: •••••••2719\nNIR: • •• •• •• ••• •89 46\nBSN: •••••2333\nPESEL: •••••••1359\nEmail: •••.•••••@•••••••.••\nTelefone: +••• ••• ••5 678\nVAT: •••••••6789\nSSN: •••-••-6789",
             "tokens": 127
           },
           {
@@ -3449,7 +3452,7 @@
         "scanned": "patterns",
         "seconds": 0.0002,
         "sources": [],
-        "started": 0.0002,
+        "started": 0.0003,
         "tags": [
           "LangChain"
         ],
