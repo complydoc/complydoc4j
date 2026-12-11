@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * A complydoc report, in the shape of report schema 27: what {@code complydoc ui} opens and
+ * A complydoc report, in the shape of report schema 28: what {@code complydoc ui} opens and
  * {@code complydoc check} reads.
  *
  * <p>Sections the Java version does not produce yet (cost, readiness, routing, evals,
@@ -39,7 +39,7 @@ public record Report(
         Trace trace,
         Thresholds thresholds) {
 
-    public static final int SCHEMA_VERSION = 27;
+    public static final int SCHEMA_VERSION = 28;
 
     public record Run(
             String toolVersion,
@@ -114,9 +114,13 @@ public record Report(
 
         /** What a complydoc4j report leaves out, said once in every report it writes. */
         public static Limitation java() {
+            boolean names = io.github.complydoc4j.sensitive.Detectors.isRegistered("token_classifier");
             return new Limitation("Pipeline", "Written by " + io.github.complydoc4j.Complydoc4j.TOOL
-                    + ": cost, readiness and routing are not produced yet, names are not looked for, and images"
-                    + " are not read, as they need OCR.", List.of(), "info");
+                    + (names ? ": names are read with Veil 1 Mini in 32-bit precision, where the Python package"
+                            + " reads in the precision the model was saved in, so scores can differ in the second"
+                            + " decimal; images" : ": names are not looked for; images")
+                    + " are not read as they need OCR, and the"
+                    + " routing is the rules alone, with no ruled-table detection or learned page model.", List.of(), "info");
         }
     }
 
@@ -147,7 +151,16 @@ public record Report(
             boolean visibilityChecked,
             String visibilityNote,
             List<Object> ignored,
-            List<String> pathExposures) {}
+            List<String> pathExposures) {
+
+        /** The same document with {@code value} as its cost. */
+        public Document withCost(Object value) {
+            return new Document(path, relativePath, sha256, format, pageCount, pageCountKnown, loadWarnings, value,
+                    readiness, sensitive, routing, timing, extractedText, extractions, metadataFindings,
+                    contentFindings, conceptFindings, conceptsUnjudged, verification, visibilityChecked,
+                    visibilityNote, ignored, pathExposures);
+        }
+    }
 
     public record Sensitive(String path, List<SensitiveMatch> matches, List<SensitiveMatch> silent,
             List<UnscannedCategory> unscannedCategories, List<Integer> unreadablePages, int pagesScanned,

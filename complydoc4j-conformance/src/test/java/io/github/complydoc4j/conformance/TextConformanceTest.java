@@ -2,6 +2,7 @@ package io.github.complydoc4j.conformance;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import io.github.complydoc4j.Gateway;
 import io.github.complydoc4j.config.Config;
 import io.github.complydoc4j.config.ConfigLoader;
 import io.github.complydoc4j.hidden.ContentFinding;
@@ -25,10 +26,11 @@ import org.junit.jupiter.api.TestFactory;
 class TextConformanceTest {
 
     private static final Config PATTERNS = ConfigLoader.shipped().patternsOnly();
+    private static final Gateway GATEWAY = Gateway.create(PATTERNS);
 
     @Test
     void theShippedConfigurationIsPythonsByteForByte() {
-        for (String name : List.of("sensitive.yaml", "hidden.yaml")) {
+        for (String name : List.of("sensitive.yaml", "hidden.yaml", "pricing.yaml", "model_prices.json", "readiness.yaml")) {
             String shipped = Golden.text(Path.of("../complydoc4j-core/src/main/resources/io/github/complydoc4j/config", name));
             assertEquals(Golden.text(Golden.ROOT.resolve("config").resolve(name)), shipped,
                     name + " differs from the Python package's: copy it from the golden folder");
@@ -41,7 +43,10 @@ class TextConformanceTest {
         Map<String, Map<String, Boolean>> expected =
                 (Map<String, Map<String, Boolean>>) Golden.read(Golden.ROOT.resolve("validators.json"));
         return expected.entrySet().stream().map(entry -> DynamicTest.dynamicTest(entry.getKey(), () -> {
-            Predicate<String> check = Validators.VALIDATORS.get(entry.getKey());
+            // Written in code, or declared in sensitive.yaml as Python's are.
+            Predicate<String> check = Validators.VALIDATORS.containsKey(entry.getKey())
+                    ? Validators.VALIDATORS.get(entry.getKey())
+                    : value -> Validators.declared(PATTERNS.sensitive().checks().get(entry.getKey()), value);
             List<String> wrong = new ArrayList<>();
             entry.getValue().forEach((value, verdict) -> {
                 if (check.test(value) != verdict) {
@@ -72,6 +77,11 @@ class TextConformanceTest {
                 tests.add(DynamicTest.dynamicTest(name + ": hidden", () -> assertEquals(
                         canonical(answer.get("hidden")),
                         canonical(findings(HiddenCheck.findHidden(text, PATTERNS, false))))));
+                // Golden data written by a complydoc from before the gateway has no answer to check.
+                if (answer.containsKey("gateway")) {
+                    tests.add(DynamicTest.dynamicTest(name + ": gateway", () -> assertEquals(
+                            canonical(answer.get("gateway")), canonical(gateway(GATEWAY.filter(text))))));
+                }
             }
             return tests.stream();
         });
@@ -111,6 +121,21 @@ class TextConformanceTest {
             out.add(map);
         }
         return out;
+    }
+
+    private static Map<String, Object> gateway(Gateway.Result r) {
+        Map<String, Object> map = new LinkedHashMap<>();
+        map.put("text", r.text());
+        map.put("verdict", r.verdict().code());
+        map.put("masked", r.masked());
+        map.put("removed", r.removed());
+        map.put("invisible", r.invisible());
+        map.put("identifiers", new java.util.TreeMap<>(r.identifiers()));
+        map.put("sensitive", r.sensitive());
+        map.put("hidden", r.hidden());
+        map.put("instruction", r.instruction());
+        map.put("unscanned", r.unscanned());
+        return map;
     }
 
     /** Both sides written the same way, so a difference reads as a line of JSON. */

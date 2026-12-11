@@ -93,6 +93,15 @@ class TraceConformanceTest {
         List<DynamicTest> tests = new ArrayList<>();
         tests.add(check(fixture, "documents", documents(python), documents(java)));
         tests.add(check(fixture, "chunks", chunks(python), chunks(java)));
+        tests.add(check(fixture, "cost", cost(python), cost(java)));
+        tests.add(check(fixture, "readiness", readiness(python), readiness(java)));
+        tests.add(check(fixture, "overall", python.get("overall"), java.get("overall")));
+        tests.add(check(fixture, "aggregate figures", figures(python), figures(java)));
+        tests.add(check(fixture, "limitations", limitations(python), limitations(java)));
+        tests.add(check(fixture, "staleness warnings", python.get("staleness_warnings"),
+                java.get("staleness_warnings")));
+        tests.add(check(fixture, "routing", routing(python), routing(java)));
+        tests.add(check(fixture, "quick wins", python.get("quick_wins"), java.get("quick_wins")));
         for (String kind : List.of("split", "embed", "store")) {
             tests.add(check(fixture, "the " + kind + " stage", stage(python, kind), stage(java, kind)));
         }
@@ -135,6 +144,70 @@ class TraceConformanceTest {
                     .map(e -> pick((Map<String, Object>) e, "characters", "granularity")).toList());
             out.add(kept);
         }
+        return out;
+    }
+
+    /** The limitations both versions can state alike: not the name model's, nor Java's own. */
+    @SuppressWarnings("unchecked")
+    private static List<Object> limitations(Map<String, Object> report) {
+        List<Object> out = new ArrayList<>();
+        for (Object item : (List<Object>) report.get("limitations")) {
+            String area = (String) ((Map<String, Object>) item).get("area");
+            if (!area.equals("Pipeline") && !area.equals("Categories not scanned")) {
+                out.add(item);
+            }
+        }
+        return out;
+    }
+
+    /** The folder's totals, but for what depends on the clock or on the name model Java does not have. */
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> figures(Map<String, Object> report) {
+        Map<String, Object> out = new LinkedHashMap<>((Map<String, Object>) report.get("aggregate"));
+        for (String key : List.of("categories_not_scanned", "projected_seconds", "scan_seconds", "read_seconds",
+                "analyse_seconds", "total_seconds", "seconds_per_document", "seconds_per_page",
+                "hours_per_1000_documents")) {
+            out.remove(key);
+        }
+        return out;
+    }
+
+    /** The folder's routing summary, and each document's route page by page. */
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> routing(Map<String, Object> report) {
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("folder", report.get("routing"));
+        List<Object> documents = new ArrayList<>();
+        for (Object item : (List<Object>) report.get("documents")) {
+            documents.add(((Map<String, Object>) item).get("routing"));
+        }
+        out.put("documents", documents);
+        return out;
+    }
+
+    /** Each document's signals and score, and the weights printed beside them. */
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> readiness(Map<String, Object> report) {
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("signal_weights", report.get("signal_weights"));
+        List<Object> documents = new ArrayList<>();
+        for (Object item : (List<Object>) report.get("documents")) {
+            documents.add(((Map<String, Object>) item).get("readiness"));
+        }
+        out.put("documents", documents);
+        return out;
+    }
+
+    /** What the folder would cost on each model, and each document's pages as the cost sees them. */
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> cost(Map<String, Object> report) {
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("folder", report.get("cost"));
+        List<Object> documents = new ArrayList<>();
+        for (Object item : (List<Object>) report.get("documents")) {
+            documents.add(((Map<String, Object>) item).get("cost"));
+        }
+        out.put("documents", documents);
         return out;
     }
 

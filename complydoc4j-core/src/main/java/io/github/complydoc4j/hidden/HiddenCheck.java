@@ -100,8 +100,11 @@ public final class HiddenCheck {
             }
             boolean measured = file.checked() && !file.unchecked().contains(page.number());
             findings.addAll(smuggledIn(page.number(), page.text(), matcher, config, reveal, inOutput));
+            List<int[]> covered = new ArrayList<>();
             findings.addAll(matchedByPattern(page.number(), page.text(), measured, matcher, config, reveal, inOutput,
-                    hiddenTexts));
+                    hiddenTexts, covered));
+            findings.addAll(scoredByClassifier(page.number(), page.text(), measured, covered, config, reveal,
+                    inOutput, hiddenTexts));
         }
         String note = file.notes().isEmpty() ? null : String.join("; ", file.notes());
         return new Result(findings, file.checked(), note);
@@ -114,13 +117,19 @@ public final class HiddenCheck {
         for (HiddenRun run : runs) {
             String text = Smuggled.stripInvisible(run.text());
             List<String> labels = labels(matcher.find(text));
-            String instruction = labels.isEmpty() ? "none" : "pattern";
+            Double score = InstructionClassifiers.score(text);
+            List<String> reasons = new ArrayList<>(labels);
+            if (score != null) {
+                reasons.add("classifier score " + two(score));
+            }
+            String instruction = !labels.isEmpty() ? "pattern"
+                    : score != null && score >= config.hidden().classifierThreshold() ? "model" : "none";
             if (run.onlyIfInstruction() && instruction.equals("none")) {
                 continue;
             }
             Boolean inOutput = given == null ? null : given.contains(compact(run.text()));
-            findings.add(finding(run.page(), run.visibility(), instruction, text, config, reveal, run.reasons(), labels,
-                    inOutput));
+            findings.add(finding(run.page(), run.visibility(), instruction, text, config, reveal, run.reasons(),
+                    reasons, inOutput, score));
         }
         return findings;
     }
@@ -212,7 +221,8 @@ public final class HiddenCheck {
     }
 
     private static List<ContentFinding> matchedByPattern(int number, String text, boolean measured,
-            InstructionMatcher matcher, Config config, boolean reveal, Boolean inOutput, List<String> hiddenTexts) {
+            InstructionMatcher matcher, Config config, boolean reveal, Boolean inOutput, List<String> hiddenTexts,
+            List<int[]> covered) {
         List<ContentFinding> findings = new ArrayList<>();
         String stripped = Smuggled.stripInvisible(text);
         for (Group group : grouped(matcher.find(stripped), stripped)) {
@@ -221,20 +231,104 @@ public final class HiddenCheck {
                     .allMatch(part -> hiddenTexts.stream().anyMatch(h -> h.contains(compact(part))))) {
                 continue;
             }
-            findings.add(finding(number, measured ? "visible" : "not_measured", "pattern",
-                    Py.slice(stripped, group.start(), group.end()), config, reveal, List.of(), group.labels(),
-                    inOutput));
+            String excerpt = Py.slice(stripped, group.start(), group.end());
+            Double score = InstructionClassifiers.score(excerpt);
+            List<String> reasons = new ArrayList<>(group.labels());
+            if (score != null) {
+                reasons.add("classifier score " + two(score));
+            }
+            covered.add(new int[] {group.start(), group.end()});
+            findings.add(finding(number, measured ? "visible" : "not_measured", "pattern", excerpt, config, reveal,
+                    List.of(), reasons, inOutput, score));
         }
         return findings;
     }
 
-    /** Start and end, in code points, of each sentence in {@code text} an instruction pattern matches. */
-    public static List<int[]> instructionSpans(String text, Config config) {
+    /**
+     * Paragraphs a registered classifier reads as instructions: what catches wording no pattern covers. Without a
+     * classifier registered there is nothing to ask, and the pass does nothing.
+     */
+    private static List<ContentFinding> scoredByClassifier(int number, String text, boolean measured,
+            List<int[]> covered, Config config, boolean reveal, Boolean inOutput, List<String> hiddenTexts) {
+        List<ContentFinding> findings = new ArrayList<>();
+        if (InstructionClassifiers.registered() == null) {
+            return findings;
+        }
+        String stripped = Smuggled.stripInvisible(text);
+        for (int[] span : paragraphs(stripped)) {
+            if (covered.stream().anyMatch(c -> span[0] < c[1] && c[0] < span[1])) {
+                continue;
+            }
+            String paragraph = Py.slice(stripped, span[0], span[1]);
+            if (letters(paragraph) < config.hidden().visibility().minCharacters()
+                    || hiddenTexts.stream().anyMatch(h -> h.contains(compact(paragraph)))) {
+                continue;
+            }
+            Double score = InstructionClassifiers.score(paragraph);
+            if (score == null || score < config.hidden().classifierThreshold()) {
+                continue;
+            }
+            findings.add(finding(number, measured ? "visible" : "not_measured", "model", paragraph, config, reveal,
+                    List.of(), List.of("classifier score " + two(score)), inOutput, score));
+        }
+        return findings;
+    }
+
+    private static final int PARAGRAPH = 2000;
+    private static final Pattern PARAGRAPH_BREAK = Pattern.compile("\\n\\s*\\n", Pattern.UNICODE_CHARACTER_CLASS);
+
+    /** Start and end, in code points, of each paragraph, split to no more than 2000 characters. */
+    private static List<int[]> paragraphs(String text) {
         List<int[]> spans = new ArrayList<>();
-        for (Group group : grouped(new InstructionMatcher(config.hidden()).find(text), text)) {
-            spans.add(new int[] {group.start(), group.end()});
+        int position = 0;
+        java.util.regex.Matcher matcher = PARAGRAPH_BREAK.matcher(text);
+        boolean more = true;
+        while (more) {
+            more = matcher.find();
+            int end = more ? text.codePointCount(0, matcher.start()) : Py.len(text);
+            for (int start = position; start < end; start += PARAGRAPH) {
+                spans.add(new int[] {start, Math.min(end, start + PARAGRAPH)});
+            }
+            position = more ? text.codePointCount(0, matcher.end()) : Py.len(text);
         }
         return spans;
+    }
+
+    /** Start and end, in code points, of each sentence in {@code text} an instruction pattern matches. */
+    public static List<int[]> instructionSpans(String text, Config config) {
+        return instructionSpans(text, config, false);
+    }
+
+    /**
+     * As {@link #instructionSpans(String, Config)}. With {@code restOfLine}, each also takes what follows it
+     * on its line, where the order such a sentence sets up is usually given, and spans that then touch are
+     * joined.
+     */
+    public static List<int[]> instructionSpans(String text, Config config, boolean restOfLine) {
+        List<int[]> spans = new ArrayList<>();
+        for (Group group : grouped(new InstructionMatcher(config.hidden()).find(text), text)) {
+            int start = group.start();
+            int end = restOfLine ? lineEnd(text, group.end()) : group.end();
+            if (restOfLine && !spans.isEmpty() && start <= spans.get(spans.size() - 1)[1]) {
+                int[] last = spans.get(spans.size() - 1);
+                last[1] = Math.max(last[1], end);
+            } else {
+                spans.add(new int[] {start, end});
+            }
+        }
+        return spans;
+    }
+
+    /** Where the line holding {@code position} (in code points) ends, before its line break. */
+    static int lineEnd(String text, int position) {
+        int length = Py.len(text);
+        for (int i = position; i < length; i++) {
+            int c = Py.slice(text, i, i + 1).codePointAt(0);
+            if (c == '\r' || c == '\n') {
+                return i;
+            }
+        }
+        return length;
     }
 
     private record Group(int start, int end, List<String> labels, List<String> parts) {}
@@ -291,13 +385,25 @@ public final class HiddenCheck {
     private static ContentFinding finding(Integer page, String visibility, String instruction, String text,
             Config config, boolean reveal, List<String> hiddenReasons, List<String> instructionReasons,
             Boolean inLoaderOutput) {
+        return finding(page, visibility, instruction, text, config, reveal, hiddenReasons, instructionReasons,
+                inLoaderOutput, null);
+    }
+
+    /** {@code f"{score:.2f}"}: the exact binary value, halves to even. */
+    private static String two(double score) {
+        return new java.math.BigDecimal(score).setScale(2, java.math.RoundingMode.HALF_EVEN).toPlainString();
+    }
+
+    private static ContentFinding finding(Integer page, String visibility, String instruction, String text,
+            Config config, boolean reveal, List<String> hiddenReasons, List<String> instructionReasons,
+            Boolean inLoaderOutput, Double score) {
         String clean = Py.collapse(text);
         String excerpt = masked(Py.head(clean, EXCERPT * 2), config, reveal);
         if (Py.len(excerpt) > EXCERPT) {
             excerpt = Py.rstrip(Py.head(excerpt, EXCERPT - 1)) + "…";
         }
         return new ContentFinding(page, visibility, instruction, severityOf(visibility, instruction), excerpt,
-                Py.len(clean), hiddenReasons, instructionReasons, null, inLoaderOutput, Fingerprints.passage(clean));
+                Py.len(clean), hiddenReasons, instructionReasons, score, inLoaderOutput, Fingerprints.passage(clean));
     }
 
     private static String masked(String text, Config config, boolean reveal) {

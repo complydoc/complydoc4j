@@ -23,7 +23,29 @@ public record CategoryConfig(
         List<String> contextTerms,
         int contextWindowChars,
         double minConfidence,
-        boolean modelBacked) {
+        boolean modelBacked,
+        ModelSpec model) {
+
+    /**
+     * The model a category reads with, as {@code model:} in {@code sensitive.yaml} names it. The scanner itself runs
+     * no model; a detector a caller registers for {@code detector: token_classifier} reads this.
+     *
+     * @param name the model: {@code veil-mini}, or the name of a model a registered detector knows
+     * @param entityLabels the model's labels this category takes
+     */
+    public record ModelSpec(
+            String name,
+            List<String> entityLabels,
+            boolean dropShortAcronyms,
+            boolean dropMultiline,
+            boolean dropNumberedHeadings,
+            boolean dropNonNames,
+            boolean dropNonOrganisations,
+            int minWords) {
+        public ModelSpec {
+            entityLabels = List.copyOf(entityLabels);
+        }
+    }
 
     public CategoryConfig {
         patterns = List.copyOf(patterns);
@@ -35,6 +57,6 @@ public record CategoryConfig(
     public CategoryConfig withEnabled(boolean value) {
         return new CategoryConfig(value, silent, label, region, detector, severity, patterns,
                 contextPatterns, validators, contextTerms, contextWindowChars, minConfidence,
-                modelBacked);
+                modelBacked, model);
     }
 }

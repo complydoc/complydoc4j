@@ -1,6 +1,6 @@
 {
   "aggregate": {
-    "analyse_seconds": 0.0,
+    "analyse_seconds": 0.001,
     "annual_text_usd": null,
     "annual_vision_usd": null,
     "categories_not_scanned": {
@@ -30,18 +30,18 @@
     "pages_total": 1,
     "pages_unreadable": 0,
     "projected_seconds": {
-      "100": 0.1,
-      "1000": 1.0,
-      "10000": 10.0,
-      "100000": 100.0
+      "100": 0.3,
+      "1000": 3.0,
+      "10000": 30.0,
+      "100000": 300.0
     },
     "read_seconds": 0.0,
     "readiness_bands": {
       "ready": 1
     },
-    "scan_seconds": 0.001,
-    "seconds_per_document": 0.001,
-    "seconds_per_page": 0.001,
+    "scan_seconds": 0.002,
+    "seconds_per_document": 0.003,
+    "seconds_per_page": 0.003,
     "sensitive_by_category": {
       "iban": 1
     },
@@ -212,7 +212,7 @@
         "poor": 0
       }
     },
-    "total_seconds": 0.001,
+    "total_seconds": 0.003,
     "total_text_path_usd": 6e-06,
     "total_vision_path_usd": null
   },
@@ -320,7 +320,11 @@
     "mask_char": "•",
     "never_reveal": [
       "card_number",
-      "ni_number"
+      "ni_number",
+      "api_key",
+      "access_token",
+      "private_key",
+      "password"
     ],
     "reveal_tail_chars": 4
   },
@@ -370,54 +374,6 @@
         "input_per_mtok_usd": 4.0,
         "max_input_tokens": 1000000,
         "model_id": "claude-opus-5-5",
-        "price_source": "imported",
-        "provider": "anthropic",
-        "supports_vision": true,
-        "tokenizer": "o200k_basex1",
-        "vision_formula": "width_height_area"
-      },
-      {
-        "accepts_pdf": true,
-        "architectures": [
-          {
-            "annual_usd": null,
-            "documents_served": 0,
-            "documents_total": 1,
-            "folder_usd": null,
-            "key": "text_layer",
-            "label": "Text layer",
-            "note": "Only documents that already carry a text layer.",
-            "per_1000_usd": null,
-            "per_document_usd": null
-          },
-          {
-            "annual_usd": null,
-            "documents_served": 1,
-            "documents_total": 1,
-            "folder_usd": 0.0006000000000000001,
-            "key": "text_ocr",
-            "label": "Text + local OCR",
-            "note": "Every document. Scans are read locally first, which costs nothing to send.",
-            "per_1000_usd": 0.6000000000000001,
-            "per_document_usd": 0.0006000000000000001
-          },
-          {
-            "annual_usd": null,
-            "documents_served": 0,
-            "documents_total": 1,
-            "folder_usd": null,
-            "key": "vision",
-            "label": "Vision",
-            "note": "Every document, sent as page images.",
-            "per_1000_usd": null,
-            "per_document_usd": null
-          }
-        ],
-        "batch_per_1000_usd": 0.30000000000000004,
-        "display_name": "Claude Fable 5.1",
-        "input_per_mtok_usd": 10.0,
-        "max_input_tokens": 1000000,
-        "model_id": "claude-fable-5-1",
         "price_source": "imported",
         "provider": "anthropic",
         "supports_vision": true,
@@ -665,6 +621,54 @@
         "vision_formula": "tiled_512"
       },
       {
+        "accepts_pdf": true,
+        "architectures": [
+          {
+            "annual_usd": null,
+            "documents_served": 0,
+            "documents_total": 1,
+            "folder_usd": null,
+            "key": "text_layer",
+            "label": "Text layer",
+            "note": "Only documents that already carry a text layer.",
+            "per_1000_usd": null,
+            "per_document_usd": null
+          },
+          {
+            "annual_usd": null,
+            "documents_served": 1,
+            "documents_total": 1,
+            "folder_usd": 0.00048,
+            "key": "text_ocr",
+            "label": "Text + local OCR",
+            "note": "Every document. Scans are read locally first, which costs nothing to send.",
+            "per_1000_usd": 0.48000000000000004,
+            "per_document_usd": 0.00048
+          },
+          {
+            "annual_usd": null,
+            "documents_served": 0,
+            "documents_total": 1,
+            "folder_usd": null,
+            "key": "vision",
+            "label": "Vision",
+            "note": "Every document, sent as page images.",
+            "per_1000_usd": null,
+            "per_document_usd": null
+          }
+        ],
+        "batch_per_1000_usd": 0.24000000000000002,
+        "display_name": "Claude Fable 5.2",
+        "input_per_mtok_usd": 8.0,
+        "max_input_tokens": 1000000,
+        "model_id": "claude-fable-5-2",
+        "price_source": "imported",
+        "provider": "anthropic",
+        "supports_vision": true,
+        "tokenizer": "o200k_basex1",
+        "vision_formula": "width_height_area"
+      },
+      {
         "accepts_pdf": false,
         "architectures": [
           {
@@ -778,12 +782,12 @@
             "annual_usd": null,
             "documents_served": 1,
             "documents_total": 1,
-            "folder_usd": 1.8e-05,
+            "folder_usd": 0.00024,
             "key": "text_ocr",
             "label": "Text + local OCR",
             "note": "Every document. Scans are read locally first, which costs nothing to send.",
-            "per_1000_usd": 0.018000000000000002,
-            "per_document_usd": 1.8e-05
+            "per_1000_usd": 0.24000000000000002,
+            "per_document_usd": 0.00024
           },
           {
             "annual_usd": null,
@@ -797,105 +801,9 @@
             "per_document_usd": null
           }
         ],
-        "batch_per_1000_usd": 0.009000000000000001,
-        "display_name": "Gemini 3.5 Flash Lite",
-        "input_per_mtok_usd": 0.3,
-        "max_input_tokens": 1048576,
-        "model_id": "gemini-3.5-flash-lite",
-        "price_source": "imported",
-        "provider": "gemini",
-        "supports_vision": true,
-        "tokenizer": "o200k_basex1",
-        "vision_formula": "flat_then_tiled"
-      },
-      {
-        "accepts_pdf": true,
-        "architectures": [
-          {
-            "annual_usd": null,
-            "documents_served": 0,
-            "documents_total": 1,
-            "folder_usd": null,
-            "key": "text_layer",
-            "label": "Text layer",
-            "note": "Only documents that already carry a text layer.",
-            "per_1000_usd": null,
-            "per_document_usd": null
-          },
-          {
-            "annual_usd": null,
-            "documents_served": 1,
-            "documents_total": 1,
-            "folder_usd": 4.5e-05,
-            "key": "text_ocr",
-            "label": "Text + local OCR",
-            "note": "Every document. Scans are read locally first, which costs nothing to send.",
-            "per_1000_usd": 0.045000000000000005,
-            "per_document_usd": 4.5e-05
-          },
-          {
-            "annual_usd": null,
-            "documents_served": 0,
-            "documents_total": 1,
-            "folder_usd": null,
-            "key": "vision",
-            "label": "Vision",
-            "note": "Every document, sent as page images.",
-            "per_1000_usd": null,
-            "per_document_usd": null
-          }
-        ],
-        "batch_per_1000_usd": 0.022500000000000003,
-        "display_name": "Gemini 3.8 Flash",
-        "input_per_mtok_usd": 0.75,
-        "max_input_tokens": 1048576,
-        "model_id": "gemini-3.8-flash",
-        "price_source": "imported",
-        "provider": "gemini",
-        "supports_vision": true,
-        "tokenizer": "o200k_basex1",
-        "vision_formula": "flat_then_tiled"
-      },
-      {
-        "accepts_pdf": true,
-        "architectures": [
-          {
-            "annual_usd": null,
-            "documents_served": 0,
-            "documents_total": 1,
-            "folder_usd": null,
-            "key": "text_layer",
-            "label": "Text layer",
-            "note": "Only documents that already carry a text layer.",
-            "per_1000_usd": null,
-            "per_document_usd": null
-          },
-          {
-            "annual_usd": null,
-            "documents_served": 1,
-            "documents_total": 1,
-            "folder_usd": 0.00012,
-            "key": "text_ocr",
-            "label": "Text + local OCR",
-            "note": "Every document. Scans are read locally first, which costs nothing to send.",
-            "per_1000_usd": 0.12000000000000001,
-            "per_document_usd": 0.00012
-          },
-          {
-            "annual_usd": null,
-            "documents_served": 0,
-            "documents_total": 1,
-            "folder_usd": null,
-            "key": "vision",
-            "label": "Vision",
-            "note": "Every document, sent as page images.",
-            "per_1000_usd": null,
-            "per_document_usd": null
-          }
-        ],
-        "batch_per_1000_usd": 0.060000000000000005,
+        "batch_per_1000_usd": 0.12000000000000001,
         "display_name": "Gemini 4 Argon",
-        "input_per_mtok_usd": 2.0,
+        "input_per_mtok_usd": 4.0,
         "max_input_tokens": 1048576,
         "model_id": "gemini-4-argon",
         "price_source": "imported",
@@ -922,12 +830,12 @@
             "annual_usd": null,
             "documents_served": 1,
             "documents_total": 1,
-            "folder_usd": 0.00012,
+            "folder_usd": 0.00024,
             "key": "text_ocr",
             "label": "Text + local OCR",
             "note": "Every document. Scans are read locally first, which costs nothing to send.",
-            "per_1000_usd": 0.12000000000000001,
-            "per_document_usd": 0.00012
+            "per_1000_usd": 0.24000000000000002,
+            "per_document_usd": 0.00024
           },
           {
             "annual_usd": null,
@@ -941,11 +849,11 @@
             "per_document_usd": null
           }
         ],
-        "batch_per_1000_usd": 0.060000000000000005,
-        "display_name": "Gemini Pro Latest",
-        "input_per_mtok_usd": 2.0,
+        "batch_per_1000_usd": 0.12000000000000001,
+        "display_name": "Gemini 4 Carbon",
+        "input_per_mtok_usd": 4.0,
         "max_input_tokens": 1048576,
-        "model_id": "gemini-pro-latest",
+        "model_id": "gemini-4-carbon",
         "price_source": "imported",
         "provider": "gemini",
         "supports_vision": true,
@@ -953,7 +861,7 @@
         "vision_formula": "flat_then_tiled"
       },
       {
-        "accepts_pdf": false,
+        "accepts_pdf": true,
         "architectures": [
           {
             "annual_usd": null,
@@ -970,12 +878,12 @@
             "annual_usd": null,
             "documents_served": 1,
             "documents_total": 1,
-            "folder_usd": 8.4e-05,
+            "folder_usd": 9e-05,
             "key": "text_ocr",
             "label": "Text + local OCR",
             "note": "Every document. Scans are read locally first, which costs nothing to send.",
-            "per_1000_usd": 0.08399999999999999,
-            "per_document_usd": 8.4e-05
+            "per_1000_usd": 0.09000000000000001,
+            "per_document_usd": 9e-05
           },
           {
             "annual_usd": null,
@@ -989,16 +897,64 @@
             "per_document_usd": null
           }
         ],
-        "batch_per_1000_usd": null,
-        "display_name": "GLM-5.3",
-        "input_per_mtok_usd": 1.4,
-        "max_input_tokens": 1000000,
-        "model_id": "glm-5.3",
+        "batch_per_1000_usd": 0.045000000000000005,
+        "display_name": "Gemini 4 Hydrogen",
+        "input_per_mtok_usd": 1.5,
+        "max_input_tokens": 1048576,
+        "model_id": "gemini-4-hydrogen",
         "price_source": "imported",
-        "provider": "zai",
-        "supports_vision": false,
+        "provider": "gemini",
+        "supports_vision": true,
         "tokenizer": "o200k_basex1",
-        "vision_formula": null
+        "vision_formula": "flat_then_tiled"
+      },
+      {
+        "accepts_pdf": true,
+        "architectures": [
+          {
+            "annual_usd": null,
+            "documents_served": 0,
+            "documents_total": 1,
+            "folder_usd": null,
+            "key": "text_layer",
+            "label": "Text layer",
+            "note": "Only documents that already carry a text layer.",
+            "per_1000_usd": null,
+            "per_document_usd": null
+          },
+          {
+            "annual_usd": null,
+            "documents_served": 1,
+            "documents_total": 1,
+            "folder_usd": 0.00018,
+            "key": "text_ocr",
+            "label": "Text + local OCR",
+            "note": "Every document. Scans are read locally first, which costs nothing to send.",
+            "per_1000_usd": 0.18000000000000002,
+            "per_document_usd": 0.00018
+          },
+          {
+            "annual_usd": null,
+            "documents_served": 0,
+            "documents_total": 1,
+            "folder_usd": null,
+            "key": "vision",
+            "label": "Vision",
+            "note": "Every document, sent as page images.",
+            "per_1000_usd": null,
+            "per_document_usd": null
+          }
+        ],
+        "batch_per_1000_usd": 0.09000000000000001,
+        "display_name": "Gemini 4 Neon",
+        "input_per_mtok_usd": 3.0,
+        "max_input_tokens": 1048576,
+        "model_id": "gemini-4-neon",
+        "price_source": "imported",
+        "provider": "gemini",
+        "supports_vision": true,
+        "tokenizer": "o200k_basex1",
+        "vision_formula": "flat_then_tiled"
       },
       {
         "accepts_pdf": true,
@@ -1066,12 +1022,12 @@
             "annual_usd": null,
             "documents_served": 1,
             "documents_total": 1,
-            "folder_usd": 7.2e-05,
+            "folder_usd": 2.22e-05,
             "key": "text_ocr",
             "label": "Text + local OCR",
             "note": "Every document. Scans are read locally first, which costs nothing to send.",
-            "per_1000_usd": 0.07200000000000001,
-            "per_document_usd": 7.2e-05
+            "per_1000_usd": 0.0222,
+            "per_document_usd": 2.22e-05
           },
           {
             "annual_usd": null,
@@ -1086,10 +1042,58 @@
           }
         ],
         "batch_per_1000_usd": null,
-        "display_name": "GLM-5V-Turbo",
-        "input_per_mtok_usd": 1.2,
-        "max_input_tokens": 200000,
-        "model_id": "glm-5v-turbo",
+        "display_name": "GLM-5.3-FlashX-Legal",
+        "input_per_mtok_usd": 0.37,
+        "max_input_tokens": 1000000,
+        "model_id": "glm-5.3-flashx-legal",
+        "price_source": "imported",
+        "provider": "zai",
+        "supports_vision": true,
+        "tokenizer": "o200k_basex1",
+        "vision_formula": "tiled_512"
+      },
+      {
+        "accepts_pdf": true,
+        "architectures": [
+          {
+            "annual_usd": null,
+            "documents_served": 0,
+            "documents_total": 1,
+            "folder_usd": null,
+            "key": "text_layer",
+            "label": "Text layer",
+            "note": "Only documents that already carry a text layer.",
+            "per_1000_usd": null,
+            "per_document_usd": null
+          },
+          {
+            "annual_usd": null,
+            "documents_served": 1,
+            "documents_total": 1,
+            "folder_usd": 8.4e-05,
+            "key": "text_ocr",
+            "label": "Text + local OCR",
+            "note": "Every document. Scans are read locally first, which costs nothing to send.",
+            "per_1000_usd": 0.08399999999999999,
+            "per_document_usd": 8.4e-05
+          },
+          {
+            "annual_usd": null,
+            "documents_served": 0,
+            "documents_total": 1,
+            "folder_usd": null,
+            "key": "vision",
+            "label": "Vision",
+            "note": "Every document, sent as page images.",
+            "per_1000_usd": null,
+            "per_document_usd": null
+          }
+        ],
+        "batch_per_1000_usd": null,
+        "display_name": "GLM-5.4",
+        "input_per_mtok_usd": 1.4,
+        "max_input_tokens": 1000000,
+        "model_id": "glm-5.4",
         "price_source": "imported",
         "provider": "zai",
         "supports_vision": true,
@@ -1133,11 +1137,11 @@
             "per_document_usd": null
           }
         ],
-        "batch_per_1000_usd": 0.30000000000000004,
-        "display_name": "GPT-6 Astra",
+        "batch_per_1000_usd": null,
+        "display_name": "GPT-6 Astra Healthcare",
         "input_per_mtok_usd": 10.0,
         "max_input_tokens": 1050000,
-        "model_id": "gpt-6-astra",
+        "model_id": "gpt-6-astra-healthcare",
         "price_source": "imported",
         "provider": "openai",
         "supports_vision": true,
@@ -1162,12 +1166,12 @@
             "annual_usd": null,
             "documents_served": 1,
             "documents_total": 1,
-            "folder_usd": 6e-06,
+            "folder_usd": 0.00012,
             "key": "text_ocr",
             "label": "Text + local OCR",
             "note": "Every document. Scans are read locally first, which costs nothing to send.",
-            "per_1000_usd": 0.006,
-            "per_document_usd": 6e-06
+            "per_1000_usd": 0.12000000000000001,
+            "per_document_usd": 0.00012
           },
           {
             "annual_usd": null,
@@ -1181,11 +1185,59 @@
             "per_document_usd": null
           }
         ],
-        "batch_per_1000_usd": 0.003,
-        "display_name": "GPT-6 Luna",
-        "input_per_mtok_usd": 0.1,
+        "batch_per_1000_usd": null,
+        "display_name": "GPT-6.1 Sol Healthcare",
+        "input_per_mtok_usd": 2.0,
         "max_input_tokens": 1050000,
-        "model_id": "gpt-6-luna",
+        "model_id": "gpt-6.1-sol-healthcare",
+        "price_source": "imported",
+        "provider": "openai",
+        "supports_vision": true,
+        "tokenizer": "o200k_base",
+        "vision_formula": "tiled_512"
+      },
+      {
+        "accepts_pdf": true,
+        "architectures": [
+          {
+            "annual_usd": null,
+            "documents_served": 0,
+            "documents_total": 1,
+            "folder_usd": null,
+            "key": "text_layer",
+            "label": "Text layer",
+            "note": "Only documents that already carry a text layer.",
+            "per_1000_usd": null,
+            "per_document_usd": null
+          },
+          {
+            "annual_usd": null,
+            "documents_served": 1,
+            "documents_total": 1,
+            "folder_usd": 0.00048,
+            "key": "text_ocr",
+            "label": "Text + local OCR",
+            "note": "Every document. Scans are read locally first, which costs nothing to send.",
+            "per_1000_usd": 0.48000000000000004,
+            "per_document_usd": 0.00048
+          },
+          {
+            "annual_usd": null,
+            "documents_served": 0,
+            "documents_total": 1,
+            "folder_usd": null,
+            "key": "vision",
+            "label": "Vision",
+            "note": "Every document, sent as page images.",
+            "per_1000_usd": null,
+            "per_document_usd": null
+          }
+        ],
+        "batch_per_1000_usd": 0.24000000000000002,
+        "display_name": "GPT-6.2 Astra",
+        "input_per_mtok_usd": 8.0,
+        "max_input_tokens": 1050000,
+        "model_id": "gpt-6.2-astra",
         "price_source": "imported",
         "provider": "openai",
         "supports_vision": true,
@@ -1230,58 +1282,10 @@
           }
         ],
         "batch_per_1000_usd": 0.060000000000000005,
-        "display_name": "GPT-6.1 Sol",
+        "display_name": "GPT-6.2 Sol",
         "input_per_mtok_usd": 2.0,
         "max_input_tokens": 1050000,
-        "model_id": "gpt-6.1-sol",
-        "price_source": "imported",
-        "provider": "openai",
-        "supports_vision": true,
-        "tokenizer": "o200k_base",
-        "vision_formula": "tiled_512"
-      },
-      {
-        "accepts_pdf": true,
-        "architectures": [
-          {
-            "annual_usd": null,
-            "documents_served": 0,
-            "documents_total": 1,
-            "folder_usd": null,
-            "key": "text_layer",
-            "label": "Text layer",
-            "note": "Only documents that already carry a text layer.",
-            "per_1000_usd": null,
-            "per_document_usd": null
-          },
-          {
-            "annual_usd": null,
-            "documents_served": 1,
-            "documents_total": 1,
-            "folder_usd": 6e-05,
-            "key": "text_ocr",
-            "label": "Text + local OCR",
-            "note": "Every document. Scans are read locally first, which costs nothing to send.",
-            "per_1000_usd": 0.060000000000000005,
-            "per_document_usd": 6e-05
-          },
-          {
-            "annual_usd": null,
-            "documents_served": 0,
-            "documents_total": 1,
-            "folder_usd": null,
-            "key": "vision",
-            "label": "Vision",
-            "note": "Every document, sent as page images.",
-            "per_1000_usd": null,
-            "per_document_usd": null
-          }
-        ],
-        "batch_per_1000_usd": 0.030000000000000002,
-        "display_name": "GPT-6.1 Terra",
-        "input_per_mtok_usd": 1.0,
-        "max_input_tokens": 1050000,
-        "model_id": "gpt-6.1-terra",
+        "model_id": "gpt-6.2-sol",
         "price_source": "imported",
         "provider": "openai",
         "supports_vision": true,
@@ -1625,7 +1629,7 @@
         "vision_formula": "tiled_512"
       }
     ],
-    "prices_as_of": "2026-11-09",
+    "prices_as_of": "2026-12-07",
     "resolutions": [
       "low",
       "medium",
@@ -2066,6 +2070,7 @@
           {
             "characters": 161,
             "number": 1,
+            "reader": null,
             "reason": "a text layer covering 0% of the page",
             "route": "text"
           }
@@ -2114,12 +2119,12 @@
       },
       "sha256": "cca903c512fbad097040f7530d35880edcf63a2c1fa1809546d4c57d9a0c5305",
       "timing": {
-        "analyse_seconds": 0.0,
+        "analyse_seconds": 0.001,
         "read_seconds": 0.0,
-        "scan_seconds": 0.001,
-        "seconds_per_page": 0.001,
+        "scan_seconds": 0.002,
+        "seconds_per_page": 0.003,
         "started_at": null,
-        "total_seconds": 0.001
+        "total_seconds": 0.003
       },
       "verification": null,
       "visibility_checked": false,
@@ -2161,7 +2166,7 @@
       "affected": [],
       "area": "Price provenance",
       "severity": "info",
-      "statement": "Prices are as of 2026-11-09, from the price table complydoc carries, refreshed each week from models.dev and litellm. A provider can change a price between refreshes."
+      "statement": "Prices are as of 2026-12-07, from the price table complydoc carries, refreshed each week from models.dev and litellm. A provider can change a price between refreshes."
     },
     {
       "affected": [
@@ -2182,6 +2187,7 @@
     {
       "affected": [
         "claude-fable-5",
+        "claude-fable-5-1",
         "claude-haiku-4-5",
         "claude-haiku-4-5-20251001",
         "claude-opus-4-5",
@@ -2190,18 +2196,12 @@
         "claude-opus-4-7",
         "claude-opus-4-8",
         "claude-opus-5",
-        "claude-sonnet-4-5",
-        "claude-sonnet-4-5-20250929",
         "claude-sonnet-4-6",
         "claude-sonnet-5",
         "codestral-2508",
         "codestral-latest",
         "deepseek-v4-1-flash-1017",
         "deepseek-v4-flash",
-        "devstral-2512",
-        "devstral-latest",
-        "devstral-medium-latest",
-        "gemini-2.5-computer-use-preview-10-2025",
         "gemini-2.5-flash",
         "gemini-2.5-flash-lite",
         "gemini-2.5-flash-preview-tts",
@@ -2209,18 +2209,20 @@
         "gemini-2.5-pro-preview-tts",
         "gemini-3-flash-preview",
         "gemini-3.1-flash-lite",
-        "gemini-3.1-flash-lite-preview",
         "gemini-3.1-flash-live-preview",
         "gemini-3.1-flash-tts-preview",
         "gemini-3.1-pro-preview-customtools",
         "gemini-3.5-flash",
+        "gemini-3.5-flash-lite",
         "gemini-3.5-live-translate-preview",
         "gemini-3.6-flash",
+        "gemini-3.8-flash",
         "gemini-flash-latest",
         "gemini-flash-lite-latest",
-        "gemini-omni-flash-preview",
+        "gemini-pro-latest",
         "gemini/gemini-3.1-pro-preview",
         "gemini/gemini-3.7-flash",
+        "glm-4-32b-0414-128k",
         "glm-4.5",
         "glm-4.5-air",
         "glm-4.5v",
@@ -2229,18 +2231,14 @@
         "glm-4.7",
         "glm-4.7-flashx",
         "glm-5",
-        "glm-5-2",
         "glm-5-turbo",
         "glm-5.1",
         "glm-5.2",
-        "gpt-3.5-turbo",
-        "gpt-4",
-        "gpt-4-turbo",
+        "glm-5.3",
+        "glm-5v-turbo",
         "gpt-4.1",
         "gpt-4.1-mini",
-        "gpt-4.1-nano",
         "gpt-4o",
-        "gpt-4o-2024-05-13",
         "gpt-4o-2024-08-06",
         "gpt-4o-2024-11-20",
         "gpt-4o-mini",
@@ -2252,7 +2250,6 @@
         "gpt-5.2",
         "gpt-5.2-pro",
         "gpt-5.3-codex",
-        "gpt-5.3-codex-spark",
         "gpt-5.4",
         "gpt-5.4-mini",
         "gpt-5.4-nano",
@@ -2263,55 +2260,49 @@
         "gpt-5.6-luna",
         "gpt-5.6-sol",
         "gpt-5.6-terra",
+        "gpt-6-astra",
+        "gpt-6-luna",
         "gpt-6-sol",
+        "gpt-6.1-sol",
+        "gpt-6.1-terra",
+        "gpt-6.2-astra-healthcare",
+        "gpt-6.2-sol-healthcare",
         "gpt-daybreak-blue-latest",
         "gpt-daybreak-red-latest",
-        "gpt-realtime-2.1",
         "grok-4.20-0309-non-reasoning",
         "grok-4.20-0309-reasoning",
         "grok-4.20-multi-agent-0309",
         "grok-4.3",
         "grok-4.5",
         "grok-4.6",
-        "grok-build-0.1",
         "kimi-k2.6",
         "kimi-k2.7-code-highspeed",
         "kimi-k3.1-pro-highspeed",
         "magistral-medium-latest",
         "ministral-14b-2512",
+        "ministral-14b-latest",
         "ministral-3b-2512",
         "ministral-3b-latest",
         "ministral-8b-latest",
         "mistral-embed",
         "mistral-large-2512",
-        "mistral-large-4-0-8",
         "mistral-large-latest",
-        "mistral-medium-2505",
-        "mistral-medium-2508",
         "mistral-medium-latest",
-        "mistral-small-2506",
         "mistral-small-latest",
-        "o1",
-        "o1-pro",
         "o3",
-        "o3-mini",
         "o3-pro",
-        "o4-mini",
-        "open-mistral-nemo",
-        "pixtral-12b",
         "voxtral-small-2507",
         "voxtral-small-latest",
-        "zai-glm-5-2",
         "zai-glm-5-3",
-        "zai-glm-5-3-flash"
+        "zai-glm-5-3-flash",
+        "zai-glm-5-4"
       ],
       "area": "Models not costed",
       "severity": "info",
-      "statement": "123 model entr(y/ies) in pricing.yaml carry no price and are switched off, so no cost was computed for them. complydoc does not invent prices; fill them in and set last_verified to include them."
+      "statement": "110 model entr(y/ies) in pricing.yaml carry no price and are switched off, so no cost was computed for them. complydoc does not invent prices; fill them in and set last_verified to include them."
     },
     {
       "affected": [
-        "Claude Fable 5.1",
         "Claude Haiku 5.5",
         "Claude Opus 5.5",
         "Claude Sonnet 5.5"
@@ -2346,6 +2337,14 @@
     },
     {
       "affected": [
+        "Claude Fable 5.2"
+      ],
+      "area": "Token counting",
+      "severity": "info",
+      "statement": "anthropic does not publish an offline tokenizer; token counts are approximated with the o200k_base encoding."
+    },
+    {
+      "affected": [
         "DeepSeek V4 Pro",
         "DeepSeek V4.1 Flash 1017"
       ],
@@ -2355,10 +2354,10 @@
     },
     {
       "affected": [
-        "Gemini 3.5 Flash Lite",
-        "Gemini 3.8 Flash",
         "Gemini 4 Argon",
-        "Gemini Pro Latest"
+        "Gemini 4 Carbon",
+        "Gemini 4 Hydrogen",
+        "Gemini 4 Neon"
       ],
       "area": "Token counting",
       "severity": "info",
@@ -2366,9 +2365,9 @@
     },
     {
       "affected": [
-        "GLM-5.3",
         "GLM-5.3-FlashX",
-        "GLM-5V-Turbo"
+        "GLM-5.3-FlashX-Legal",
+        "GLM-5.4"
       ],
       "area": "Token counting",
       "severity": "info",
@@ -2513,22 +2512,22 @@
       "readiness",
       "sensitive"
     ],
-    "config_digest": "e9fa33925e93dd7a",
+    "config_digest": "3c5dea125b16560c",
     "config_dir": "<complydoc>/src/complydoc/config",
     "content_sent_to": [],
     "context": {
-      "branch": "feature/java-fixtures-html-email-powerpoint",
-      "commit": "677d9199ee1407b65f83c4ff910277aa9233bb88",
-      "dirty": true,
+      "branch": null,
+      "commit": "61955693a91054b1dcd70f26821f4569f9179d9e",
+      "dirty": false,
       "repository": "github.com/complydoc/complydoc",
       "url": null,
       "workflow": null
     },
     "documents_read_after_worker_failure": 0,
-    "duration_seconds": 0.0,
+    "duration_seconds": 0.001,
     "extracted_text_used": true,
     "extractor": "documents",
-    "finished_at": "2026-11-15T14:44:55+00:00",
+    "finished_at": "2026-12-11T12:37:53+00:00",
     "jobs": 1,
     "monthly_volume": null,
     "ner_available": false,
@@ -2538,16 +2537,16 @@
     "offline_guard": "armed",
     "page_images_used": false,
     "password_used": false,
-    "python_version": "3.13.5",
+    "python_version": "3.13.18",
     "report_detail": "summary",
     "reveal_used": false,
     "sample_size": null,
     "sampled_from": null,
-    "schema_version": 27,
-    "started_at": "2026-11-15T14:44:55+00:00",
+    "schema_version": 28,
+    "started_at": "2026-12-11T12:37:53+00:00",
     "target": "documents",
     "timeout_seconds": null,
-    "tool_version": "0.7.11",
+    "tool_version": "0.8.5",
     "verify_model": null,
     "verify_scope": null
   },
@@ -2597,9 +2596,9 @@
       "pypdf": "6.21.4"
     },
     "name": "wrapped_iban",
-    "overhead_seconds": 0.078,
+    "overhead_seconds": 0.104,
     "scan": "patterns",
-    "seconds": 0.0,
+    "seconds": 0.001,
     "stages": [
       {
         "characters_in": 161,
@@ -2748,9 +2747,9 @@
           }
         ],
         "ids": [
-          "3c0f0a6c-24c6-4fdd-b9d0-aac06892d9b7",
-          "b6e39fa4-f4a9-489d-9d12-43eed3e3055d",
-          "62b20525-1c6b-4110-9ae6-0b8b663d5cf7"
+          "8f048c27-636e-46f8-a401-09ca51eae957",
+          "641abcf1-d563-42e4-b26c-a0da85deee73",
+          "08af9fe4-a65c-442a-8dd7-46b763a0a8ea"
         ],
         "index": 1,
         "kind": "store",
@@ -2796,11 +2795,11 @@
           }
         ],
         "scanned": "patterns",
-        "seconds": 0.0002,
+        "seconds": 0.0004,
         "sources": [
           "wrapped_iban.txt"
         ],
-        "started": 0.0001,
+        "started": 0.0002,
         "tags": [
           "LangChain"
         ],
@@ -2886,9 +2885,9 @@
           }
         ],
         "scanned": "patterns",
-        "seconds": 0.0001,
+        "seconds": 0.0002,
         "sources": [],
-        "started": 0.0001,
+        "started": 0.0002,
         "tags": [
           "LangChain"
         ],
