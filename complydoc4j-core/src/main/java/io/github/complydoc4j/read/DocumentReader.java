@@ -13,7 +13,16 @@ import java.util.ArrayList;
 import java.util.List;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.contentstream.PDFStreamEngine;
+import org.apache.pdfbox.contentstream.operator.Operator;
+import org.apache.pdfbox.cos.COSBase;
+import org.apache.pdfbox.cos.COSName;
+import org.apache.pdfbox.pdmodel.PDPage;
+import org.apache.pdfbox.pdmodel.common.PDRectangle;
+import org.apache.pdfbox.pdmodel.graphics.PDXObject;
+import org.apache.pdfbox.pdmodel.graphics.image.PDImageXObject;
 import org.apache.pdfbox.text.PDFTextStripper;
+import org.apache.pdfbox.util.Matrix;
 import io.github.complydoc4j.text.Py;
 
 /**
@@ -133,7 +142,117 @@ public final class DocumentReader {
                 stripper.setEndPage(n);
                 pages.add(io.github.complydoc4j.text.Py.rstrip(stripper.getText(document)));
             }
-            return new Read("pdf", pages, true, List.of());
+            return new Read("pdf", pages, true, pictureWarnings(document, pages));
+        }
+    }
+
+    /** Share of a page that pictures must cover for the reader to say they went unread. */
+    static final double PICTURE_SHARE = 0.25;
+    /** A page with fewer characters than this is read by OCR in Python, so is not warned of here. */
+    private static final int OCR_MIN_CHARS = 40;
+
+    /**
+     * The pages with a text layer whose pictures cover a quarter or more: a chart, table or text drawn
+     * as a picture is not in the text layer, so its content was not read.
+     */
+    private static List<String> pictureWarnings(PDDocument document, List<String> pages) throws IOException {
+        List<Integer> numbers = new ArrayList<>();
+        for (int n = 1; n <= pages.size(); n++) {
+            if (Py.len(pages.get(n - 1).strip()) < OCR_MIN_CHARS) {
+                continue;
+            }
+            PDPage page = document.getPage(n - 1);
+            PDRectangle crop = page.getCropBox();
+            double width = crop.getWidth();
+            double height = crop.getHeight();
+            if (width <= 0 || height <= 0) {
+                continue;
+            }
+            Boxes boxes = new Boxes(crop);
+            try {
+                boxes.processPage(page);
+            } catch (IOException | RuntimeException e) {
+                continue;
+            }
+            if (coverage(boxes.rects, width, height) >= PICTURE_SHARE) {
+                numbers.add(n);
+            }
+        }
+        if (numbers.isEmpty()) {
+            return List.of();
+        }
+        StringBuilder listed = new StringBuilder();
+        for (int i = 0; i < numbers.size(); i++) {
+            listed.append(i > 0 ? ", " : "").append(numbers.get(i));
+        }
+        return List.of(String.format("%,d %s hold pictures covering at least %d%% of the page, and a chart, table or "
+                + "text drawn in a picture is not in the text layer, so their content was not read: %s.",
+                numbers.size(), numbers.size() == 1 ? "page" : "pages", (int) Math.round(PICTURE_SHARE * 100), listed));
+    }
+
+    /** Fraction of the page covered by {@code rects} (x0, y0, x1, y1), on a coarse grid as complydoc does. */
+    static double coverage(List<double[]> rects, double width, double height) {
+        int grid = 240;
+        boolean[][] mask = new boolean[grid][grid];
+        double scaleX = grid / width;
+        double scaleY = grid / height;
+        for (double[] r : rects) {
+            int col0 = Math.max(0, Math.min(grid, (int) (r[0] * scaleX)));
+            int col1 = Math.max(0, Math.min(grid, (int) Math.ceil(r[2] * scaleX)));
+            int row0 = Math.max(0, Math.min(grid, (int) (r[1] * scaleY)));
+            int row1 = Math.max(0, Math.min(grid, (int) Math.ceil(r[3] * scaleY)));
+            for (int row = row0; row < row1; row++) {
+                for (int col = col0; col < col1; col++) {
+                    mask[row][col] = true;
+                }
+            }
+        }
+        int on = 0;
+        for (boolean[] row : mask) {
+            for (boolean b : row) {
+                if (b) {
+                    on++;
+                }
+            }
+        }
+        return (double) on / (grid * grid);
+    }
+
+    /** Where each picture is drawn on a page, in points from its top left corner. */
+    private static final class Boxes extends PDFStreamEngine {
+        final List<double[]> rects = new ArrayList<>();
+        private final PDRectangle crop;
+
+        Boxes(PDRectangle crop) {
+            this.crop = crop;
+            addOperator(new org.apache.pdfbox.contentstream.operator.state.Concatenate(this));
+            addOperator(new org.apache.pdfbox.contentstream.operator.state.Save(this));
+            addOperator(new org.apache.pdfbox.contentstream.operator.state.Restore(this));
+            addOperator(new org.apache.pdfbox.contentstream.operator.state.SetMatrix(this));
+            addOperator(new org.apache.pdfbox.contentstream.operator.DrawObject(this));
+        }
+
+        @Override
+        protected void processOperator(Operator operator, List<COSBase> operands) throws IOException {
+            if ("Do".equals(operator.getName()) && !operands.isEmpty() && operands.get(0) instanceof COSName name
+                    && getResources() != null) {
+                PDXObject object = getResources().getXObject(name);
+                if (object instanceof PDImageXObject) {
+                    Matrix ctm = getGraphicsState().getCurrentTransformationMatrix();
+                    double x0 = Double.MAX_VALUE, y0 = Double.MAX_VALUE, x1 = -Double.MAX_VALUE, y1 = -Double.MAX_VALUE;
+                    for (double[] corner : new double[][] {{0, 0}, {1, 0}, {0, 1}, {1, 1}}) {
+                        java.awt.geom.Point2D.Float p = ctm.transformPoint((float) corner[0], (float) corner[1]);
+                        double x = p.x - crop.getLowerLeftX();
+                        double y = crop.getUpperRightY() - p.y;
+                        x0 = Math.min(x0, x);
+                        y0 = Math.min(y0, y);
+                        x1 = Math.max(x1, x);
+                        y1 = Math.max(y1, y);
+                    }
+                    rects.add(new double[] {x0, y0, x1, y1});
+                }
+            }
+            super.processOperator(operator, operands);
         }
     }
 

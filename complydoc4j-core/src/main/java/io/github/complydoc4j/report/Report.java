@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * A complydoc report, in the shape of report schema 27: what {@code complydoc ui} opens and
+ * A complydoc report, in the shape of report schema 28: what {@code complydoc ui} opens and
  * {@code complydoc check} reads.
  *
  * <p>Sections the Java version does not produce yet (cost, readiness, routing, evals,
@@ -39,7 +39,7 @@ public record Report(
         Trace trace,
         Thresholds thresholds) {
 
-    public static final int SCHEMA_VERSION = 27;
+    public static final int SCHEMA_VERSION = 28;
 
     public record Run(
             String toolVersion,
