@@ -96,6 +96,7 @@ class TraceConformanceTest {
         tests.add(check(fixture, "cost", cost(python), cost(java)));
         tests.add(check(fixture, "readiness", readiness(python), readiness(java)));
         tests.add(check(fixture, "overall", python.get("overall"), java.get("overall")));
+        tests.add(check(fixture, "aggregate figures", figures(python), figures(java)));
         tests.add(check(fixture, "routing", routing(python), routing(java)));
         tests.add(check(fixture, "quick wins", python.get("quick_wins"), java.get("quick_wins")));
         for (String kind : List.of("split", "embed", "store")) {
@@ -139,6 +140,18 @@ class TraceConformanceTest {
             kept.put("extractions", ((List<Object>) d.get("extractions")).stream()
                     .map(e -> pick((Map<String, Object>) e, "characters", "granularity")).toList());
             out.add(kept);
+        }
+        return out;
+    }
+
+    /** The folder's totals, but for what depends on the clock or on the name model Java does not have. */
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> figures(Map<String, Object> report) {
+        Map<String, Object> out = new LinkedHashMap<>((Map<String, Object>) report.get("aggregate"));
+        for (String key : List.of("categories_not_scanned", "projected_seconds", "scan_seconds", "read_seconds",
+                "analyse_seconds", "total_seconds", "seconds_per_document", "seconds_per_page",
+                "hours_per_1000_documents")) {
+            out.remove(key);
         }
         return out;
     }

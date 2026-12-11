@@ -65,6 +65,52 @@ public final class Aggregates {
             scan += timing.scanSeconds();
             total += timing.totalSeconds();
         }
+        Map<String, Map<String, Integer>> distribution = new TreeMap<>();
+        Map<String, Integer> bands = new TreeMap<>();
+        List<Double> scores = new java.util.ArrayList<>();
+        Double textPath = null;
+        Double visionPath = null;
+        var pricing = io.github.complydoc4j.cost.Pricing.shipped();
+        String resolution = pricing.resolutions().containsKey("medium") ? "medium"
+                : pricing.resolutions().keySet().stream().findFirst().orElse("medium");
+        for (Report.Document document : documents) {
+            if (document.readiness() instanceof Map<?, ?> readiness) {
+                for (Object item : (List<?>) readiness.get("signals")) {
+                    Map<?, ?> signal = (Map<?, ?>) item;
+                    Map<String, Integer> bucket = distribution.computeIfAbsent((String) signal.get("id"), k -> {
+                        Map<String, Integer> b = new LinkedHashMap<>();
+                        for (String key : List.of("good", "fair", "poor", "not_applicable", "error")) {
+                            b.put(key, 0);
+                        }
+                        return b;
+                    });
+                    String status = (String) signal.get("status");
+                    if ("error".equals(status)) {
+                        bucket.merge("error", 1, Integer::sum);
+                    } else if ("not_applicable".equals(status)) {
+                        bucket.merge("not_applicable", 1, Integer::sum);
+                    } else if (signal.get("rating") != null) {
+                        bucket.merge((String) signal.get("rating"), 1, Integer::sum);
+                    }
+                }
+                if (readiness.get("score") instanceof Map<?, ?> score) {
+                    scores.add(((Number) score.get("value")).doubleValue());
+                    bands.merge((String) score.get("label"), 1, Integer::sum);
+                }
+            }
+            if (document.cost() instanceof io.github.complydoc4j.cost.Estimator.Document estimate) {
+                Double text = estimate.models().stream().map(m -> m.textPathUsd()).filter(v -> v != null)
+                        .min(Double::compare).orElse(null);
+                Double vision = estimate.models().stream().map(m -> m.visionUsd().get(resolution))
+                        .filter(v -> v != null).min(Double::compare).orElse(null);
+                if (text != null) {
+                    textPath = (textPath == null ? 0.0 : textPath) + text;
+                }
+                if (vision != null) {
+                    visionPath = (visionPath == null ? 0.0 : visionPath) + vision;
+                }
+            }
+        }
         int count = documents.size();
         double perDocument = count == 0 ? 0.0 : DocumentAudit.round(total / count, 3);
         Map<String, Object> projected = new LinkedHashMap<>();
@@ -78,16 +124,17 @@ public final class Aggregates {
         aggregate.put("pages_total", pages);
         aggregate.put("pages_unreadable", unreadable);
         aggregate.put("formats", formats);
-        aggregate.put("total_text_path_usd", null);
-        aggregate.put("total_vision_path_usd", null);
+        aggregate.put("total_text_path_usd", textPath);
+        aggregate.put("total_vision_path_usd", visionPath);
         aggregate.put("monthly_text_usd", null);
         aggregate.put("monthly_vision_usd", null);
         aggregate.put("annual_text_usd", null);
         aggregate.put("annual_vision_usd", null);
         aggregate.put("currency", "USD");
-        aggregate.put("signal_distribution", Map.of());
-        aggregate.put("readiness_bands", Map.of());
-        aggregate.put("mean_readiness_score", null);
+        aggregate.put("signal_distribution", distribution);
+        aggregate.put("readiness_bands", bands);
+        aggregate.put("mean_readiness_score", scores.isEmpty() ? null
+                : DocumentAudit.round(scores.stream().mapToDouble(Double::doubleValue).sum() / scores.size(), 1));
         aggregate.put("sensitive_by_category", byCategory);
         aggregate.put("sensitive_by_severity", bySeverity);
         aggregate.put("sensitive_total", sensitiveTotal);
