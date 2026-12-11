@@ -40,6 +40,9 @@ class LedgerConformanceTest {
         runs.sort(Comparator.comparing((Map<String, Object> r) -> (String) r.get("started_at")).reversed()
                 .thenComparing(r -> (String) r.get("report")));
         Map<String, Object> out = new LinkedHashMap<>(trail);
+        // Taken from the report found first, and reports are ordered by the time their files were written, which a
+        // checkout does not keep: so the masked form of a value is not compared.
+        out.remove("masked");
         out.put("runs", runs);
         return out;
     }
