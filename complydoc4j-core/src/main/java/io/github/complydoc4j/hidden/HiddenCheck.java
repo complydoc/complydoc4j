@@ -230,11 +230,39 @@ public final class HiddenCheck {
 
     /** Start and end, in code points, of each sentence in {@code text} an instruction pattern matches. */
     public static List<int[]> instructionSpans(String text, Config config) {
+        return instructionSpans(text, config, false);
+    }
+
+    /**
+     * As {@link #instructionSpans(String, Config)}. With {@code restOfLine}, each also takes what follows it
+     * on its line, where the order such a sentence sets up is usually given, and spans that then touch are
+     * joined.
+     */
+    public static List<int[]> instructionSpans(String text, Config config, boolean restOfLine) {
         List<int[]> spans = new ArrayList<>();
         for (Group group : grouped(new InstructionMatcher(config.hidden()).find(text), text)) {
-            spans.add(new int[] {group.start(), group.end()});
+            int start = group.start();
+            int end = restOfLine ? lineEnd(text, group.end()) : group.end();
+            if (restOfLine && !spans.isEmpty() && start <= spans.get(spans.size() - 1)[1]) {
+                int[] last = spans.get(spans.size() - 1);
+                last[1] = Math.max(last[1], end);
+            } else {
+                spans.add(new int[] {start, end});
+            }
         }
         return spans;
+    }
+
+    /** Where the line holding {@code position} (in code points) ends, before its line break. */
+    static int lineEnd(String text, int position) {
+        int length = Py.len(text);
+        for (int i = position; i < length; i++) {
+            int c = Py.slice(text, i, i + 1).codePointAt(0);
+            if (c == '\r' || c == '\n') {
+                return i;
+            }
+        }
+        return length;
     }
 
     private record Group(int start, int end, List<String> labels, List<String> parts) {}

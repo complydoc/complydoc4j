@@ -239,7 +239,7 @@ public final class Gateway {
         List<ContentFinding> hidden = HiddenCheck.findHidden(text, config, false);
         // Invisible characters out first, so `ig​nore previous instructions` is found.
         String clean = Smuggled.stripInvisible(text);
-        List<int[]> spans = HiddenCheck.instructionSpans(clean, config);
+        List<int[]> spans = HiddenCheck.instructionSpans(clean, config, true);
         for (int i = spans.size() - 1; i >= 0; i--) {
             int[] span = spans.get(i);
             clean = Py.head(clean, span[0]) + REMOVED + Py.slice(clean, span[1], Py.len(clean));
