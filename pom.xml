@@ -35,6 +35,7 @@
   <modules>
     <module>complydoc4j-core</module>
     <module>complydoc4j-langchain4j</module>
+    <module>complydoc4j-onnx</module>
     <module>complydoc4j-conformance</module>
   </modules>
 
@@ -45,9 +46,12 @@
     <langchain4j.version>1.23.0</langchain4j.version>
     <snakeyaml.version>2.5</snakeyaml.version>
     <jtokkit.version>1.1.0</jtokkit.version>
+    <language-detector.version>0.6</language-detector.version>
     <pdfbox.version>3.0.6</pdfbox.version>
     <jsoup.version>1.23.2</jsoup.version>
     <angus-mail.version>2.0.5</angus-mail.version>
+    <onnxruntime.version>1.22.0</onnxruntime.version>
+    <jackson.version>2.18.4</jackson.version>
     <junit.version>5.13.4</junit.version>
   </properties>
 
@@ -84,6 +88,11 @@
         <version>${jtokkit.version}</version>
       </dependency>
       <dependency>
+        <groupId>com.optimaize.languagedetector</groupId>
+        <artifactId>language-detector</artifactId>
+        <version>${language-detector.version}</version>
+      </dependency>
+      <dependency>
         <groupId>org.apache.pdfbox</groupId>
         <artifactId>pdfbox</artifactId>
         <version>${pdfbox.version}</version>
@@ -97,6 +106,21 @@
         <groupId>org.eclipse.angus</groupId>
         <artifactId>angus-mail</artifactId>
         <version>${angus-mail.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>io.github.complydoc</groupId>
+        <artifactId>complydoc4j-onnx</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.microsoft.onnxruntime</groupId>
+        <artifactId>onnxruntime</artifactId>
+        <version>${onnxruntime.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.fasterxml.jackson.core</groupId>
+        <artifactId>jackson-databind</artifactId>
+        <version>${jackson.version}</version>
       </dependency>
       <dependency>
         <groupId>org.junit.jupiter</groupId>

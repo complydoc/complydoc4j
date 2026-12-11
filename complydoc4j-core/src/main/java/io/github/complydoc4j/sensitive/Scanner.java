@@ -132,8 +132,23 @@ public final class Scanner {
             if (unavailable.containsKey(id)) {
                 continue;
             }
-            boolean ran = !category.modelBacked() && "regex".equals(category.detector());
-            List<RegexDetector.Finding> findings = ran ? RegexDetector.find(text, category) : null;
+            Detectors.Detector custom = "regex".equals(category.detector()) ? null : Detectors.get(category.detector());
+            boolean ran = custom != null || (!category.modelBacked() && "regex".equals(category.detector()));
+            List<RegexDetector.Finding> findings = null;
+            String failed = null;
+            if (custom != null) {
+                try {
+                    findings = new ArrayList<>();
+                    for (Detectors.Finding f : custom.find(text, new Detectors.Context(id, category))) {
+                        findings.add(new RegexDetector.Finding(f.start(), f.end(), f.confidence(), f.contextTerm()));
+                    }
+                } catch (Detectors.Unavailable e) {
+                    findings = null;
+                    failed = e.getMessage();
+                }
+            } else if (ran) {
+                findings = RegexDetector.find(text, category);
+            }
 
             // A category a model reads may carry patterns too: what a rule finds without the
             // model is found whether or not the model is there. Here it never is, so these
@@ -153,7 +168,7 @@ public final class Scanner {
                 }
             }
             if (findings == null) {
-                unavailable.put(id, category.modelBacked() ? NO_NAME_MODEL
+                unavailable.put(id, failed != null ? failed : category.modelBacked() ? NO_NAME_MODEL
                         : "no detector named '" + category.detector() + "' is registered");
                 continue;
             }

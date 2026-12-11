@@ -13,7 +13,16 @@ import java.util.ArrayList;
 import java.util.List;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.contentstream.PDFStreamEngine;
+import org.apache.pdfbox.contentstream.operator.Operator;
+import org.apache.pdfbox.cos.COSBase;
+import org.apache.pdfbox.cos.COSName;
+import org.apache.pdfbox.pdmodel.PDPage;
+import org.apache.pdfbox.pdmodel.common.PDRectangle;
+import org.apache.pdfbox.pdmodel.graphics.PDXObject;
+import org.apache.pdfbox.pdmodel.graphics.image.PDImageXObject;
 import org.apache.pdfbox.text.PDFTextStripper;
+import org.apache.pdfbox.util.Matrix;
 import io.github.complydoc4j.text.Py;
 
 /**
@@ -32,7 +41,17 @@ public final class DocumentReader {
      * @param pageCountKnown whether the format has pages of its own (a PDF), rather than
      *     logical pages complydoc4j made up
      */
-    public record Read(String format, List<String> pages, boolean pageCountKnown, List<String> warnings) {}
+    public record Read(String format, List<String> pages, boolean pageCountKnown, List<String> warnings,
+            List<Geometry> geometry, int acroformFields) {
+        public Read(String format, List<String> pages, boolean pageCountKnown, List<String> warnings) {
+            this(format, pages, pageCountKnown, warnings, List.of(), 0);
+        }
+    }
+
+    /** A PDF page's size in points, its resolution where it is a scan, and the share of it text covers. */
+    public record Geometry(double widthPt, double heightPt, Double dpi, double textCoveragePct,
+            double imageCoveragePct, int rotation, java.util.Set<String> fonts, Boolean embeddedFonts,
+            Integer columns) {}
 
     /** A file complydoc4j has no reader for. */
     public static final class Unsupported extends IOException {
@@ -133,8 +152,239 @@ public final class DocumentReader {
                 stripper.setEndPage(n);
                 pages.add(io.github.complydoc4j.text.Py.rstrip(stripper.getText(document)));
             }
-            return new Read("pdf", pages, true, List.of());
+            List<Geometry> geometry = new ArrayList<>();
+            List<String> warnings = pictureWarnings(document, pages, geometry);
+            int fields = document.getDocumentCatalog().getAcroForm() == null ? 0
+                    : document.getDocumentCatalog().getAcroForm().getFields().size();
+            return new Read("pdf", pages, true, warnings, geometry, fields);
         }
+    }
+
+    /** Share of a page that pictures must cover for the reader to say they went unread. */
+    static final double PICTURE_SHARE = 0.25;
+    /** A page with fewer characters than this is read by OCR in Python, so is not warned of here. */
+    private static final int OCR_MIN_CHARS = 40;
+
+    /**
+     * The pages with a text layer whose pictures cover a quarter or more: a chart, table or text drawn
+     * as a picture is not in the text layer, so its content was not read.
+     */
+    private static List<String> pictureWarnings(PDDocument document, List<String> pages, List<Geometry> geometry)
+            throws IOException {
+        List<Integer> numbers = new ArrayList<>();
+        for (int n = 1; n <= pages.size(); n++) {
+            PDPage page = document.getPage(n - 1);
+            PDRectangle crop = page.getCropBox();
+            double width = crop.getWidth();
+            double height = crop.getHeight();
+            Boxes boxes = new Boxes(crop);
+            boolean measured = width > 0 && height > 0;
+            if (measured) {
+                try {
+                    boxes.processPage(page);
+                } catch (IOException | RuntimeException e) {
+                    boxes.rects.clear();
+                }
+            }
+            List<double[]> imageRects = new ArrayList<>();
+            for (double[] r : boxes.rects) {
+                imageRects.add(new double[] {r[0], r[1], r[2], r[3]});
+            }
+            double imageCoverage = measured ? coverage(imageRects, width, height) : 0.0;
+            List<double[]> blocks = measured ? textBlocks(document, n) : List.of();
+            java.util.Set<String> fonts = new java.util.TreeSet<>();
+            Boolean embedded = null;
+            if (page.getResources() != null) {
+                boolean all = true;
+                for (COSName name : page.getResources().getFontNames()) {
+                    try {
+                        org.apache.pdfbox.pdmodel.font.PDFont font = page.getResources().getFont(name);
+                        if (font == null) {
+                            continue;
+                        }
+                        fonts.add(font.getName());
+                        all &= font.isEmbedded() || font.isStandard14();
+                        embedded = all;
+                    } catch (IOException | RuntimeException e) {
+                        // a font that cannot be read is not counted
+                    }
+                }
+            }
+            geometry.add(new Geometry(width, height, imageCoverage > 0.5 ? dpiOf(boxes.rects) : null,
+                    measured ? Math.rint(coverage(blocks, width, height) * 10000.0) / 100.0 : 0.0,
+                    Math.rint(imageCoverage * 10000.0) / 100.0, page.getRotation(), fonts, embedded,
+                    columnCount(blocks, width)));
+            if (Py.len(pages.get(n - 1).strip()) < OCR_MIN_CHARS || !measured) {
+                continue;
+            }
+            if (imageCoverage >= PICTURE_SHARE) {
+                numbers.add(n);
+            }
+        }
+        if (numbers.isEmpty()) {
+            return List.of();
+        }
+        StringBuilder listed = new StringBuilder();
+        for (int i = 0; i < numbers.size(); i++) {
+            listed.append(i > 0 ? ", " : "").append(numbers.get(i));
+        }
+        return List.of(String.format("%,d %s hold pictures covering at least %d%% of the page, and a chart, table or "
+                + "text drawn in a picture is not in the text layer, so their content was not read: %s.",
+                numbers.size(), numbers.size() == 1 ? "page" : "pages", (int) Math.round(PICTURE_SHARE * 100), listed));
+    }
+
+
+    /** Effective scan resolution, from the largest picture on the page. */
+    private static Double dpiOf(List<double[]> rects) {
+        double[] biggest = null;
+        double area = 0;
+        for (double[] r : rects) {
+            double a = (r[2] - r[0]) * (r[3] - r[1]);
+            if (r[4] > 0 && r[5] > 0 && a > area) {
+                biggest = r;
+                area = a;
+            }
+        }
+        if (biggest == null) {
+            return null;
+        }
+        double inches = (biggest[2] - biggest[0]) / 72.0;
+        return inches <= 0 ? null : Math.rint(biggest[4] / inches * 10.0) / 10.0;
+    }
+
+    /** Where the text stripper placed each run of glyphs on a page, in points from its top left corner. */
+    private static List<double[]> textBlocks(PDDocument document, int number) throws IOException {
+        List<double[]> rects = new ArrayList<>();
+        PDFTextStripper stripper = new PDFTextStripper() {
+            @Override
+            protected void writeString(String text, List<org.apache.pdfbox.text.TextPosition> positions) {
+                for (org.apache.pdfbox.text.TextPosition p : positions) {
+                    rects.add(new double[] {p.getXDirAdj(), p.getYDirAdj() - p.getHeightDir(),
+                            p.getXDirAdj() + p.getWidthDirAdj(), p.getYDirAdj()});
+                }
+            }
+        };
+        stripper.setStartPage(number);
+        stripper.setEndPage(number);
+        stripper.getText(document);
+        return rects;
+    }
+
+    /** Columns, by the full-height vertical gaps between text: null where the page has too little text. */
+    private static Integer columnCount(List<double[]> blocks, double width) {
+        int bins = 200;
+        if (width <= 0 || blocks.size() < 25) {
+            return null;
+        }
+        boolean[] occupied = new boolean[bins];
+        boolean any = false;
+        for (double[] b : blocks) {
+            int start = (int) Math.max(0, Math.min(bins - 1, b[0] / width * bins));
+            int end = (int) Math.max(1, Math.min(bins, Math.ceil(b[2] / width * bins)));
+            for (int i = start; i < end; i++) {
+                occupied[i] = true;
+                any = true;
+            }
+        }
+        if (!any) {
+            return null;
+        }
+        int first = 0;
+        while (!occupied[first]) {
+            first++;
+        }
+        int last = bins;
+        while (!occupied[last - 1]) {
+            last--;
+        }
+        int minGap = Math.max(1, (int) (0.035 * bins));
+        int gutters = 0;
+        int run = 0;
+        for (int i = first; i < last; i++) {
+            if (occupied[i]) {
+                if (run >= minGap) {
+                    gutters++;
+                }
+                run = 0;
+            } else {
+                run++;
+            }
+        }
+        return gutters + 1;
+    }
+
+    /** Fraction of the page covered by {@code rects} (x0, y0, x1, y1), on a coarse grid as complydoc does. */
+    static double coverage(List<double[]> rects, double width, double height) {
+        int grid = 240;
+        boolean[][] mask = new boolean[grid][grid];
+        double scaleX = grid / width;
+        double scaleY = grid / height;
+        for (double[] r : rects) {
+            int col0 = Math.max(0, Math.min(grid, (int) (r[0] * scaleX)));
+            int col1 = Math.max(0, Math.min(grid, (int) Math.ceil(r[2] * scaleX)));
+            int row0 = Math.max(0, Math.min(grid, (int) (r[1] * scaleY)));
+            int row1 = Math.max(0, Math.min(grid, (int) Math.ceil(r[3] * scaleY)));
+            for (int row = row0; row < row1; row++) {
+                for (int col = col0; col < col1; col++) {
+                    mask[row][col] = true;
+                }
+            }
+        }
+        int on = 0;
+        for (boolean[] row : mask) {
+            for (boolean b : row) {
+                if (b) {
+                    on++;
+                }
+            }
+        }
+        return (double) on / (grid * grid);
+    }
+
+    /** Where each picture is drawn on a page, in points from its top left corner. */
+    private static final class Boxes extends PDFStreamEngine {
+        final List<double[]> rects = new ArrayList<>();
+        private final PDRectangle crop;
+
+        Boxes(PDRectangle crop) {
+            this.crop = crop;
+            addOperator(new org.apache.pdfbox.contentstream.operator.state.Concatenate(this));
+            addOperator(new org.apache.pdfbox.contentstream.operator.state.Save(this));
+            addOperator(new org.apache.pdfbox.contentstream.operator.state.Restore(this));
+            addOperator(new org.apache.pdfbox.contentstream.operator.state.SetMatrix(this));
+            addOperator(new org.apache.pdfbox.contentstream.operator.DrawObject(this));
+        }
+
+        @Override
+        protected void processOperator(Operator operator, List<COSBase> operands) throws IOException {
+            if ("Do".equals(operator.getName()) && !operands.isEmpty() && operands.get(0) instanceof COSName name
+                    && getResources() != null) {
+                PDXObject object = getResources().getXObject(name);
+                if (object instanceof PDImageXObject picture) {
+                    Matrix ctm = getGraphicsState().getCurrentTransformationMatrix();
+                    double x0 = Double.MAX_VALUE, y0 = Double.MAX_VALUE, x1 = -Double.MAX_VALUE, y1 = -Double.MAX_VALUE;
+                    for (double[] corner : new double[][] {{0, 0}, {1, 0}, {0, 1}, {1, 1}}) {
+                        java.awt.geom.Point2D.Float p = ctm.transformPoint((float) corner[0], (float) corner[1]);
+                        double x = p.x - crop.getLowerLeftX();
+                        double y = crop.getUpperRightY() - p.y;
+                        x0 = Math.min(x0, x);
+                        y0 = Math.min(y0, y);
+                        x1 = Math.max(x1, x);
+                        y1 = Math.max(y1, y);
+                    }
+                    rects.add(new double[] {x0, y0, x1, y1, picture.getWidth(), picture.getHeight()});
+                }
+            }
+            super.processOperator(operator, operands);
+        }
+    }
+
+    /** A text file's text, and the note saying how it was decoded when it was not UTF-8. */
+    public record TextFile(String text, String note) {}
+
+    public static TextFile readText(Path path) throws IOException {
+        Read read = text(path, "text");
+        return new TextFile(read.pages().get(0), read.warnings().isEmpty() ? null : read.warnings().get(0));
     }
 
     /** UTF-8, or UTF-16 with its mark; failing both, Windows-1252, as Python reads a text file. */

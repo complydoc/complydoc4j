@@ -1,0 +1,682 @@
+{
+  "capitals.txt:free": [
+    {
+      "number": 1,
+      "route": "text",
+      "reason": "a text layer covering 0% of the page",
+      "characters": 516
+    }
+  ],
+  "capitals.txt:economy": [
+    {
+      "number": 1,
+      "route": "text",
+      "reason": "a text layer covering 0% of the page",
+      "characters": 516
+    }
+  ],
+  "capitals.txt:balanced": [
+    {
+      "number": 1,
+      "route": "vision",
+      "reason": "the text layer is expected to carry 54% of the page's words and a vision reader to add 0.0 points",
+      "characters": 516
+    }
+  ],
+  "capitals.txt:quality": [
+    {
+      "number": 1,
+      "route": "vision",
+      "reason": "the text layer is expected to carry 54% of the page's words and a vision reader to add 0.0 points",
+      "characters": 516
+    }
+  ],
+  "capitals.txt:vision": [
+    {
+      "number": 1,
+      "route": "vision",
+      "reason": "every page goes to vision",
+      "characters": 516
+    }
+  ],
+  "cjk.txt:free": [
+    {
+      "number": 1,
+      "route": "text",
+      "reason": "a text layer covering 0% of the page",
+      "characters": 520
+    }
+  ],
+  "cjk.txt:economy": [
+    {
+      "number": 1,
+      "route": "text",
+      "reason": "a text layer covering 0% of the page",
+      "characters": 520
+    }
+  ],
+  "cjk.txt:balanced": [
+    {
+      "number": 1,
+      "route": "vision",
+      "reason": "the text layer is expected to carry 54% of the page's words and a vision reader to add 0.0 points",
+      "characters": 520
+    }
+  ],
+  "cjk.txt:quality": [
+    {
+      "number": 1,
+      "route": "vision",
+      "reason": "the text layer is expected to carry 54% of the page's words and a vision reader to add 0.0 points",
+      "characters": 520
+    }
+  ],
+  "cjk.txt:vision": [
+    {
+      "number": 1,
+      "route": "vision",
+      "reason": "every page goes to vision",
+      "characters": 520
+    }
+  ],
+  "control.txt:free": [
+    {
+      "number": 1,
+      "route": "text",
+      "reason": "a text layer covering 0% of the page",
+      "characters": 444
+    }
+  ],
+  "control.txt:economy": [
+    {
+      "number": 1,
+      "route": "vision",
+      "reason": "24% of the text layer is control or unmapped characters, so its font does not map to text",
+      "characters": 444
+    }
+  ],
+  "control.txt:balanced": [
+    {
+      "number": 1,
+      "route": "vision",
+      "reason": "24% of the text layer is control or unmapped characters, so its font does not map to text",
+      "characters": 444
+    }
+  ],
+  "control.txt:quality": [
+    {
+      "number": 1,
+      "route": "vision",
+      "reason": "24% of the text layer is control or unmapped characters, so its font does not map to text",
+      "characters": 444
+    }
+  ],
+  "control.txt:vision": [
+    {
+      "number": 1,
+      "route": "vision",
+      "reason": "24% of the text layer is control or unmapped characters, so its font does not map to text",
+      "characters": 444
+    }
+  ],
+  "empty.txt:free": [
+    {
+      "number": 1,
+      "route": "ocr",
+      "reason": "no usable text layer, so the page has to be recognised",
+      "characters": 0
+    }
+  ],
+  "empty.txt:economy": [
+    {
+      "number": 1,
+      "route": "vision",
+      "reason": "no usable text layer",
+      "characters": 0
+    }
+  ],
+  "empty.txt:balanced": [
+    {
+      "number": 1,
+      "route": "vision",
+      "reason": "no usable text layer",
+      "characters": 0
+    }
+  ],
+  "empty.txt:quality": [
+    {
+      "number": 1,
+      "route": "vision",
+      "reason": "no usable text layer",
+      "characters": 0
+    }
+  ],
+  "empty.txt:vision": [
+    {
+      "number": 1,
+      "route": "vision",
+      "reason": "no usable text layer",
+      "characters": 0
+    }
+  ],
+  "figures.txt:free": [
+    {
+      "number": 1,
+      "route": "text",
+      "reason": "a text layer covering 0% of the page",
+      "characters": 3926
+    }
+  ],
+  "figures.txt:economy": [
+    {
+      "number": 1,
+      "route": "text",
+      "reason": "a text layer covering 0% of the page",
+      "characters": 3926
+    }
+  ],
+  "figures.txt:balanced": [
+    {
+      "number": 1,
+      "route": "vision",
+      "reason": "the text layer is expected to carry 43% of the page's words and a vision reader to add 0.0 points",
+      "characters": 3926
+    }
+  ],
+  "figures.txt:quality": [
+    {
+      "number": 1,
+      "route": "vision",
+      "reason": "the text layer is expected to carry 43% of the page's words and a vision reader to add 0.0 points",
+      "characters": 3926
+    }
+  ],
+  "figures.txt:vision": [
+    {
+      "number": 1,
+      "route": "vision",
+      "reason": "every page goes to vision",
+      "characters": 3926
+    }
+  ],
+  "hidden_unicode.txt:free": [
+    {
+      "number": 1,
+      "route": "text",
+      "reason": "a text layer covering 0% of the page",
+      "characters": 324
+    }
+  ],
+  "hidden_unicode.txt:economy": [
+    {
+      "number": 1,
+      "route": "text",
+      "reason": "a text layer covering 0% of the page",
+      "characters": 324
+    }
+  ],
+  "hidden_unicode.txt:balanced": [
+    {
+      "number": 1,
+      "route": "vision",
+      "reason": "the text layer is expected to carry 59% of the page's words and a vision reader to add 0.0 points",
+      "characters": 324
+    }
+  ],
+  "hidden_unicode.txt:quality": [
+    {
+      "number": 1,
+      "route": "vision",
+      "reason": "the text layer is expected to carry 59% of the page's words and a vision reader to add 0.0 points",
+      "characters": 324
+    }
+  ],
+  "hidden_unicode.txt:vision": [
+    {
+      "number": 1,
+      "route": "vision",
+      "reason": "every page goes to vision",
+      "characters": 324
+    }
+  ],
+  "identifiers_eu.txt:free": [
+    {
+      "number": 1,
+      "route": "text",
+      "reason": "a text layer covering 0% of the page",
+      "characters": 324
+    }
+  ],
+  "identifiers_eu.txt:economy": [
+    {
+      "number": 1,
+      "route": "text",
+      "reason": "a text layer covering 0% of the page",
+      "characters": 324
+    }
+  ],
+  "identifiers_eu.txt:balanced": [
+    {
+      "number": 1,
+      "route": "vision",
+      "reason": "the text layer is expected to carry 60% of the page's words and a vision reader to add 0.0 points",
+      "characters": 324
+    }
+  ],
+  "identifiers_eu.txt:quality": [
+    {
+      "number": 1,
+      "route": "vision",
+      "reason": "the text layer is expected to carry 60% of the page's words and a vision reader to add 0.0 points",
+      "characters": 324
+    }
+  ],
+  "identifiers_eu.txt:vision": [
+    {
+      "number": 1,
+      "route": "vision",
+      "reason": "every page goes to vision",
+      "characters": 324
+    }
+  ],
+  "instruction_line.txt:free": [
+    {
+      "number": 1,
+      "route": "text",
+      "reason": "a text layer covering 0% of the page",
+      "characters": 248
+    }
+  ],
+  "instruction_line.txt:economy": [
+    {
+      "number": 1,
+      "route": "text",
+      "reason": "a text layer covering 0% of the page",
+      "characters": 248
+    }
+  ],
+  "instruction_line.txt:balanced": [
+    {
+      "number": 1,
+      "route": "vision",
+      "reason": "the text layer is expected to carry 54% of the page's words and a vision reader to add 0.0 points",
+      "characters": 248
+    }
+  ],
+  "instruction_line.txt:quality": [
+    {
+      "number": 1,
+      "route": "vision",
+      "reason": "the text layer is expected to carry 54% of the page's words and a vision reader to add 0.0 points",
+      "characters": 248
+    }
+  ],
+  "instruction_line.txt:vision": [
+    {
+      "number": 1,
+      "route": "vision",
+      "reason": "every page goes to vision",
+      "characters": 248
+    }
+  ],
+  "invoice_en.txt:free": [
+    {
+      "number": 1,
+      "route": "text",
+      "reason": "a text layer covering 0% of the page",
+      "characters": 268
+    }
+  ],
+  "invoice_en.txt:economy": [
+    {
+      "number": 1,
+      "route": "text",
+      "reason": "a text layer covering 0% of the page",
+      "characters": 268
+    }
+  ],
+  "invoice_en.txt:balanced": [
+    {
+      "number": 1,
+      "route": "vision",
+      "reason": "the text layer is expected to carry 57% of the page's words and a vision reader to add 0.0 points",
+      "characters": 268
+    }
+  ],
+  "invoice_en.txt:quality": [
+    {
+      "number": 1,
+      "route": "vision",
+      "reason": "the text layer is expected to carry 57% of the page's words and a vision reader to add 0.0 points",
+      "characters": 268
+    }
+  ],
+  "invoice_en.txt:vision": [
+    {
+      "number": 1,
+      "route": "vision",
+      "reason": "every page goes to vision",
+      "characters": 268
+    }
+  ],
+  "long.txt:free": [
+    {
+      "number": 1,
+      "route": "text",
+      "reason": "a text layer covering 0% of the page",
+      "characters": 19260
+    }
+  ],
+  "long.txt:economy": [
+    {
+      "number": 1,
+      "route": "text",
+      "reason": "a text layer covering 0% of the page",
+      "characters": 19260
+    }
+  ],
+  "long.txt:balanced": [
+    {
+      "number": 1,
+      "route": "vision",
+      "reason": "the text layer is expected to carry 35% of the page's words and a vision reader to add 0.0 points",
+      "characters": 19260
+    }
+  ],
+  "long.txt:quality": [
+    {
+      "number": 1,
+      "route": "vision",
+      "reason": "the text layer is expected to carry 35% of the page's words and a vision reader to add 0.0 points",
+      "characters": 19260
+    }
+  ],
+  "long.txt:vision": [
+    {
+      "number": 1,
+      "route": "vision",
+      "reason": "every page goes to vision",
+      "characters": 19260
+    }
+  ],
+  "mixed.txt:free": [
+    {
+      "number": 1,
+      "route": "text",
+      "reason": "a text layer covering 0% of the page",
+      "characters": 1335
+    }
+  ],
+  "mixed.txt:economy": [
+    {
+      "number": 1,
+      "route": "text",
+      "reason": "a text layer covering 0% of the page",
+      "characters": 1335
+    }
+  ],
+  "mixed.txt:balanced": [
+    {
+      "number": 1,
+      "route": "vision",
+      "reason": "the text layer is expected to carry 54% of the page's words and a vision reader to add 0.0 points",
+      "characters": 1335
+    }
+  ],
+  "mixed.txt:quality": [
+    {
+      "number": 1,
+      "route": "vision",
+      "reason": "the text layer is expected to carry 54% of the page's words and a vision reader to add 0.0 points",
+      "characters": 1335
+    }
+  ],
+  "mixed.txt:vision": [
+    {
+      "number": 1,
+      "route": "vision",
+      "reason": "every page goes to vision",
+      "characters": 1335
+    }
+  ],
+  "noise.txt:free": [
+    {
+      "number": 1,
+      "route": "text",
+      "reason": "a text layer covering 0% of the page",
+      "characters": 910
+    }
+  ],
+  "noise.txt:economy": [
+    {
+      "number": 1,
+      "route": "text",
+      "reason": "a text layer covering 0% of the page",
+      "characters": 910
+    }
+  ],
+  "noise.txt:balanced": [
+    {
+      "number": 1,
+      "route": "vision",
+      "reason": "the text layer is expected to carry 54% of the page's words and a vision reader to add 0.0 points",
+      "characters": 910
+    }
+  ],
+  "noise.txt:quality": [
+    {
+      "number": 1,
+      "route": "vision",
+      "reason": "the text layer is expected to carry 54% of the page's words and a vision reader to add 0.0 points",
+      "characters": 910
+    }
+  ],
+  "noise.txt:vision": [
+    {
+      "number": 1,
+      "route": "vision",
+      "reason": "every page goes to vision",
+      "characters": 910
+    }
+  ],
+  "prose.txt:free": [
+    {
+      "number": 1,
+      "route": "text",
+      "reason": "a text layer covering 0% of the page",
+      "characters": 1716
+    }
+  ],
+  "prose.txt:economy": [
+    {
+      "number": 1,
+      "route": "text",
+      "reason": "a text layer covering 0% of the page",
+      "characters": 1716
+    }
+  ],
+  "prose.txt:balanced": [
+    {
+      "number": 1,
+      "route": "vision",
+      "reason": "the text layer is expected to carry 53% of the page's words and a vision reader to add 0.0 points",
+      "characters": 1716
+    }
+  ],
+  "prose.txt:quality": [
+    {
+      "number": 1,
+      "route": "vision",
+      "reason": "the text layer is expected to carry 53% of the page's words and a vision reader to add 0.0 points",
+      "characters": 1716
+    }
+  ],
+  "prose.txt:vision": [
+    {
+      "number": 1,
+      "route": "vision",
+      "reason": "every page goes to vision",
+      "characters": 1716
+    }
+  ],
+  "short.txt:free": [
+    {
+      "number": 1,
+      "route": "text",
+      "reason": "a text layer covering 0% of the page",
+      "characters": 75
+    }
+  ],
+  "short.txt:economy": [
+    {
+      "number": 1,
+      "route": "text",
+      "reason": "a text layer covering 0% of the page",
+      "characters": 75
+    }
+  ],
+  "short.txt:balanced": [
+    {
+      "number": 1,
+      "route": "vision",
+      "reason": "the text layer is expected to carry 51% of the page's words and a vision reader to add 0.0 points",
+      "characters": 75
+    }
+  ],
+  "short.txt:quality": [
+    {
+      "number": 1,
+      "route": "vision",
+      "reason": "the text layer is expected to carry 51% of the page's words and a vision reader to add 0.0 points",
+      "characters": 75
+    }
+  ],
+  "short.txt:vision": [
+    {
+      "number": 1,
+      "route": "vision",
+      "reason": "every page goes to vision",
+      "characters": 75
+    }
+  ],
+  "single_word.txt:free": [
+    {
+      "number": 1,
+      "route": "ocr",
+      "reason": "no usable text layer, so the page has to be recognised",
+      "characters": 8
+    }
+  ],
+  "single_word.txt:economy": [
+    {
+      "number": 1,
+      "route": "vision",
+      "reason": "no usable text layer",
+      "characters": 8
+    }
+  ],
+  "single_word.txt:balanced": [
+    {
+      "number": 1,
+      "route": "vision",
+      "reason": "no usable text layer",
+      "characters": 8
+    }
+  ],
+  "single_word.txt:quality": [
+    {
+      "number": 1,
+      "route": "vision",
+      "reason": "no usable text layer",
+      "characters": 8
+    }
+  ],
+  "single_word.txt:vision": [
+    {
+      "number": 1,
+      "route": "vision",
+      "reason": "no usable text layer",
+      "characters": 8
+    }
+  ],
+  "table.txt:free": [
+    {
+      "number": 1,
+      "route": "text",
+      "reason": "a text layer covering 0% of the page",
+      "characters": 985
+    }
+  ],
+  "table.txt:economy": [
+    {
+      "number": 1,
+      "route": "vision",
+      "reason": "only 43% of the text layer's tokens are words or numbers, so it is not text",
+      "characters": 985
+    }
+  ],
+  "table.txt:balanced": [
+    {
+      "number": 1,
+      "route": "vision",
+      "reason": "only 43% of the text layer's tokens are words or numbers, so it is not text",
+      "characters": 985
+    }
+  ],
+  "table.txt:quality": [
+    {
+      "number": 1,
+      "route": "vision",
+      "reason": "only 43% of the text layer's tokens are words or numbers, so it is not text",
+      "characters": 985
+    }
+  ],
+  "table.txt:vision": [
+    {
+      "number": 1,
+      "route": "vision",
+      "reason": "only 43% of the text layer's tokens are words or numbers, so it is not text",
+      "characters": 985
+    }
+  ],
+  "wrapped_iban.txt:free": [
+    {
+      "number": 1,
+      "route": "text",
+      "reason": "a text layer covering 0% of the page",
+      "characters": 161
+    }
+  ],
+  "wrapped_iban.txt:economy": [
+    {
+      "number": 1,
+      "route": "text",
+      "reason": "a text layer covering 0% of the page",
+      "characters": 161
+    }
+  ],
+  "wrapped_iban.txt:balanced": [
+    {
+      "number": 1,
+      "route": "vision",
+      "reason": "the text layer is expected to carry 55% of the page's words and a vision reader to add 0.0 points",
+      "characters": 161
+    }
+  ],
+  "wrapped_iban.txt:quality": [
+    {
+      "number": 1,
+      "route": "vision",
+      "reason": "the text layer is expected to carry 55% of the page's words and a vision reader to add 0.0 points",
+      "characters": 161
+    }
+  ],
+  "wrapped_iban.txt:vision": [
+    {
+      "number": 1,
+      "route": "vision",
+      "reason": "every page goes to vision",
+      "characters": 161
+    }
+  ]
+}

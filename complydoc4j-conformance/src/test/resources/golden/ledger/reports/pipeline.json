@@ -1,0 +1,86 @@
+{
+  "run": {
+    "schema_version": 28,
+    "started_at": "2026-12-12T09:00:00+00:00",
+    "target": "/work/invoices",
+    "context": {
+      "commit": "abc123"
+    }
+  },
+  "documents": [],
+  "trace": {
+    "name": "invoice-ingest",
+    "kind": "pipeline",
+    "stages": [
+      {
+        "kind": "load",
+        "component": "PyPDFLoader",
+        "method": "load",
+        "parent": null,
+        "hosts": [],
+        "identifiers": [
+          {
+            "fingerprint": "id-0e3f9e9fa09d2898",
+            "label": "IBAN",
+            "masked": "•••• 9015 4"
+          }
+        ]
+      },
+      {
+        "kind": "store",
+        "component": "Chroma",
+        "method": "add_documents",
+        "parent": null,
+        "hosts": [
+          "api.example.com"
+        ],
+        "ids": [
+          "doc-1",
+          "doc-2",
+          "/home/user/secret.pdf"
+        ],
+        "parameters": {
+          "collection_name": "invoices"
+        },
+        "identifiers": [
+          {
+            "fingerprint": "id-0e3f9e9fa09d2898",
+            "label": "IBAN",
+            "masked": "•••• 9015 4",
+            "occurrences": 2,
+            "items": [
+              0,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "store",
+        "component": "Chroma",
+        "method": "add_documents",
+        "parent": null,
+        "hosts": [
+          "api.example.com"
+        ],
+        "ids": [
+          "doc-3"
+        ],
+        "parameters": {
+          "collection_name": "invoices"
+        },
+        "identifiers": [
+          {
+            "fingerprint": "id-0e3f9e9fa09d2898",
+            "label": "IBAN",
+            "masked": "•••• 9015 4",
+            "occurrences": 1,
+            "items": [
+              0
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -15,6 +15,7 @@ runs your policies on it. The rules come from the same files (`sensitive.yaml`,
 | --- | --- |
 | `complydoc4j-core` | Identifier scanning with checksum validators, masking, fingerprints, hidden-text checks, chunk inspection and the report writer. No framework attached. |
 | `complydoc4j-langchain4j` | Observes a LangChain4j ingestion. Each splitter, transformer, embedding call and embedding store becomes a stage of the trace. |
+| `complydoc4j-onnx` | The Veil models read with ONNX Runtime: names and other personal data, and passages written as instructions to a model. The model files are not in the jar. |
 | `complydoc4j-conformance` | The suite that checks the Java answers against the Python package's, on the same input. |
 
 Java 17 or later.
@@ -36,6 +37,15 @@ Report read = Complydoc4j.audit(items, "my-reader");      // documents you have 
 Complydoc4j.write(report, Path.of(".complydoc/contracts.json"));
 ```
 
+## Load a document safely
+
+```java
+Gateway.Result doc = Complydoc4j.load(Path.of("contracts/acme.pdf"));
+doc.text();      // identifiers masked, hidden instructions taken out
+doc.verdict();   // READY, CAREFUL, STOP or UNREAD
+Load.documents(loader.load());   // LangChain4j documents, each cleaned, metadata kept
+```
+
 ## The gateway
 
 One object between your documents and any model, agent or tool: identifiers masked, hidden
@@ -49,6 +59,28 @@ send(safe.text());                                        // safe.verdict(), saf
 
 gateway.blocking().filter(text);                          // throws Gateway.Blocked on a planted instruction
 ```
+
+## The Veil models
+
+`complydoc4j-onnx` reads the Veil models with ONNX Runtime, in Java and with no call to Python:
+
+```java
+try (Veil veil = Veil.useInstalled()) {          // whichever Veil model is on this machine
+    Complydoc4j.scanText("O contrato foi assinado por João Pedro Almeida.");   // names are found
+    Complydoc4j.findHidden(passage);              // passages are scored with Veil Instructions Mini
+}
+```
+
+The weights are not in the jar. Fetch them with `complydoc download-model veil-mini` and
+`complydoc download-model veil-instructions-mini`, then write the ONNX file beside each:
+
+```bash
+pip install torch transformers onnx
+python scripts/export_onnx.py ~/.cache/complydoc/models/veil-mini
+python scripts/export_onnx.py ~/.cache/complydoc/models/veil-instructions-mini
+```
+
+Nothing is downloaded by Java and nothing reaches a network. Without a model, names are reported as not looked for.
 
 ## LangChain4j
 
@@ -83,10 +115,12 @@ embedding model so nothing leaves the machine.
 
 The report has the same shape, and these sections are null or empty:
 
-- **Names and organisations.** Python reads these with a statistical model, and there is
-  none here. The report lists them as not looked for, as Python does when its name model
-  isn't installed.
-- **Cost, readiness and routing.**
+- **Names and organisations**, unless the Veil models are on the machine and `Veil.useInstalled()` is called
+  (module `complydoc4j-onnx`). Python reads these with a statistical model; without one the report lists them as
+  not looked for, as Python does when its name model isn't installed.
+- **Part of routing.** The rules and the tiers are there, including the learned page model, but ruled tables and the
+  share of invisible text are not measured, so the model reads them as absent on a PDF, and choosing a reader for each
+  page (`routing.readers`) is not done: it needs the page drawn as pdfium draws it.
 - **Images.** They need OCR, which complydoc4j doesn't run, so a folder audit lists them as
   skipped. It reads PDF, Word, Excel, PowerPoint, HTML, email, text and Markdown files. For
   each, it checks the ways that format hides text: in a PDF, white, tiny, off-page,

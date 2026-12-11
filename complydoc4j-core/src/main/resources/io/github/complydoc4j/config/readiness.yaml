@@ -1,0 +1,318 @@
+# Extraction readiness signals.
+#
+# Each signal is reported on its own row: the measured value, a rating derived
+# from the thresholds below, and a sentence explaining it.
+#
+# `weight` is only used if scoring.enabled is true, and every weight is printed
+# next to its row in the report. Weights are normalised at load time, so they do
+# not have to sum to exactly 1.0.
+#
+# `direction` says which way is better. `thresholds` are evaluated good, then
+# fair, then poor; the first match wins. A signal that cannot be measured for a
+# document is reported as not applicable, with the reason, and is excluded from
+# the score.
+#
+# Each signal ships a default explanation in its own module. Add `why: "..."` to
+# any signal below to override that sentence with your own wording.
+
+schema_version: 1
+
+# Global readiness combines three factors. AI readiness (content) asks whether
+# the text can be got off the page; this asks whether the folder can be put
+# through a pipeline at all — legible, affordable, and safe to send.
+#
+# A factor the run did not measure is dropped and the rest are renormalised, so
+# `complydoc readiness` on its own still produces a score, and the report says
+# how many factors it used.
+overall:
+  enabled: true
+  content_weight: 0.5
+  cost_weight: 0.25
+  exposure_weight: 0.25
+  # A page whose text had to be recognised, out of 100. OCR reaches the cheap
+  # path at the model, which is the expensive half, but it costs time here and
+  # its text can contain recognition errors.
+  recognised_page_score: 60
+  # Points off per unit of exposure. One unit is a low-severity finding backed
+  # by a checksum; a confirmed high-severity finding is three units.
+  points_per_exposure: 4
+
+scoring:
+  enabled: true
+  method: weighted_sum
+  show_breakdown_by_default: true
+  print_weights_in_report: true
+  rating_points:
+    good: 1.0
+    fair: 0.5
+    poor: 0.0
+
+# Which extraction path each page needs. The numbers match the signals below, so a
+# page those call poor is a page routed somewhere more expensive.
+routing:
+  # Whether a vision model is available. With false, routing uses only what costs
+  # nothing: the text layer where there is one, and OCR where there is not.
+  vision: true
+  # Below this many characters, a page counts as having no text layer.
+  min_characters: 40
+  # A page that is mostly picture and carries less text than this is a caption on
+  # an image, not a page of text.
+  min_text_coverage_pct: 30
+  picture_share_pct: 50
+  # Unless its text is typeset and at least this long: then it is a page of text
+  # with a picture behind it, as in a designed report, and is read as text.
+  max_caption_chars: 500
+  # A text layer is not text when its font does not map to characters, or when it
+  # is an embedded OCR layer that read noise.
+  max_control_char_pct: 2
+  min_wordlike_pct: 50
+  # Only with vision: false. Under 200 dpi, or under 75% confidence, OCR reads
+  # poorly, and the plan says so.
+  min_ocr_dpi: 200
+  min_ocr_confidence: 75
+  # Which pages go to a vision model for their tables. complex: a ruled table with
+  # merged or stacked header cells. broken: one whose rows do not survive in the text
+  # layer. all: every ruled table, when the table's structure matters. none: tables
+  # are read as text.
+  vision_for_tables: complex
+  # A preset from cheapest to most thorough, which fills in vision, text_or_vision and
+  # model_vision_pct: free (no vision), economy (the rules), balanced (the model, about
+  # 30% of pages), quality (the model, about 40%), vision (every page). Settings given
+  # beside it win. Empty: the settings below as they are.
+  tier: null
+  # What decides text or vision on a page whose text layer is text. rules: the table
+  # and picture rules above. vision: every page. model: two small models over the
+  # page's measurements, trained on public pages; they send about model_vision_pct of
+  # typical pages to vision, more in a folder of scans and formulas. A page without a usable text
+  # layer goes to vision either way.
+  text_or_vision: rules
+  model_vision_pct: 30
+  # The readers a job can send PDF pages to. Given two or more, each page gets the one
+  # expected to score highest on it, less points_per_cent for every cent a page costs.
+  # text is the page's own text layer; the others are ParseBench 2 readers, such as
+  # gpt-6-luna, datalab-balanced or llamaparse-agentic. Empty: the rules above alone.
+  readers: []
+  points_per_cent: 3
+  # With --verify: the share of what a vision model read off a page that the kept
+  # reading must also hold, for the two to agree. Measured by word, in any order,
+  # because a vision model lays a page out its own way.
+  verify_min_coverage_pct: 90
+  # With --verify: this many words in a row that the vision model read and the
+  # kept reading lacks make a page disagree, however long the page is.
+  verify_missing_words: 4
+
+signals:
+
+  encrypted:
+    enabled: true
+    weight: 0.10
+    direction: lower_is_better
+    thresholds:
+      good: { eq: false }
+      poor: { eq: true }
+
+  text_layer_present:
+    enabled: true
+    weight: 0.12
+    direction: higher_is_better
+    thresholds:
+      good: { eq: true }
+      poor: { eq: false }
+
+  text_layer_coverage_pct:
+    # Calibrated against tests/fixtures/dense_text.pdf, a full page of prose at
+    # ordinary business-document density, which measures 65%. A page at 10pt with
+    # 22mm margins covers 55-70%; an airy 11pt page with wide margins is nearer
+    # 35%; an invoice with a lot of white space sits around 15-25%; below about
+    # 10% the page is effectively a picture with a caption on it.
+    enabled: true
+    weight: 0.10
+    direction: higher_is_better
+    thresholds:
+      good: { gte: 30 }
+      fair: { gte: 10 }
+      poor: { lt: 10 }
+
+  image_area_ratio_pct:
+    enabled: true
+    weight: 0.09
+    direction: lower_is_better
+    thresholds:
+      good: { lt: 20 }
+      fair: { lt: 60 }
+      poor: { gte: 60 }
+
+  garbled_char_rate:
+    enabled: true
+    weight: 0.09
+    direction: lower_is_better
+    thresholds:
+      good: { lt: 1.0 }
+      fair: { lt: 5.0 }
+      poor: { gte: 5.0 }
+
+  table_count:
+    enabled: true
+    weight: 0.04
+    direction: lower_is_better
+    thresholds:
+      good: { lt: 3 }
+      fair: { lt: 10 }
+      poor: { gte: 10 }
+
+  table_fidelity:
+    # What reaches a model is the extracted text. A row whose cells end up on
+    # different lines has lost the thing that made it a row. Only tables with
+    # ruling lines are scored; an alignment-detected table is a guess about where
+    # the columns are, so its rows prove nothing either way.
+    enabled: true
+    weight: 0.06
+    direction: higher_is_better
+    thresholds:
+      good: { gte: 90 }
+      fair: { gte: 60 }
+      poor: { lt: 60 }
+
+  table_max_header_depth:
+    enabled: true
+    weight: 0.06
+    direction: lower_is_better
+    thresholds:
+      good: { lt: 2 }
+      fair: { lt: 3 }
+      poor: { gte: 3 }
+
+  table_merged_cells:
+    enabled: true
+    weight: 0.06
+    direction: lower_is_better
+    thresholds:
+      good: { lt: 1 }
+      fair: { lt: 10 }
+      poor: { gte: 10 }
+
+  column_count:
+    enabled: true
+    weight: 0.05
+    direction: lower_is_better
+    thresholds:
+      good: { lt: 2 }
+      fair: { lt: 3 }
+      poor: { gte: 3 }
+
+  page_rotation:
+    enabled: true
+    weight: 0.03
+    direction: lower_is_better
+    thresholds:
+      good: { lt: 1 }
+      fair: { lt: 90 }
+      poor: { gte: 90 }
+
+  skew_angle:
+    enabled: true
+    weight: 0.04
+    direction: lower_is_better
+    thresholds:
+      good: { lt: 0.5 }
+      fair: { lt: 2.0 }
+      poor: { gte: 2.0 }
+
+  ocr_confidence:
+    # The engine's own score for what it recognised. Anything under about 80%
+    # means the characters it returned are not the characters on the page.
+    enabled: true
+    weight: 0.05
+    direction: higher_is_better
+    thresholds:
+      good: { gte: 90 }
+      fair: { gte: 75 }
+      poor: { lt: 75 }
+
+  scan_dpi:
+    enabled: true
+    weight: 0.05
+    direction: higher_is_better
+    thresholds:
+      good: { gte: 300 }
+      fair: { gte: 200 }
+      poor: { lt: 200 }
+
+  font_count:
+    enabled: true
+    weight: 0.03
+    direction: lower_is_better
+    thresholds:
+      good: { lt: 5 }
+      fair: { lt: 12 }
+      poor: { gte: 12 }
+
+  fonts_embedded:
+    enabled: true
+    weight: 0.03
+    direction: higher_is_better
+    thresholds:
+      good: { eq: true }
+      poor: { eq: false }
+
+  date_format_consistency:
+    enabled: true
+    weight: 0.04
+    direction: higher_is_better
+    thresholds:
+      good: { gte: 90 }
+      fair: { gte: 60 }
+      poor: { lt: 60 }
+
+  page_size_variance:
+    enabled: true
+    weight: 0.03
+    direction: lower_is_better
+    thresholds:
+      good: { lt: 2 }
+      fair: { lt: 3 }
+      poor: { gte: 3 }
+
+  language_count:
+    enabled: true
+    weight: 0.02
+    direction: lower_is_better
+    thresholds:
+      good: { lt: 2 }
+      fair: { lt: 3 }
+      poor: { gte: 3 }
+
+  unmapped_glyphs:
+    enabled: true
+    weight: 0.03
+    direction: lower_is_better
+    thresholds:
+      good: { lt: 0.5 }
+      fair: { lt: 5.0 }
+      poor: { gte: 5.0 }
+
+  hyphenated_line_breaks:
+    enabled: true
+    weight: 0.02
+    direction: lower_is_better
+    thresholds:
+      good: { lt: 2.0 }
+      fair: { lt: 10.0 }
+      poor: { gte: 10.0 }
+
+  repeated_page_lines:
+    enabled: true
+    weight: 0.02
+    direction: lower_is_better
+    thresholds:
+      good: { lt: 5.0 }
+      fair: { lt: 15.0 }
+      poor: { gte: 15.0 }
+
+  acroform_fields:
+    enabled: true
+    weight: 0.02
+    direction: higher_is_better
+    thresholds:
+      good: { gte: 1 }
+      fair: { eq: 0 }

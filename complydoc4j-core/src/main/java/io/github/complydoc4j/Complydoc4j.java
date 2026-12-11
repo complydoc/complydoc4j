@@ -10,6 +10,7 @@ import io.github.complydoc4j.report.Aggregates;
 import io.github.complydoc4j.report.DocumentAudit;
 import io.github.complydoc4j.report.Item;
 import io.github.complydoc4j.report.Json;
+import io.github.complydoc4j.report.Limitations;
 import io.github.complydoc4j.report.Report;
 import io.github.complydoc4j.sensitive.Scanner;
 import io.github.complydoc4j.sensitive.SensitiveMatch;
@@ -48,6 +49,58 @@ public final class Complydoc4j {
     private Complydoc4j() {}
 
     /** Personal and financial identifiers in {@code text}, masked. */
+    /**
+     * One call that gives a document's text safe to hand to a model, as {@code cd.load} does: identifiers
+     * masked and hidden instructions taken out, read page by page. Same answer as
+     * {@code Gateway.create().read(path)}.
+     */
+    public static Gateway.Result load(Path path) throws IOException {
+        return load(path, Gateway.create());
+    }
+
+    /** As {@link #load(Path)}, read with {@code gateway}. */
+    public static Gateway.Result load(Path path, Gateway gateway) throws IOException {
+        Path file = path.startsWith("~") ? Path.of(System.getProperty("user.home")).resolve(path.subpath(1, path.getNameCount())) : path;
+        if (!Files.isRegularFile(file)) {
+            throw new java.io.FileNotFoundException("no such file: " + file);
+        }
+        return gateway.read(file);
+    }
+
+    /**
+     * A string is text to clean unless it names a file, as in {@code cd.load}. A string that reads like a file
+     * name but is not a file throws {@link java.io.FileNotFoundException}, so a typo is not read as text.
+     */
+    public static Gateway.Result load(String source) throws IOException {
+        return load(source, Gateway.create());
+    }
+
+    /** As {@link #load(String)}, read with {@code gateway}. */
+    public static Gateway.Result load(String source, Gateway gateway) throws IOException {
+        if (namesAFile(source)) {
+            return load(Path.of(source), gateway);
+        }
+        return gateway.filter(source);
+    }
+
+    private static boolean namesAFile(String text) {
+        if (text.length() > 1024 || text.contains("\n")) {
+            return false;
+        }
+        try {
+            if (Files.isRegularFile(Path.of(text))) {
+                return true;
+            }
+        } catch (RuntimeException e) {
+            return false;
+        }
+        boolean space = text.strip().chars().anyMatch(Character::isWhitespace);
+        if (space && !text.contains("/")) {
+            return false;
+        }
+        return !io.github.complydoc4j.report.DocumentAudit.formatOf(text).equals("other");
+    }
+
     public static List<SensitiveMatch> scanText(String text) {
         return Scanner.scanText(text, ConfigLoader.shipped().sensitive()).matches();
     }
@@ -81,9 +134,16 @@ public final class Complydoc4j {
         Report.Run run = Report.Run.of(started.format(format),
                 started.plusNanos((long) (seconds * 1e9)).format(format), seconds, reader, config, false, true,
                 List.of());
-        return new Report(run, audited, List.of(), null, Aggregates.of(audited), List.of(Report.Limitation.java()),
-                List.of(), Map.of(), new Report.Masking(masking.revealTailChars(), masking.maskChar(),
-                        masking.neverReveal()), null, List.of(), null, null, null, null, null, null, null, null, null,
+        io.github.complydoc4j.cost.CostReport.Costed costed = io.github.complydoc4j.cost.CostReport.attach(audited);
+        run = run.withComponents(List.of("cost", "readiness", "sensitive"));
+        return new Report(run, costed.documents(), List.of(), costed.section(), Aggregates.of(audited),
+                limitations(List.of("cost", "readiness", "sensitive"), false, audited, List.of()),
+                Limitations.staleness(io.github.complydoc4j.cost.Pricing.shipped(), java.time.LocalDate.now()),
+                io.github.complydoc4j.readiness.Readiness.signalWeights(),
+                new Report.Masking(masking.revealTailChars(), masking.maskChar(),
+                        masking.neverReveal()),
+                io.github.complydoc4j.report.Overall.of(costed.documents()),
+                io.github.complydoc4j.report.QuickWins.of(costed.documents(), List.of(), costed.section()), null, null, costed.routing(), null, null, null, null, null, null,
                 null, Report.Thresholds.shipped());
     }
 
@@ -140,9 +200,15 @@ public final class Complydoc4j {
         // The facts at the top of the folder, checked against the text each document kept.
         Path evalsFile = Evals.find(target);
         Evals.Summary evals = evalsFile == null ? null : Evals.score(evalsFile, DocumentReader.NAME, documents);
-        return new Report(run, documents, skipped, null, aggregate, List.of(Report.Limitation.java()), List.of(),
-                Map.of(), new Report.Masking(masking.revealTailChars(), masking.maskChar(), masking.neverReveal()),
-                null, List.of(), null, null, null, null, null, null, null, evals, null, null,
+        io.github.complydoc4j.cost.CostReport.Costed costed = io.github.complydoc4j.cost.CostReport.attach(documents);
+        run = run.withComponents(List.of("cost", "readiness", "sensitive"));
+        return new Report(run, costed.documents(), skipped, costed.section(), aggregate,
+                limitations(List.of("cost", "readiness", "sensitive"), reveal, documents, skips(skipped)),
+                Limitations.staleness(io.github.complydoc4j.cost.Pricing.shipped(), java.time.LocalDate.now()),
+                io.github.complydoc4j.readiness.Readiness.signalWeights(),
+                new Report.Masking(masking.revealTailChars(), masking.maskChar(), masking.neverReveal()),
+                io.github.complydoc4j.report.Overall.of(costed.documents()),
+                io.github.complydoc4j.report.QuickWins.of(costed.documents(), skips(skipped), costed.section()), null, null, costed.routing(), null, null, null, null, evals, null, null,
                 Report.Thresholds.shipped());
     }
 
@@ -150,7 +216,47 @@ public final class Complydoc4j {
     public record Skip(String path, String reason, String detail) {}
 
     /** Write a report where {@code complydoc ui} finds it, or anywhere else. */
+    /**
+     * Write a safe copy of {@code path} into {@code outDir} and say what was done to it: identifiers masked and
+     * metadata removed. A PDF has its metadata stripped, and with {@code rasterise} each page is rendered to an
+     * image and the file rebuilt from those, which removes the text layer.
+     */
+    public static io.github.complydoc4j.clean.CleanResult cleanDocument(Path path, Path outDir, Config config,
+            boolean rasterise) throws IOException {
+        return io.github.complydoc4j.clean.Cleaner.clean(path, outDir, config, rasterise);
+    }
+
+    public static io.github.complydoc4j.clean.CleanResult cleanDocument(Path path, Path outDir) throws IOException {
+        return cleanDocument(path, outDir, io.github.complydoc4j.config.ConfigLoader.shipped(), false);
+    }
+
+    /**
+     * Everywhere {@code value} was found in the reports under {@code sources} ({@code .complydoc} when none is
+     * given): each document, pipeline step and host it reached, and for a vector store the IDs of the items holding
+     * it. The map is the one complydoc's {@code Trail.to_dict()} returns.
+     */
+    public static Map<String, Object> findValue(String value, Path... sources) throws IOException {
+        return Ledger.findValue(value, io.github.complydoc4j.config.ConfigLoader.shipped(), sources);
+    }
+
     public static Path write(Report report, Path path) {
         return Json.write(report, path);
+    }
+
+    private static List<io.github.complydoc4j.report.QuickWins.Skipped> skips(List<Object> skipped) {
+        List<io.github.complydoc4j.report.QuickWins.Skipped> out = new ArrayList<>();
+        for (Object item : skipped) {
+            if (item instanceof Skip s) {
+                out.add(new io.github.complydoc4j.report.QuickWins.Skipped(s.path(), s.reason(), s.detail()));
+            }
+        }
+        return out;
+    }
+
+    private static List<Report.Limitation> limitations(List<String> components, boolean reveal,
+            List<Report.Document> documents, List<io.github.complydoc4j.report.QuickWins.Skipped> skipped) {
+        List<Report.Limitation> out = new ArrayList<>(Limitations.of(components, reveal, documents, skipped));
+        out.add(Report.Limitation.java());
+        return out;
     }
 }

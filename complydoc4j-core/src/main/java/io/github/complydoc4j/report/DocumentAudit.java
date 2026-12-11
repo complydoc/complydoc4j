@@ -93,7 +93,7 @@ public final class DocumentAudit {
         pages.values().forEach(parts -> texts.add(String.join("\n\n", parts)));
         Path path = located(key, members);
         Source source = new Source(key, key, path, digest(path, members), formatOf(key), numbered, loaderName, "loader",
-                true, List.of(), metadataFindings(members, config, reveal, scannedValues), pathKeys(members));
+                true, List.of(), metadataFindings(members, config, reveal, scannedValues), pathKeys(members), List.of(), 0);
         return fromPages(source, new ArrayList<>(pages.keySet()), texts, config, reveal, keepText, started, 0);
     }
 
@@ -127,14 +127,15 @@ public final class DocumentAudit {
         }
         String relative = root.relativize(file).toString().replace('\\', '/');
         Source source = new Source(file.toString(), relative, file, digest(file, List.of()), read.format(),
-                read.pageCountKnown(), DocumentReader.NAME, "native", false, read.warnings(), List.of(), List.of());
+                read.pageCountKnown(), DocumentReader.NAME, "native", false, read.warnings(), List.of(), List.of(), read.geometry(), read.acroformFields());
         return fromPages(source, numbers, read.pages(), config, reveal, keepText, started, readSeconds);
     }
 
     /** Where a document's pages came from, and what is known of it before they are read. */
     private record Source(String path, String relative, Path file, String sha256, String format, boolean pageCountKnown,
             String reader, String origin, boolean loaderText, List<String> warnings,
-            List<Report.MetadataFinding> metadataFindings, List<String> pathExposures) {}
+            List<Report.MetadataFinding> metadataFindings, List<String> pathExposures,
+            List<DocumentReader.Geometry> geometry, int acroformFields) {}
 
     private static Report.Document fromPages(Source source, List<Integer> numbers, List<String> texts, Config config,
             boolean reveal, boolean keepText, long started, double readSeconds) {
@@ -162,13 +163,42 @@ public final class DocumentAudit {
                 new Report.Extraction(source.reader(), characters, null, round(readSeconds, 3), "none", false, 1.0,
                         false));
         double total = (System.nanoTime() - started) / 1e9;
+        List<io.github.complydoc4j.cost.Estimator.Page> costPages = new ArrayList<>();
+        for (int i = 0; i < texts.size(); i++) {
+            boolean hasText = !Py.blank(texts.get(i));
+            if (i < source.geometry().size()) {
+                DocumentReader.Geometry g = source.geometry().get(i);
+                costPages.add(new io.github.complydoc4j.cost.Estimator.Page(numbers.get(i), g.widthPt(),
+                        g.heightPt(), g.dpi(), hasText ? "native" : "none", g.textCoveragePct(), hasText));
+            } else {
+                costPages.add(new io.github.complydoc4j.cost.Estimator.Page(numbers.get(i), 0.0, 0.0, null,
+                        source.origin(), 0.0, hasText));
+            }
+        }
+        io.github.complydoc4j.cost.Pricing.Config pricing = io.github.complydoc4j.cost.Pricing.shipped();
+        io.github.complydoc4j.cost.Estimator.Document cost = io.github.complydoc4j.cost.Estimator.estimate(
+                source.relative(), texts, costPages, source.pageCountKnown(), pricing, pricing.usable());
+        List<io.github.complydoc4j.readiness.Readiness.Page> readinessPages = new ArrayList<>();
+        for (int i = 0; i < texts.size(); i++) {
+            io.github.complydoc4j.cost.Estimator.Page cp = costPages.get(i);
+            DocumentReader.Geometry g = i < source.geometry().size() ? source.geometry().get(i) : null;
+            readinessPages.add(new io.github.complydoc4j.readiness.Readiness.Page(numbers.get(i), texts.get(i),
+                    cp.textSource(), cp.widthPt(), cp.heightPt(), g == null ? 0 : g.rotation(),
+                    g == null ? java.util.Set.of() : g.fonts(), g == null ? null : g.embeddedFonts(),
+                    g == null ? null : g.textCoveragePct(), g == null ? null : g.imageCoveragePct(), cp.dpi(),
+                    g == null ? null : g.columns()));
+        }
+        Map<String, Object> readiness = io.github.complydoc4j.readiness.Readiness.analyse(
+                new io.github.complydoc4j.readiness.Readiness.Subject(source.relative(), source.format(),
+                        readinessPages, false, source.acroformFields()));
         return new Report.Document(
                 source.path(), source.relative(), source.sha256(), source.format(), texts.size(),
-                source.pageCountKnown(), source.warnings(), null, null,
+                source.pageCountKnown(), source.warnings(), cost, readiness,
                 new Report.Sensitive(source.relative(), scan.matches(), scan.silent(), scan.unscannedCategories(),
                         scan.unreadablePages(), scan.pagesScanned(), reveal,
                         reveal ? revealBlocked(config) : List.of(), Map.of()),
-                null,
+                io.github.complydoc4j.routing.Routing.plan(readinessPages,
+                        io.github.complydoc4j.routing.Routing.Settings.shipped()).asMap(),
                 new Report.Timing(round(readSeconds, 3), round(Math.max(0, total - scanSeconds - readSeconds), 3),
                         round(scanSeconds, 3), round(total, 3), round(total / Math.max(1, texts.size()), 3), null),
                 extracted, extractions, source.metadataFindings(), hidden.findings(), List.of(), 0, null,
