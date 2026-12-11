@@ -10,6 +10,7 @@ import io.github.complydoc4j.report.Aggregates;
 import io.github.complydoc4j.report.DocumentAudit;
 import io.github.complydoc4j.report.Item;
 import io.github.complydoc4j.report.Json;
+import io.github.complydoc4j.report.Limitations;
 import io.github.complydoc4j.report.Report;
 import io.github.complydoc4j.sensitive.Scanner;
 import io.github.complydoc4j.sensitive.SensitiveMatch;
@@ -136,8 +137,9 @@ public final class Complydoc4j {
         io.github.complydoc4j.cost.CostReport.Costed costed = io.github.complydoc4j.cost.CostReport.attach(audited);
         run = run.withComponents(List.of("cost", "readiness", "sensitive"));
         return new Report(run, costed.documents(), List.of(), costed.section(), Aggregates.of(audited),
-                List.of(Report.Limitation.java()),
-                List.of(), io.github.complydoc4j.readiness.Readiness.signalWeights(),
+                limitations(List.of("cost", "readiness", "sensitive"), false, audited, List.of()),
+                Limitations.staleness(io.github.complydoc4j.cost.Pricing.shipped(), java.time.LocalDate.now()),
+                io.github.complydoc4j.readiness.Readiness.signalWeights(),
                 new Report.Masking(masking.revealTailChars(), masking.maskChar(),
                         masking.neverReveal()),
                 io.github.complydoc4j.report.Overall.of(costed.documents()),
@@ -201,7 +203,8 @@ public final class Complydoc4j {
         io.github.complydoc4j.cost.CostReport.Costed costed = io.github.complydoc4j.cost.CostReport.attach(documents);
         run = run.withComponents(List.of("cost", "readiness", "sensitive"));
         return new Report(run, costed.documents(), skipped, costed.section(), aggregate,
-                List.of(Report.Limitation.java()), List.of(),
+                limitations(List.of("cost", "readiness", "sensitive"), reveal, documents, skips(skipped)),
+                Limitations.staleness(io.github.complydoc4j.cost.Pricing.shipped(), java.time.LocalDate.now()),
                 io.github.complydoc4j.readiness.Readiness.signalWeights(),
                 new Report.Masking(masking.revealTailChars(), masking.maskChar(), masking.neverReveal()),
                 io.github.complydoc4j.report.Overall.of(costed.documents()),
@@ -224,6 +227,13 @@ public final class Complydoc4j {
                 out.add(new io.github.complydoc4j.report.QuickWins.Skipped(s.path(), s.reason(), s.detail()));
             }
         }
+        return out;
+    }
+
+    private static List<Report.Limitation> limitations(List<String> components, boolean reveal,
+            List<Report.Document> documents, List<io.github.complydoc4j.report.QuickWins.Skipped> skipped) {
+        List<Report.Limitation> out = new ArrayList<>(Limitations.of(components, reveal, documents, skipped));
+        out.add(Report.Limitation.java());
         return out;
     }
 }

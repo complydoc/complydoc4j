@@ -97,6 +97,9 @@ class TraceConformanceTest {
         tests.add(check(fixture, "readiness", readiness(python), readiness(java)));
         tests.add(check(fixture, "overall", python.get("overall"), java.get("overall")));
         tests.add(check(fixture, "aggregate figures", figures(python), figures(java)));
+        tests.add(check(fixture, "limitations", limitations(python), limitations(java)));
+        tests.add(check(fixture, "staleness warnings", python.get("staleness_warnings"),
+                java.get("staleness_warnings")));
         tests.add(check(fixture, "routing", routing(python), routing(java)));
         tests.add(check(fixture, "quick wins", python.get("quick_wins"), java.get("quick_wins")));
         for (String kind : List.of("split", "embed", "store")) {
@@ -140,6 +143,19 @@ class TraceConformanceTest {
             kept.put("extractions", ((List<Object>) d.get("extractions")).stream()
                     .map(e -> pick((Map<String, Object>) e, "characters", "granularity")).toList());
             out.add(kept);
+        }
+        return out;
+    }
+
+    /** The limitations both versions can state alike: not the name model's, nor Java's own. */
+    @SuppressWarnings("unchecked")
+    private static List<Object> limitations(Map<String, Object> report) {
+        List<Object> out = new ArrayList<>();
+        for (Object item : (List<Object>) report.get("limitations")) {
+            String area = (String) ((Map<String, Object>) item).get("area");
+            if (!area.equals("Pipeline") && !area.equals("Categories not scanned")) {
+                out.add(item);
+            }
         }
         return out;
     }

@@ -115,8 +115,8 @@ public record Report(
         /** What a complydoc4j report leaves out, said once in every report it writes. */
         public static Limitation java() {
             return new Limitation("Pipeline", "Written by " + io.github.complydoc4j.Complydoc4j.TOOL
-                    + ": readiness and routing are not produced yet, names are not looked for, and images"
-                    + " are not read, as they need OCR.", List.of(), "info");
+                    + ": names are not looked for, images are not read as they need OCR, and the"
+                    + " routing is the rules alone, with no ruled-table detection or learned page model.", List.of(), "info");
         }
     }
 
