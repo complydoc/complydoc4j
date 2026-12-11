@@ -126,7 +126,8 @@ final class TraceReport {
                 round((System.nanoTime() - began) / 1e9, 3), stages, "pipeline", List.of(), libraries(), null,
                 unscanned);
         return new Report(run, costed.documents(), List.of(), costed.section(), Aggregates.of(audited), limitations, List.of(), io.github.complydoc4j.readiness.Readiness.signalWeights(),
-                new Report.Masking(masking.revealTailChars(), masking.maskChar(), masking.neverReveal()), null,
+                new Report.Masking(masking.revealTailChars(), masking.maskChar(), masking.neverReveal()),
+                io.github.complydoc4j.report.Overall.of(costed.documents()),
                 List.of(), loaderRun(loader, documents, loads), null, null, null, null, null, null, null,
                 chunks.isEmpty() ? null : chunks, trace, Report.Thresholds.shipped());
     }

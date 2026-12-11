@@ -139,7 +139,8 @@ public final class Complydoc4j {
                 List.of(Report.Limitation.java()),
                 List.of(), io.github.complydoc4j.readiness.Readiness.signalWeights(),
                 new Report.Masking(masking.revealTailChars(), masking.maskChar(),
-                        masking.neverReveal()), null, List.of(), null, null, null, null, null, null, null, null, null,
+                        masking.neverReveal()),
+                io.github.complydoc4j.report.Overall.of(costed.documents()), List.of(), null, null, null, null, null, null, null, null, null,
                 null, Report.Thresholds.shipped());
     }
 
@@ -202,7 +203,7 @@ public final class Complydoc4j {
                 List.of(Report.Limitation.java()), List.of(),
                 io.github.complydoc4j.readiness.Readiness.signalWeights(),
                 new Report.Masking(masking.revealTailChars(), masking.maskChar(), masking.neverReveal()),
-                null, List.of(), null, null, null, null, null, null, null, evals, null, null,
+                io.github.complydoc4j.report.Overall.of(costed.documents()), List.of(), null, null, null, null, null, null, null, evals, null, null,
                 Report.Thresholds.shipped());
     }
 
