@@ -48,6 +48,58 @@ public final class Complydoc4j {
     private Complydoc4j() {}
 
     /** Personal and financial identifiers in {@code text}, masked. */
+    /**
+     * One call that gives a document's text safe to hand to a model, as {@code cd.load} does: identifiers
+     * masked and hidden instructions taken out, read page by page. Same answer as
+     * {@code Gateway.create().read(path)}.
+     */
+    public static Gateway.Result load(Path path) throws IOException {
+        return load(path, Gateway.create());
+    }
+
+    /** As {@link #load(Path)}, read with {@code gateway}. */
+    public static Gateway.Result load(Path path, Gateway gateway) throws IOException {
+        Path file = path.startsWith("~") ? Path.of(System.getProperty("user.home")).resolve(path.subpath(1, path.getNameCount())) : path;
+        if (!Files.isRegularFile(file)) {
+            throw new java.io.FileNotFoundException("no such file: " + file);
+        }
+        return gateway.read(file);
+    }
+
+    /**
+     * A string is text to clean unless it names a file, as in {@code cd.load}. A string that reads like a file
+     * name but is not a file throws {@link java.io.FileNotFoundException}, so a typo is not read as text.
+     */
+    public static Gateway.Result load(String source) throws IOException {
+        return load(source, Gateway.create());
+    }
+
+    /** As {@link #load(String)}, read with {@code gateway}. */
+    public static Gateway.Result load(String source, Gateway gateway) throws IOException {
+        if (namesAFile(source)) {
+            return load(Path.of(source), gateway);
+        }
+        return gateway.filter(source);
+    }
+
+    private static boolean namesAFile(String text) {
+        if (text.length() > 1024 || text.contains("\n")) {
+            return false;
+        }
+        try {
+            if (Files.isRegularFile(Path.of(text))) {
+                return true;
+            }
+        } catch (RuntimeException e) {
+            return false;
+        }
+        boolean space = text.strip().chars().anyMatch(Character::isWhitespace);
+        if (space && !text.contains("/")) {
+            return false;
+        }
+        return !io.github.complydoc4j.report.DocumentAudit.formatOf(text).equals("other");
+    }
+
     public static List<SensitiveMatch> scanText(String text) {
         return Scanner.scanText(text, ConfigLoader.shipped().sensitive()).matches();
     }

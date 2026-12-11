@@ -49,6 +49,11 @@ Catching up with complydoc 0.8.5.
 - A PDF page with a text layer and pictures covering a quarter of it or more is said to hold content
   that was not read, and the gateway's verdict for the file is `careful` rather than `ready`.
 
+- `Complydoc4j.load(path)` and `Complydoc4j.load(string)`: one call that gives a document's text with
+  identifiers masked and hidden instructions taken out, as `cd.load` does. A string is text unless it names
+  a file; one that only reads like a file name throws `FileNotFoundException`. For what a LangChain4j loader
+  returned, `Load.documents(documents)` cleans each document and keeps its metadata.
+
 ### Changed
 
 - Reports are written in schema 28. The only change is a field Java never sets (the reader a routed

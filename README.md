@@ -36,6 +36,15 @@ Report read = Complydoc4j.audit(items, "my-reader");      // documents you have 
 Complydoc4j.write(report, Path.of(".complydoc/contracts.json"));
 ```
 
+## Load a document safely
+
+```java
+Gateway.Result doc = Complydoc4j.load(Path.of("contracts/acme.pdf"));
+doc.text();      // identifiers masked, hidden instructions taken out
+doc.verdict();   // READY, CAREFUL, STOP or UNREAD
+Load.documents(loader.load());   // LangChain4j documents, each cleaned, metadata kept
+```
+
 ## The gateway
 
 One object between your documents and any model, agent or tool: identifiers masked, hidden
