@@ -17,8 +17,10 @@ import java.util.regex.Pattern;
  * Most folders are a mix, and the mix is decided page by page, with the reason for each page's route kept so a
  * plan can be argued with. The thresholds are the ones in {@code readiness.yaml}, under {@code routing}.
  *
- * <p>This is the rules path of complydoc's router. Ruled-table detection and the invisible-text share are not
- * measured by complydoc4j's PDF reader, so those two rules never fire here.
+ * <p>This is complydoc's router without ruled-table detection and the invisible-text share, which complydoc4j's PDF
+ * reader does not measure, so those two rules never fire here and the learned page model reads them as absent. The
+ * tiers {@code balanced} and {@code quality} use that model; choosing a reader per page ({@code readers}) is not
+ * done, as it needs a picture of the page drawn as pdfium draws it.
  */
 public final class Routing {
 
@@ -33,7 +35,7 @@ public final class Routing {
     /** The settings routing reads, with the preset of a {@code tier} filled in. */
     public record Settings(boolean vision, int minCharacters, double minTextCoveragePct, double pictureSharePct,
             int maxCaptionChars, double maxControlCharPct, double minWordlikePct, double minOcrDpi,
-            double minOcrConfidence, String textOrVision, String visionForTables) {
+            double minOcrConfidence, String textOrVision, String visionForTables, double modelVisionPct) {
 
         public static Settings shipped() {
             return of(ReadinessConfig.shipped().routing());
@@ -43,25 +45,34 @@ public final class Routing {
             String tier = raw.get("tier") instanceof String s && !s.isEmpty() ? s : null;
             boolean vision = !Boolean.FALSE.equals(raw.get("vision"));
             String textOrVision = raw.get("text_or_vision") instanceof String s ? s : "rules";
+            double modelPct = d(raw.get("model_vision_pct"), 30);
             if (tier != null) {
+                // A tier fills in what it stands for; a value set beside it wins.
                 switch (tier) {
-                    case "free" -> vision = false;
-                    case "economy" -> { vision = true; textOrVision = "rules"; }
-                    case "vision" -> { vision = true; textOrVision = "vision"; }
-                    default -> throw new UnsupportedOperationException("routing tier '" + tier
-                            + "' needs the learned page model, which complydoc4j does not carry yet");
+                    case "free" -> vision = raw.get("vision") instanceof Boolean b ? b : false;
+                    case "economy" -> textOrVision = raw.get("text_or_vision") instanceof String s ? s : "rules";
+                    case "balanced" -> {
+                        textOrVision = raw.get("text_or_vision") instanceof String s ? s : "model";
+                        modelPct = d(raw.get("model_vision_pct"), 30);
+                    }
+                    case "quality" -> {
+                        textOrVision = raw.get("text_or_vision") instanceof String s ? s : "model";
+                        modelPct = d(raw.get("model_vision_pct"), 40);
+                    }
+                    case "vision" -> textOrVision = raw.get("text_or_vision") instanceof String s ? s : "vision";
+                    default -> throw new IllegalArgumentException("unknown routing tier '" + tier + "'");
                 }
             }
-            if ("model".equals(textOrVision)) {
+            if (raw.get("readers") instanceof List<?> readers && !readers.isEmpty()) {
                 throw new UnsupportedOperationException(
-                        "routing text_or_vision 'model' needs the learned page model, which complydoc4j does not"
-                                + " carry yet");
+                        "routing readers: choosing a reader per page needs a picture of the page drawn as pdfium"
+                                + " draws it, which complydoc4j does not do; the rules and the tiers are supported");
             }
             return new Settings(vision, i(raw.get("min_characters"), 40), d(raw.get("min_text_coverage_pct"), 30),
                     d(raw.get("picture_share_pct"), 50), i(raw.get("max_caption_chars"), 500),
                     d(raw.get("max_control_char_pct"), 2), d(raw.get("min_wordlike_pct"), 50),
                     d(raw.get("min_ocr_dpi"), 200), d(raw.get("min_ocr_confidence"), 75), textOrVision,
-                    raw.get("vision_for_tables") instanceof String s ? s : "complex");
+                    raw.get("vision_for_tables") instanceof String s ? s : "complex", modelPct);
         }
 
         private static int i(Object v, int d) {
@@ -232,6 +243,36 @@ public final class Routing {
         return new BigDecimal(v).setScale(0, RoundingMode.HALF_EVEN).toPlainString();
     }
 
+    /** Text or vision for a page with a text layer, as the learned page model predicts. */
+    private static String[] modelRoute(Readiness.Page page, String rulesRoute, Settings s) {
+        Map<String, Double> measured = new LinkedHashMap<>();
+        measured.put("characters", (double) Py.len(page.text()));
+        measured.put("control", controlShare(page.text()));
+        measured.put("sensible", sensibleShare(page.text()));
+        measured.put("image_share", imageShare(page));
+        measured.put("text_share", textShare(page));
+        // Not measured by complydoc4j's PDF reader: how much of the text is invisible, the counts of blocks and
+        // tables, and the structure of ruled tables. They are read as none, and a text file has none to measure.
+        measured.put("invisible", null);
+        for (String key : List.of("images", "text_blocks", "tables", "ruled", "merged", "header_depth",
+                "rows_compared", "rows_intact")) {
+            measured.put(key, 0.0);
+        }
+        measured.put("fonts", (double) page.fonts().size());
+        measured.put("width", page.widthPt());
+        measured.put("height", page.heightPt());
+        measured.put("rotation", (double) page.rotation());
+        measured.put("dpi", page.dpi());
+        PageModel model = PageModel.shipped();
+        PageModel.Prediction p = model.predict(PageModel.measuredVector(measured,
+                Boolean.TRUE.equals(page.embeddedFonts()), "native".equals(page.textSource()), rulesRoute));
+        String route = p.score() > model.threshold(s.modelVisionPct()) ? "vision" : "text";
+        double kept = Math.min(Math.max(p.quality(), 0), 1) * 100;
+        return new String[] {route, "the text layer is expected to carry " + pct0(kept) + "% of the page's words and"
+                + " a vision reader to add " + new BigDecimal(p.gain()).setScale(1, RoundingMode.HALF_EVEN)
+                        .toPlainString() + " points"};
+    }
+
     private static String[] pageRoute(Readiness.Page page, Settings s) {
         boolean readable = readable(page, s);
         double image = imageShare(page);
@@ -252,11 +293,11 @@ public final class Routing {
             }
             // Ruled tables are not detected by complydoc4j, so the table rule has nothing to act on. A page that
             // does not say how its text is drawn leaves the picture rule standing.
-            if (mostlyPicture && text * 100 < s.minTextCoveragePct()) {
-                return new String[] {"vision", "mostly picture (" + pct(image) + "% of the page) with " + pct(text)
-                        + "% text, so the text layer is a caption"};
-            }
-            return new String[] {"text", covering};
+            String[] layout = mostlyPicture && text * 100 < s.minTextCoveragePct()
+                    ? new String[] {"vision", "mostly picture (" + pct(image) + "% of the page) with " + pct(text)
+                            + "% text, so the text layer is a caption"}
+                    : new String[] {"text", covering};
+            return "model".equals(s.textOrVision()) ? modelRoute(page, layout[0], s) : layout;
         }
 
         Double dpi = mostlyPicture ? page.dpi() : null;
