@@ -93,6 +93,7 @@ class TraceConformanceTest {
         List<DynamicTest> tests = new ArrayList<>();
         tests.add(check(fixture, "documents", documents(python), documents(java)));
         tests.add(check(fixture, "chunks", chunks(python), chunks(java)));
+        tests.add(check(fixture, "cost", cost(python), cost(java)));
         for (String kind : List.of("split", "embed", "store")) {
             tests.add(check(fixture, "the " + kind + " stage", stage(python, kind), stage(java, kind)));
         }
@@ -135,6 +136,19 @@ class TraceConformanceTest {
                     .map(e -> pick((Map<String, Object>) e, "characters", "granularity")).toList());
             out.add(kept);
         }
+        return out;
+    }
+
+    /** What the folder would cost on each model, and each document's pages as the cost sees them. */
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> cost(Map<String, Object> report) {
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("folder", report.get("cost"));
+        List<Object> documents = new ArrayList<>();
+        for (Object item : (List<Object>) report.get("documents")) {
+            documents.add(((Map<String, Object>) item).get("cost"));
+        }
+        out.put("documents", documents);
         return out;
     }
 

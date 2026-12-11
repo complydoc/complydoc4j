@@ -54,6 +54,11 @@ Catching up with complydoc 0.8.5.
   a file; one that only reads like a file name throws `FileNotFoundException`. For what a LangChain4j loader
   returned, `Load.documents(documents)` cleans each document and keeps its metadata.
 
+- Reports carry what the documents would cost to put through each model, as complydoc's do: the text path,
+  the vision path at three resolutions, the batch price where there is one, and what each architecture
+  reaches. Prices are the ones complydoc ships (`pricing.yaml` and its price table), with the same models
+  compared, and the conformance suite checks the figures against Python's.
+
 ### Changed
 
 - Reports are written in schema 28. The only change is a field Java never sets (the reader a routed

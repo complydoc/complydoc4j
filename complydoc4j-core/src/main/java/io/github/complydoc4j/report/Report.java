@@ -115,7 +115,7 @@ public record Report(
         /** What a complydoc4j report leaves out, said once in every report it writes. */
         public static Limitation java() {
             return new Limitation("Pipeline", "Written by " + io.github.complydoc4j.Complydoc4j.TOOL
-                    + ": cost, readiness and routing are not produced yet, names are not looked for, and images"
+                    + ": readiness and routing are not produced yet, names are not looked for, and images"
                     + " are not read, as they need OCR.", List.of(), "info");
         }
     }
@@ -147,7 +147,16 @@ public record Report(
             boolean visibilityChecked,
             String visibilityNote,
             List<Object> ignored,
-            List<String> pathExposures) {}
+            List<String> pathExposures) {
+
+        /** The same document with {@code value} as its cost. */
+        public Document withCost(Object value) {
+            return new Document(path, relativePath, sha256, format, pageCount, pageCountKnown, loadWarnings, value,
+                    readiness, sensitive, routing, timing, extractedText, extractions, metadataFindings,
+                    contentFindings, conceptFindings, conceptsUnjudged, verification, visibilityChecked,
+                    visibilityNote, ignored, pathExposures);
+        }
+    }
 
     public record Sensitive(String path, List<SensitiveMatch> matches, List<SensitiveMatch> silent,
             List<UnscannedCategory> unscannedCategories, List<Integer> unreadablePages, int pagesScanned,

@@ -119,14 +119,13 @@ final class TraceReport {
         Report.Run run = Report.Run.of(observation.startedAt.format(SECONDS),
                 observation.startedAt.plusNanos((long) (seconds * 1e9)).format(SECONDS), seconds, loader,
                 settings, observation.options.reveal(), observation.options.extractedText(), new ArrayList<>(sentTo));
-        if (!scanning()) {
-            run = run.withComponents(List.of());
-        }
+        io.github.complydoc4j.cost.CostReport.Costed costed = io.github.complydoc4j.cost.CostReport.attach(audited);
+        run = run.withComponents(scanning() ? List.of("cost", "sensitive") : List.of("cost"));
         Config.Masking masking = settings.sensitive().masking();
         Report.Trace trace = new Report.Trace(observation.name, observation.options.scan(), round(seconds, 3),
                 round((System.nanoTime() - began) / 1e9, 3), stages, "pipeline", List.of(), libraries(), null,
                 unscanned);
-        return new Report(run, audited, List.of(), null, Aggregates.of(audited), limitations, List.of(), Map.of(),
+        return new Report(run, costed.documents(), List.of(), costed.section(), Aggregates.of(audited), limitations, List.of(), Map.of(),
                 new Report.Masking(masking.revealTailChars(), masking.maskChar(), masking.neverReveal()), null,
                 List.of(), loaderRun(loader, documents, loads), null, null, null, null, null, null, null,
                 chunks.isEmpty() ? null : chunks, trace, Report.Thresholds.shipped());

@@ -30,7 +30,7 @@ class TextConformanceTest {
 
     @Test
     void theShippedConfigurationIsPythonsByteForByte() {
-        for (String name : List.of("sensitive.yaml", "hidden.yaml")) {
+        for (String name : List.of("sensitive.yaml", "hidden.yaml", "pricing.yaml", "model_prices.json")) {
             String shipped = Golden.text(Path.of("../complydoc4j-core/src/main/resources/io/github/complydoc4j/config", name));
             assertEquals(Golden.text(Golden.ROOT.resolve("config").resolve(name)), shipped,
                     name + " differs from the Python package's: copy it from the golden folder");
