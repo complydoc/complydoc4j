@@ -93,7 +93,7 @@ public final class DocumentAudit {
         pages.values().forEach(parts -> texts.add(String.join("\n\n", parts)));
         Path path = located(key, members);
         Source source = new Source(key, key, path, digest(path, members), formatOf(key), numbered, loaderName, "loader",
-                true, List.of(), metadataFindings(members, config, reveal, scannedValues), pathKeys(members), List.of());
+                true, List.of(), metadataFindings(members, config, reveal, scannedValues), pathKeys(members), List.of(), 0);
         return fromPages(source, new ArrayList<>(pages.keySet()), texts, config, reveal, keepText, started, 0);
     }
 
@@ -127,7 +127,7 @@ public final class DocumentAudit {
         }
         String relative = root.relativize(file).toString().replace('\\', '/');
         Source source = new Source(file.toString(), relative, file, digest(file, List.of()), read.format(),
-                read.pageCountKnown(), DocumentReader.NAME, "native", false, read.warnings(), List.of(), List.of(), read.geometry());
+                read.pageCountKnown(), DocumentReader.NAME, "native", false, read.warnings(), List.of(), List.of(), read.geometry(), read.acroformFields());
         return fromPages(source, numbers, read.pages(), config, reveal, keepText, started, readSeconds);
     }
 
@@ -135,7 +135,7 @@ public final class DocumentAudit {
     private record Source(String path, String relative, Path file, String sha256, String format, boolean pageCountKnown,
             String reader, String origin, boolean loaderText, List<String> warnings,
             List<Report.MetadataFinding> metadataFindings, List<String> pathExposures,
-            List<DocumentReader.Geometry> geometry) {}
+            List<DocumentReader.Geometry> geometry, int acroformFields) {}
 
     private static Report.Document fromPages(Source source, List<Integer> numbers, List<String> texts, Config config,
             boolean reveal, boolean keepText, long started, double readSeconds) {
@@ -178,9 +178,22 @@ public final class DocumentAudit {
         io.github.complydoc4j.cost.Pricing.Config pricing = io.github.complydoc4j.cost.Pricing.shipped();
         io.github.complydoc4j.cost.Estimator.Document cost = io.github.complydoc4j.cost.Estimator.estimate(
                 source.relative(), texts, costPages, source.pageCountKnown(), pricing, pricing.usable());
+        List<io.github.complydoc4j.readiness.Readiness.Page> readinessPages = new ArrayList<>();
+        for (int i = 0; i < texts.size(); i++) {
+            io.github.complydoc4j.cost.Estimator.Page cp = costPages.get(i);
+            DocumentReader.Geometry g = i < source.geometry().size() ? source.geometry().get(i) : null;
+            readinessPages.add(new io.github.complydoc4j.readiness.Readiness.Page(numbers.get(i), texts.get(i),
+                    cp.textSource(), cp.widthPt(), cp.heightPt(), g == null ? 0 : g.rotation(),
+                    g == null ? java.util.Set.of() : g.fonts(), g == null ? null : g.embeddedFonts(),
+                    g == null ? null : g.textCoveragePct(), g == null ? null : g.imageCoveragePct(), cp.dpi(),
+                    g == null ? null : g.columns()));
+        }
+        Map<String, Object> readiness = io.github.complydoc4j.readiness.Readiness.analyse(
+                new io.github.complydoc4j.readiness.Readiness.Subject(source.relative(), source.format(),
+                        readinessPages, false, source.acroformFields()));
         return new Report.Document(
                 source.path(), source.relative(), source.sha256(), source.format(), texts.size(),
-                source.pageCountKnown(), source.warnings(), cost, null,
+                source.pageCountKnown(), source.warnings(), cost, readiness,
                 new Report.Sensitive(source.relative(), scan.matches(), scan.silent(), scan.unscannedCategories(),
                         scan.unreadablePages(), scan.pagesScanned(), reveal,
                         reveal ? revealBlocked(config) : List.of(), Map.of()),

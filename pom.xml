@@ -45,6 +45,7 @@
     <langchain4j.version>1.23.0</langchain4j.version>
     <snakeyaml.version>2.5</snakeyaml.version>
     <jtokkit.version>1.1.0</jtokkit.version>
+    <language-detector.version>0.6</language-detector.version>
     <pdfbox.version>3.0.6</pdfbox.version>
     <jsoup.version>1.23.2</jsoup.version>
     <angus-mail.version>2.0.5</angus-mail.version>
@@ -82,6 +83,11 @@
         <groupId>com.knuddels</groupId>
         <artifactId>jtokkit</artifactId>
         <version>${jtokkit.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.optimaize.languagedetector</groupId>
+        <artifactId>language-detector</artifactId>
+        <version>${language-detector.version}</version>
       </dependency>
       <dependency>
         <groupId>org.apache.pdfbox</groupId>

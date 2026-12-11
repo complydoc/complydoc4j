@@ -42,14 +42,16 @@ public final class DocumentReader {
      *     logical pages complydoc4j made up
      */
     public record Read(String format, List<String> pages, boolean pageCountKnown, List<String> warnings,
-            List<Geometry> geometry) {
+            List<Geometry> geometry, int acroformFields) {
         public Read(String format, List<String> pages, boolean pageCountKnown, List<String> warnings) {
-            this(format, pages, pageCountKnown, warnings, List.of());
+            this(format, pages, pageCountKnown, warnings, List.of(), 0);
         }
     }
 
     /** A PDF page's size in points, its resolution where it is a scan, and the share of it text covers. */
-    public record Geometry(double widthPt, double heightPt, Double dpi, double textCoveragePct) {}
+    public record Geometry(double widthPt, double heightPt, Double dpi, double textCoveragePct,
+            double imageCoveragePct, int rotation, java.util.Set<String> fonts, Boolean embeddedFonts,
+            Integer columns) {}
 
     /** A file complydoc4j has no reader for. */
     public static final class Unsupported extends IOException {
@@ -152,7 +154,9 @@ public final class DocumentReader {
             }
             List<Geometry> geometry = new ArrayList<>();
             List<String> warnings = pictureWarnings(document, pages, geometry);
-            return new Read("pdf", pages, true, warnings, geometry);
+            int fields = document.getDocumentCatalog().getAcroForm() == null ? 0
+                    : document.getDocumentCatalog().getAcroForm().getFields().size();
+            return new Read("pdf", pages, true, warnings, geometry, fields);
         }
     }
 
@@ -187,8 +191,29 @@ public final class DocumentReader {
                 imageRects.add(new double[] {r[0], r[1], r[2], r[3]});
             }
             double imageCoverage = measured ? coverage(imageRects, width, height) : 0.0;
+            List<double[]> blocks = measured ? textBlocks(document, n) : List.of();
+            java.util.Set<String> fonts = new java.util.TreeSet<>();
+            Boolean embedded = null;
+            if (page.getResources() != null) {
+                boolean all = true;
+                for (COSName name : page.getResources().getFontNames()) {
+                    try {
+                        org.apache.pdfbox.pdmodel.font.PDFont font = page.getResources().getFont(name);
+                        if (font == null) {
+                            continue;
+                        }
+                        fonts.add(font.getName());
+                        all &= font.isEmbedded() || font.isStandard14();
+                        embedded = all;
+                    } catch (IOException | RuntimeException e) {
+                        // a font that cannot be read is not counted
+                    }
+                }
+            }
             geometry.add(new Geometry(width, height, imageCoverage > 0.5 ? dpiOf(boxes.rects) : null,
-                    Math.rint(textCoverage(document, n, width, height) * 10000.0) / 100.0));
+                    measured ? Math.rint(coverage(blocks, width, height) * 10000.0) / 100.0 : 0.0,
+                    Math.rint(imageCoverage * 10000.0) / 100.0, page.getRotation(), fonts, embedded,
+                    columnCount(blocks, width)));
             if (Py.len(pages.get(n - 1).strip()) < OCR_MIN_CHARS || !measured) {
                 continue;
             }
@@ -227,12 +252,8 @@ public final class DocumentReader {
         return inches <= 0 ? null : Math.rint(biggest[4] / inches * 10.0) / 10.0;
     }
 
-    /** The share of a page its text boxes cover, from where the text stripper placed each glyph. */
-    private static double textCoverage(PDDocument document, int number, double width, double height)
-            throws IOException {
-        if (width <= 0 || height <= 0) {
-            return 0.0;
-        }
+    /** Where the text stripper placed each run of glyphs on a page, in points from its top left corner. */
+    private static List<double[]> textBlocks(PDDocument document, int number) throws IOException {
         List<double[]> rects = new ArrayList<>();
         PDFTextStripper stripper = new PDFTextStripper() {
             @Override
@@ -246,7 +267,50 @@ public final class DocumentReader {
         stripper.setStartPage(number);
         stripper.setEndPage(number);
         stripper.getText(document);
-        return coverage(rects, width, height);
+        return rects;
+    }
+
+    /** Columns, by the full-height vertical gaps between text: null where the page has too little text. */
+    private static Integer columnCount(List<double[]> blocks, double width) {
+        int bins = 200;
+        if (width <= 0 || blocks.size() < 25) {
+            return null;
+        }
+        boolean[] occupied = new boolean[bins];
+        boolean any = false;
+        for (double[] b : blocks) {
+            int start = (int) Math.max(0, Math.min(bins - 1, b[0] / width * bins));
+            int end = (int) Math.max(1, Math.min(bins, Math.ceil(b[2] / width * bins)));
+            for (int i = start; i < end; i++) {
+                occupied[i] = true;
+                any = true;
+            }
+        }
+        if (!any) {
+            return null;
+        }
+        int first = 0;
+        while (!occupied[first]) {
+            first++;
+        }
+        int last = bins;
+        while (!occupied[last - 1]) {
+            last--;
+        }
+        int minGap = Math.max(1, (int) (0.035 * bins));
+        int gutters = 0;
+        int run = 0;
+        for (int i = first; i < last; i++) {
+            if (occupied[i]) {
+                if (run >= minGap) {
+                    gutters++;
+                }
+                run = 0;
+            } else {
+                run++;
+            }
+        }
+        return gutters + 1;
     }
 
     /** Fraction of the page covered by {@code rects} (x0, y0, x1, y1), on a coarse grid as complydoc does. */

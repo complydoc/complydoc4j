@@ -59,6 +59,11 @@ Catching up with complydoc 0.8.5.
   reaches. Prices are the ones complydoc ships (`pricing.yaml` and its price table), with the same models
   compared, and the conformance suite checks the figures against Python's.
 
+- Each document's extraction readiness: the signals complydoc rates (text layer, coverage, image share,
+  garbled and unmapped characters, languages, dates, repeated lines, fonts, page sizes, rotation, scan
+  resolution, columns, form fields) and the weighted score, from the same `readiness.yaml`. Signals that need
+  table structure, OCR or a rasterised page say they are not applicable and are left out of the score.
+
 ### Changed
 
 - Reports are written in schema 28. The only change is a field Java never sets (the reader a routed

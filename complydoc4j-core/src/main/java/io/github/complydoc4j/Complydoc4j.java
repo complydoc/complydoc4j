@@ -134,10 +134,11 @@ public final class Complydoc4j {
                 started.plusNanos((long) (seconds * 1e9)).format(format), seconds, reader, config, false, true,
                 List.of());
         io.github.complydoc4j.cost.CostReport.Costed costed = io.github.complydoc4j.cost.CostReport.attach(audited);
-        run = run.withComponents(List.of("cost", "sensitive"));
+        run = run.withComponents(List.of("cost", "readiness", "sensitive"));
         return new Report(run, costed.documents(), List.of(), costed.section(), Aggregates.of(audited),
                 List.of(Report.Limitation.java()),
-                List.of(), Map.of(), new Report.Masking(masking.revealTailChars(), masking.maskChar(),
+                List.of(), io.github.complydoc4j.readiness.Readiness.signalWeights(),
+                new Report.Masking(masking.revealTailChars(), masking.maskChar(),
                         masking.neverReveal()), null, List.of(), null, null, null, null, null, null, null, null, null,
                 null, Report.Thresholds.shipped());
     }
@@ -196,10 +197,11 @@ public final class Complydoc4j {
         Path evalsFile = Evals.find(target);
         Evals.Summary evals = evalsFile == null ? null : Evals.score(evalsFile, DocumentReader.NAME, documents);
         io.github.complydoc4j.cost.CostReport.Costed costed = io.github.complydoc4j.cost.CostReport.attach(documents);
-        run = run.withComponents(List.of("cost", "sensitive"));
+        run = run.withComponents(List.of("cost", "readiness", "sensitive"));
         return new Report(run, costed.documents(), skipped, costed.section(), aggregate,
                 List.of(Report.Limitation.java()), List.of(),
-                Map.of(), new Report.Masking(masking.revealTailChars(), masking.maskChar(), masking.neverReveal()),
+                io.github.complydoc4j.readiness.Readiness.signalWeights(),
+                new Report.Masking(masking.revealTailChars(), masking.maskChar(), masking.neverReveal()),
                 null, List.of(), null, null, null, null, null, null, null, evals, null, null,
                 Report.Thresholds.shipped());
     }
