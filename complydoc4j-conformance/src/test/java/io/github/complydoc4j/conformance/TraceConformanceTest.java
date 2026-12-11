@@ -96,6 +96,7 @@ class TraceConformanceTest {
         tests.add(check(fixture, "cost", cost(python), cost(java)));
         tests.add(check(fixture, "readiness", readiness(python), readiness(java)));
         tests.add(check(fixture, "overall", python.get("overall"), java.get("overall")));
+        tests.add(check(fixture, "routing", routing(python), routing(java)));
         tests.add(check(fixture, "quick wins", python.get("quick_wins"), java.get("quick_wins")));
         for (String kind : List.of("split", "embed", "store")) {
             tests.add(check(fixture, "the " + kind + " stage", stage(python, kind), stage(java, kind)));
@@ -139,6 +140,19 @@ class TraceConformanceTest {
                     .map(e -> pick((Map<String, Object>) e, "characters", "granularity")).toList());
             out.add(kept);
         }
+        return out;
+    }
+
+    /** The folder's routing summary, and each document's route page by page. */
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> routing(Map<String, Object> report) {
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("folder", report.get("routing"));
+        List<Object> documents = new ArrayList<>();
+        for (Object item : (List<Object>) report.get("documents")) {
+            documents.add(((Map<String, Object>) item).get("routing"));
+        }
+        out.put("documents", documents);
         return out;
     }
 

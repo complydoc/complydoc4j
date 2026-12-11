@@ -18,7 +18,8 @@ public final class CostReport {
 
     private CostReport() {}
 
-    public record Costed(List<io.github.complydoc4j.report.Report.Document> documents, Object section) {}
+    public record Costed(List<io.github.complydoc4j.report.Report.Document> documents, Object section,
+            Object routing) {}
 
     /** The documents with their cost as the report keeps it, and the folder's cost section. */
     public static Costed attach(List<io.github.complydoc4j.report.Report.Document> documents) {
@@ -32,7 +33,9 @@ public final class CostReport {
                 slim.add(document);
             }
         }
-        return new Costed(slim, estimates.isEmpty() ? null : folder(estimates, Pricing.shipped()));
+        Pricing.Config pricing = Pricing.shipped();
+        Object section = estimates.isEmpty() ? null : folder(estimates, pricing);
+        return new Costed(slim, section, RoutingReport.summarise(slim, estimates, section, pricing));
     }
 
     /** What one document says of its cost, as the summary report keeps it: no per-model figures. */

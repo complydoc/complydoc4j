@@ -36,7 +36,7 @@ public final class Readiness {
     public record Page(int number, String text, String textSource, double widthPt, double heightPt, int rotation,
             Set<String> fonts, Boolean embeddedFonts, Double textCoveragePct, Double imageCoveragePct, Double dpi,
             Integer columns) {
-        double area() {
+        public double area() {
             return Math.max(0, widthPt) * Math.max(0, heightPt);
         }
     }

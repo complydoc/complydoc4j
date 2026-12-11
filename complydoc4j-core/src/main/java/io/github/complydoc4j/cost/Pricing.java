@@ -28,6 +28,9 @@ public final class Pricing {
 
     private static final String SHIPPED = "/io/github/complydoc4j/config/";
 
+    /** The model the summary quotes when it has to name one number. */
+    public static final String HEADLINE_MODEL = "claude-sonnet-5";
+
     public record Tokenizer(String encoding, String fidelity, String note, double ratio) {
         /** A name for the count this produces: two models that count alike share it. */
         public String key() {

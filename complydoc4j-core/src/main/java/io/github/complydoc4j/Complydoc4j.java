@@ -141,7 +141,7 @@ public final class Complydoc4j {
                 new Report.Masking(masking.revealTailChars(), masking.maskChar(),
                         masking.neverReveal()),
                 io.github.complydoc4j.report.Overall.of(costed.documents()),
-                io.github.complydoc4j.report.QuickWins.of(costed.documents(), List.of(), costed.section()), null, null, null, null, null, null, null, null, null,
+                io.github.complydoc4j.report.QuickWins.of(costed.documents(), List.of(), costed.section()), null, null, costed.routing(), null, null, null, null, null, null,
                 null, Report.Thresholds.shipped());
     }
 
@@ -205,7 +205,7 @@ public final class Complydoc4j {
                 io.github.complydoc4j.readiness.Readiness.signalWeights(),
                 new Report.Masking(masking.revealTailChars(), masking.maskChar(), masking.neverReveal()),
                 io.github.complydoc4j.report.Overall.of(costed.documents()),
-                io.github.complydoc4j.report.QuickWins.of(costed.documents(), skips(skipped), costed.section()), null, null, null, null, null, null, null, evals, null, null,
+                io.github.complydoc4j.report.QuickWins.of(costed.documents(), skips(skipped), costed.section()), null, null, costed.routing(), null, null, null, null, evals, null, null,
                 Report.Thresholds.shipped());
     }
 

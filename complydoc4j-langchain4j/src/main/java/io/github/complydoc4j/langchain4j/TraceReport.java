@@ -129,7 +129,7 @@ final class TraceReport {
                 new Report.Masking(masking.revealTailChars(), masking.maskChar(), masking.neverReveal()),
                 io.github.complydoc4j.report.Overall.of(costed.documents()),
                 io.github.complydoc4j.report.QuickWins.of(costed.documents(), List.of(), costed.section()),
-                loaderRun(loader, documents, loads), null, null, null, null, null, null, null,
+                loaderRun(loader, documents, loads), null, costed.routing(), null, null, null, null, null,
                 chunks.isEmpty() ? null : chunks, trace, Report.Thresholds.shipped());
     }
 
