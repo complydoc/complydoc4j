@@ -128,7 +128,8 @@ final class TraceReport {
         return new Report(run, costed.documents(), List.of(), costed.section(), Aggregates.of(audited), limitations, List.of(), io.github.complydoc4j.readiness.Readiness.signalWeights(),
                 new Report.Masking(masking.revealTailChars(), masking.maskChar(), masking.neverReveal()),
                 io.github.complydoc4j.report.Overall.of(costed.documents()),
-                List.of(), loaderRun(loader, documents, loads), null, null, null, null, null, null, null,
+                io.github.complydoc4j.report.QuickWins.of(costed.documents(), List.of(), costed.section()),
+                loaderRun(loader, documents, loads), null, null, null, null, null, null, null,
                 chunks.isEmpty() ? null : chunks, trace, Report.Thresholds.shipped());
     }
 

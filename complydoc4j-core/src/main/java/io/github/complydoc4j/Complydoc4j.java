@@ -140,7 +140,8 @@ public final class Complydoc4j {
                 List.of(), io.github.complydoc4j.readiness.Readiness.signalWeights(),
                 new Report.Masking(masking.revealTailChars(), masking.maskChar(),
                         masking.neverReveal()),
-                io.github.complydoc4j.report.Overall.of(costed.documents()), List.of(), null, null, null, null, null, null, null, null, null,
+                io.github.complydoc4j.report.Overall.of(costed.documents()),
+                io.github.complydoc4j.report.QuickWins.of(costed.documents(), List.of(), costed.section()), null, null, null, null, null, null, null, null, null,
                 null, Report.Thresholds.shipped());
     }
 
@@ -203,7 +204,8 @@ public final class Complydoc4j {
                 List.of(Report.Limitation.java()), List.of(),
                 io.github.complydoc4j.readiness.Readiness.signalWeights(),
                 new Report.Masking(masking.revealTailChars(), masking.maskChar(), masking.neverReveal()),
-                io.github.complydoc4j.report.Overall.of(costed.documents()), List.of(), null, null, null, null, null, null, null, evals, null, null,
+                io.github.complydoc4j.report.Overall.of(costed.documents()),
+                io.github.complydoc4j.report.QuickWins.of(costed.documents(), skips(skipped), costed.section()), null, null, null, null, null, null, null, evals, null, null,
                 Report.Thresholds.shipped());
     }
 
@@ -213,5 +215,15 @@ public final class Complydoc4j {
     /** Write a report where {@code complydoc ui} finds it, or anywhere else. */
     public static Path write(Report report, Path path) {
         return Json.write(report, path);
+    }
+
+    private static List<io.github.complydoc4j.report.QuickWins.Skipped> skips(List<Object> skipped) {
+        List<io.github.complydoc4j.report.QuickWins.Skipped> out = new ArrayList<>();
+        for (Object item : skipped) {
+            if (item instanceof Skip s) {
+                out.add(new io.github.complydoc4j.report.QuickWins.Skipped(s.path(), s.reason(), s.detail()));
+            }
+        }
+        return out;
     }
 }

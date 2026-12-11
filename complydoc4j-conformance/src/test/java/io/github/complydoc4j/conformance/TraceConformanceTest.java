@@ -96,6 +96,7 @@ class TraceConformanceTest {
         tests.add(check(fixture, "cost", cost(python), cost(java)));
         tests.add(check(fixture, "readiness", readiness(python), readiness(java)));
         tests.add(check(fixture, "overall", python.get("overall"), java.get("overall")));
+        tests.add(check(fixture, "quick wins", python.get("quick_wins"), java.get("quick_wins")));
         for (String kind : List.of("split", "embed", "store")) {
             tests.add(check(fixture, "the " + kind + " stage", stage(python, kind), stage(java, kind)));
         }
