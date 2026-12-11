@@ -114,8 +114,12 @@ public record Report(
 
         /** What a complydoc4j report leaves out, said once in every report it writes. */
         public static Limitation java() {
+            boolean names = io.github.complydoc4j.sensitive.Detectors.isRegistered("token_classifier");
             return new Limitation("Pipeline", "Written by " + io.github.complydoc4j.Complydoc4j.TOOL
-                    + ": names are not looked for, images are not read as they need OCR, and the"
+                    + (names ? ": names are read with Veil 1 Mini in 32-bit precision, where the Python package"
+                            + " reads in the precision the model was saved in, so scores can differ in the second"
+                            + " decimal; images" : ": names are not looked for; images")
+                    + " are not read as they need OCR, and the"
                     + " routing is the rules alone, with no ruled-table detection or learned page model.", List.of(), "info");
         }
     }

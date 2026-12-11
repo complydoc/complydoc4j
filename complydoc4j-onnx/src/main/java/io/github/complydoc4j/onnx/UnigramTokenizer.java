@@ -368,7 +368,7 @@ public final class UnigramTokenizer {
                 || (cp >= 0xAC00 && cp <= 0xD7A3) || cp == 0x200D;
     }
 
-    /** A Unicode form, a character with its marks at a time; a composed character sits where its first did. */
+    /** A Unicode form, a character with its marks at a time. */
     private static Chars form(Chars c, Normalizer.Form form) {
         Builder out = new Builder();
         int i = 0;
@@ -384,10 +384,26 @@ public final class UnigramTokenizer {
                     out.add(c.cps()[k], c.from()[k], c.to()[k]);
                 }
             } else {
+                // Each output character belongs to the first input character that made the output reach it, so a
+                // character that decomposes lends its place to both halves and a mark that composes is absorbed.
                 int[] result = done.codePoints().toArray();
-                for (int k = 0; k < result.length; k++) {
-                    int at = Math.min(i + k, j - 1);
-                    out.add(result[k], c.from()[at], c.to()[at]);
+                int[] reach = new int[j - i];
+                int longest = 0;
+                for (int k = 0; k < reach.length; k++) {
+                    String prefix = new String(c.cps(), i, k + 1);
+                    longest = Math.max(longest, Normalizer.normalize(prefix, form).codePointCount(0, Normalizer
+                            .normalize(prefix, form).length()));
+                    reach[k] = longest;
+                }
+                for (int o = 0; o < result.length; o++) {
+                    int owner = j - 1 - i;
+                    for (int k = 0; k < reach.length; k++) {
+                        if (reach[k] > o) {
+                            owner = k;
+                            break;
+                        }
+                    }
+                    out.add(result[o], c.from()[i + owner], c.to()[i + owner]);
                 }
             }
             i = j;

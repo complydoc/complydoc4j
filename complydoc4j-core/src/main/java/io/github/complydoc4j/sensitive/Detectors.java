@@ -59,6 +59,11 @@ public final class Detectors {
         REGISTERED.remove(id);
     }
 
+    /** Whether a detector is registered under {@code id}. */
+    public static boolean isRegistered(String id) {
+        return REGISTERED.containsKey(id);
+    }
+
     static Detector get(String id) {
         return REGISTERED.get(id);
     }

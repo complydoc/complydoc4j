@@ -116,7 +116,23 @@ public final class ConfigLoader {
                 strings(raw.get("context_terms")),
                 integer(raw.get("context_window_chars"), 60),
                 number(raw.get("min_confidence"), 0.0),
-                model);
+                model,
+                modelSpec(map(raw.get("model"))));
+    }
+
+    private static CategoryConfig.ModelSpec modelSpec(Map<String, Object> raw) {
+        if (raw.isEmpty() || raw.get("name") == null) {
+            return null;
+        }
+        return new CategoryConfig.ModelSpec(
+                string(raw.get("name"), ""),
+                strings(raw.get("entity_labels")),
+                bool(raw.get("drop_short_acronyms"), true),
+                bool(raw.get("drop_multiline"), true),
+                bool(raw.get("drop_numbered_headings"), true),
+                bool(raw.get("drop_non_names"), false),
+                bool(raw.get("drop_non_organisations"), false),
+                integer(raw.get("min_words"), 1));
     }
 
     private static Config.Hidden hidden(Map<String, Object> raw) {
