@@ -230,6 +230,15 @@ public final class Complydoc4j {
         return cleanDocument(path, outDir, io.github.complydoc4j.config.ConfigLoader.shipped(), false);
     }
 
+    /**
+     * Everywhere {@code value} was found in the reports under {@code sources} ({@code .complydoc} when none is
+     * given): each document, pipeline step and host it reached, and for a vector store the IDs of the items holding
+     * it. The map is the one complydoc's {@code Trail.to_dict()} returns.
+     */
+    public static Map<String, Object> findValue(String value, Path... sources) throws IOException {
+        return Ledger.findValue(value, io.github.complydoc4j.config.ConfigLoader.shipped(), sources);
+    }
+
     public static Path write(Report report, Path path) {
         return Json.write(report, path);
     }

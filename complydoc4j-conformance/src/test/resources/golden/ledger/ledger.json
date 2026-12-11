@@ -1,0 +1,269 @@
+{
+  "PT50 0002 0123 1234 5678 9015 4": {
+    "label": "IBAN",
+    "masked": "•••• 9015 4",
+    "fingerprints": [
+      "id-0e3f9e9fa09d2898"
+    ],
+    "runs": [
+      {
+        "report": "pipeline.json",
+        "name": "invoice-ingest",
+        "kind": "pipeline",
+        "started_at": "2026-12-12T09:00:00+00:00",
+        "commit": "abc123",
+        "documents": [],
+        "steps": [
+          {
+            "step": 1,
+            "kind": "load",
+            "component": "PyPDFLoader",
+            "calls": 1,
+            "occurrences": 1,
+            "hosts": [],
+            "ids": [],
+            "withheld": 0,
+            "store": null,
+            "delete": null
+          },
+          {
+            "step": 2,
+            "kind": "store",
+            "component": "Chroma",
+            "calls": 2,
+            "occurrences": 3,
+            "hosts": [
+              "api.example.com"
+            ],
+            "ids": [
+              "doc-1",
+              "/home/user/secret.pdf",
+              "doc-3"
+            ],
+            "withheld": 0,
+            "store": "invoices",
+            "delete": "vector_store.delete(ids=['doc-1', '/home/user/secret.pdf', 'doc-3'])"
+          }
+        ],
+        "reached": 2,
+        "sent_to": [
+          "api.example.com"
+        ]
+      },
+      {
+        "report": "identifiers_eu.json",
+        "name": "identifiers_eu",
+        "kind": "pipeline",
+        "started_at": "2026-12-11T13:55:37+00:00",
+        "commit": "c5bd4c06e61285fdd1ade82140b02cc192c8f088",
+        "documents": [
+          {
+            "path": "identifiers_eu.txt",
+            "pages": [
+              1
+            ],
+            "occurrences": 1
+          }
+        ],
+        "steps": [
+          {
+            "step": 1,
+            "kind": "split",
+            "component": "ParagraphSplitter",
+            "calls": 1,
+            "occurrences": 1,
+            "hosts": [],
+            "ids": [],
+            "withheld": 0,
+            "store": null,
+            "delete": null
+          },
+          {
+            "step": 2,
+            "kind": "store",
+            "component": "InMemoryVectorStore",
+            "calls": 1,
+            "occurrences": 1,
+            "hosts": [],
+            "ids": [
+              "80e1b8a4-0d99-4994-b22a-200fe1f1325f"
+            ],
+            "withheld": 0,
+            "store": null,
+            "delete": "vector_store.delete(ids=['80e1b8a4-0d99-4994-b22a-200fe1f1325f'])"
+          }
+        ],
+        "reached": 2,
+        "sent_to": []
+      }
+    ],
+    "reports_searched": 6,
+    "found": true
+  },
+  "gb29nwbk60161331926819": {
+    "label": "IBAN",
+    "masked": "•••• •••• •••• •••• ••68 19",
+    "fingerprints": [
+      "id-95218fbca6d05984"
+    ],
+    "runs": [
+      {
+        "report": "invoice_en.json",
+        "name": "invoice_en",
+        "kind": "pipeline",
+        "started_at": "2026-12-11T13:55:37+00:00",
+        "commit": "c5bd4c06e61285fdd1ade82140b02cc192c8f088",
+        "documents": [
+          {
+            "path": "invoice_en.txt",
+            "pages": [
+              1
+            ],
+            "occurrences": 1
+          }
+        ],
+        "steps": [
+          {
+            "step": 1,
+            "kind": "split",
+            "component": "ParagraphSplitter",
+            "calls": 1,
+            "occurrences": 1,
+            "hosts": [],
+            "ids": [],
+            "withheld": 0,
+            "store": null,
+            "delete": null
+          },
+          {
+            "step": 2,
+            "kind": "store",
+            "component": "InMemoryVectorStore",
+            "calls": 1,
+            "occurrences": 1,
+            "hosts": [],
+            "ids": [
+              "eb132953-3a17-4749-bed3-3d96db10a68e"
+            ],
+            "withheld": 0,
+            "store": null,
+            "delete": "vector_store.delete(ids=['eb132953-3a17-4749-bed3-3d96db10a68e'])"
+          }
+        ],
+        "reached": 2,
+        "sent_to": []
+      }
+    ],
+    "reports_searched": 6,
+    "found": true
+  },
+  "no such value": {
+    "label": null,
+    "masked": null,
+    "fingerprints": [],
+    "runs": [],
+    "reports_searched": 6,
+    "found": false
+  },
+  "id-0e3f9e9fa09d2898": {
+    "label": "IBAN",
+    "masked": "•••• 9015 4",
+    "fingerprints": [
+      "id-0e3f9e9fa09d2898"
+    ],
+    "runs": [
+      {
+        "report": "pipeline.json",
+        "name": "invoice-ingest",
+        "kind": "pipeline",
+        "started_at": "2026-12-12T09:00:00+00:00",
+        "commit": "abc123",
+        "documents": [],
+        "steps": [
+          {
+            "step": 1,
+            "kind": "load",
+            "component": "PyPDFLoader",
+            "calls": 1,
+            "occurrences": 1,
+            "hosts": [],
+            "ids": [],
+            "withheld": 0,
+            "store": null,
+            "delete": null
+          },
+          {
+            "step": 2,
+            "kind": "store",
+            "component": "Chroma",
+            "calls": 2,
+            "occurrences": 3,
+            "hosts": [
+              "api.example.com"
+            ],
+            "ids": [
+              "doc-1",
+              "/home/user/secret.pdf",
+              "doc-3"
+            ],
+            "withheld": 0,
+            "store": "invoices",
+            "delete": "vector_store.delete(ids=['doc-1', '/home/user/secret.pdf', 'doc-3'])"
+          }
+        ],
+        "reached": 2,
+        "sent_to": [
+          "api.example.com"
+        ]
+      },
+      {
+        "report": "identifiers_eu.json",
+        "name": "identifiers_eu",
+        "kind": "pipeline",
+        "started_at": "2026-12-11T13:55:37+00:00",
+        "commit": "c5bd4c06e61285fdd1ade82140b02cc192c8f088",
+        "documents": [
+          {
+            "path": "identifiers_eu.txt",
+            "pages": [
+              1
+            ],
+            "occurrences": 1
+          }
+        ],
+        "steps": [
+          {
+            "step": 1,
+            "kind": "split",
+            "component": "ParagraphSplitter",
+            "calls": 1,
+            "occurrences": 1,
+            "hosts": [],
+            "ids": [],
+            "withheld": 0,
+            "store": null,
+            "delete": null
+          },
+          {
+            "step": 2,
+            "kind": "store",
+            "component": "InMemoryVectorStore",
+            "calls": 1,
+            "occurrences": 1,
+            "hosts": [],
+            "ids": [
+              "80e1b8a4-0d99-4994-b22a-200fe1f1325f"
+            ],
+            "withheld": 0,
+            "store": null,
+            "delete": "vector_store.delete(ids=['80e1b8a4-0d99-4994-b22a-200fe1f1325f'])"
+          }
+        ],
+        "reached": 2,
+        "sent_to": []
+      }
+    ],
+    "reports_searched": 6,
+    "found": true
+  }
+}
