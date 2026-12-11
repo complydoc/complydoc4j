@@ -216,6 +216,20 @@ public final class Complydoc4j {
     public record Skip(String path, String reason, String detail) {}
 
     /** Write a report where {@code complydoc ui} finds it, or anywhere else. */
+    /**
+     * Write a safe copy of {@code path} into {@code outDir} and say what was done to it: identifiers masked and
+     * metadata removed. A PDF has its metadata stripped, and with {@code rasterise} each page is rendered to an
+     * image and the file rebuilt from those, which removes the text layer.
+     */
+    public static io.github.complydoc4j.clean.CleanResult cleanDocument(Path path, Path outDir, Config config,
+            boolean rasterise) throws IOException {
+        return io.github.complydoc4j.clean.Cleaner.clean(path, outDir, config, rasterise);
+    }
+
+    public static io.github.complydoc4j.clean.CleanResult cleanDocument(Path path, Path outDir) throws IOException {
+        return cleanDocument(path, outDir, io.github.complydoc4j.config.ConfigLoader.shipped(), false);
+    }
+
     public static Path write(Report report, Path path) {
         return Json.write(report, path);
     }

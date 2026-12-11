@@ -379,6 +379,14 @@ public final class DocumentReader {
         }
     }
 
+    /** A text file's text, and the note saying how it was decoded when it was not UTF-8. */
+    public record TextFile(String text, String note) {}
+
+    public static TextFile readText(Path path) throws IOException {
+        Read read = text(path, "text");
+        return new TextFile(read.pages().get(0), read.warnings().isEmpty() ? null : read.warnings().get(0));
+    }
+
     /** UTF-8, or UTF-16 with its mark; failing both, Windows-1252, as Python reads a text file. */
     private static Read text(Path path, String format) throws IOException {
         byte[] data = Files.readAllBytes(path);
