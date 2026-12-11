@@ -8,7 +8,16 @@ final class TestModels {
     private TestModels() {}
 
     static Path instructions() {
-        String dir = System.getenv("COMPLYDOC_VIM_DIR");
+        return folder("COMPLYDOC_VIM_DIR");
+    }
+
+    /** Veil 1 Mini, the model that reads names: {@code COMPLYDOC_VM_DIR}. */
+    static Path mini() {
+        return folder("COMPLYDOC_VM_DIR");
+    }
+
+    private static Path folder(String variable) {
+        String dir = System.getenv(variable);
         if (dir == null || dir.isBlank()) {
             return null;
         }

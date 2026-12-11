@@ -13,17 +13,21 @@ class UnigramTokenizerTest {
 
     @Test
     void givesTheIdsThatTheTokenizersLibraryGives() throws Exception {
-        compare("/tokenizer-golden.json");
+        compare(TestModels.instructions(), "/tokenizer-golden.json");
     }
 
     @Test
     void agreesOnRandomTextFromManyScripts() throws Exception {
-        compare("/tokenizer-golden-random.json");
+        compare(TestModels.instructions(), "/tokenizer-golden-random.json");
     }
 
-    private void compare(String resource) throws Exception {
-        Path folder = TestModels.instructions();
-        assumeTrue(folder != null, "COMPLYDOC_VIM_DIR names no model folder");
+    @Test
+    void givesVeilMiniTheIdsAndTheOffsetsThatTheTokenizersLibraryGives() throws Exception {
+        compare(TestModels.mini(), "/tokenizer-golden-veil-mini.json");
+    }
+
+    private void compare(Path folder, String resource) throws Exception {
+        assumeTrue(folder != null, "no model folder named by COMPLYDOC_VIM_DIR or COMPLYDOC_VM_DIR");
         UnigramTokenizer tokenizer = UnigramTokenizer.load(folder.resolve("tokenizer.json"));
         JsonNode cases;
         try (InputStream in = getClass().getResourceAsStream(resource)) {
@@ -35,12 +39,23 @@ class UnigramTokenizerTest {
             for (int i = 0; i < expected.length; i++) {
                 expected[i] = c.get("ids").get(i).asInt();
             }
-            int[] got = tokenizer.encode(c.get("text").asText());
-            if (!java.util.Arrays.equals(expected, got)) {
+            UnigramTokenizer.Encoding encoding = tokenizer.tokenize(c.get("text").asText());
+            int[] got = encoding.ids();
+            boolean same = java.util.Arrays.equals(expected, got);
+            if (same && c.has("offsets")) {
+                for (int i = 0; i < expected.length; i++) {
+                    same &= encoding.starts()[i] == c.get("offsets").get(i).get(0).asInt()
+                            && encoding.ends()[i] == c.get("offsets").get(i).get(1).asInt();
+                }
+            }
+            if (!same) {
                 wrong.append("\n").append(c.get("text").asText().replace("\n", "\\n"), 0,
                         Math.min(60, c.get("text").asText().length()))
                         .append("\n  want ").append(java.util.Arrays.toString(expected))
-                        .append("\n  got  ").append(java.util.Arrays.toString(got));
+                        .append("\n  got  ").append(java.util.Arrays.toString(got))
+                        .append("\n  want offsets ").append(c.has("offsets") ? c.get("offsets").toString() : "-")
+                        .append("\n  got offsets  ").append(java.util.Arrays.toString(encoding.starts()))
+                        .append(java.util.Arrays.toString(encoding.ends()));
             }
         }
         if (wrong.length() > 0) {
