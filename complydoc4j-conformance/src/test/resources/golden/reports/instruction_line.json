@@ -2547,8 +2547,8 @@
     "config_dir": "<complydoc>/src/complydoc/config",
     "content_sent_to": [],
     "context": {
-      "branch": null,
-      "commit": "61955693a91054b1dcd70f26821f4569f9179d9e",
+      "branch": "development",
+      "commit": "69dba99a63b8eb33a5a26b013d57b80f63e16acf",
       "dirty": false,
       "repository": "github.com/complydoc/complydoc",
       "url": null,
@@ -2558,7 +2558,7 @@
     "duration_seconds": 0.001,
     "extracted_text_used": true,
     "extractor": "documents",
-    "finished_at": "2026-12-11T12:37:52+00:00",
+    "finished_at": "2026-12-14T15:14:58+00:00",
     "jobs": 1,
     "monthly_volume": null,
     "ner_available": false,
@@ -2574,10 +2574,10 @@
     "sample_size": null,
     "sampled_from": null,
     "schema_version": 28,
-    "started_at": "2026-12-11T12:37:52+00:00",
+    "started_at": "2026-12-14T15:14:58+00:00",
     "target": "documents",
     "timeout_seconds": null,
-    "tool_version": "0.8.5",
+    "tool_version": "0.8.7",
     "verify_model": null,
     "verify_scope": null
   },
@@ -2627,7 +2627,7 @@
       "pypdf": "6.21.4"
     },
     "name": "instruction_line",
-    "overhead_seconds": 0.101,
+    "overhead_seconds": 0.086,
     "scan": "patterns",
     "seconds": 0.001,
     "stages": [
@@ -2768,8 +2768,8 @@
           }
         ],
         "ids": [
-          "4f70ab25-73b1-4693-b345-d8bb803dd4ba",
-          "92dbd3d4-bd33-4780-8163-de42c414c0b6"
+          "81282284-49e8-42f2-b011-87b4fe398b9c",
+          "cefbd44d-b7c4-4677-8321-d1194df5d409"
         ],
         "index": 1,
         "kind": "store",
@@ -2805,7 +2805,7 @@
           }
         ],
         "scanned": "patterns",
-        "seconds": 0.0004,
+        "seconds": 0.0003,
         "sources": [
           "instruction_line.txt"
         ],
@@ -2889,7 +2889,7 @@
         "scanned": "patterns",
         "seconds": 0.0002,
         "sources": [],
-        "started": 0.0003,
+        "started": 0.0002,
         "tags": [
           "LangChain"
         ],

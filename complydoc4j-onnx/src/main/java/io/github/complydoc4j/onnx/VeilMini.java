@@ -47,6 +47,8 @@ public final class VeilMini implements AutoCloseable {
     private final int cls;
     private final int sep;
     private final int pad;
+    /** The temperature in {@code veil_card.json}, 1 when the folder has none; Python's ONNX reader divides by it. */
+    private final double temperature;
 
     private VeilMini(Path folder) throws IOException, OrtException {
         tokenizer = UnigramTokenizer.load(folder.resolve("tokenizer.json"));
@@ -58,6 +60,9 @@ public final class VeilMini implements AutoCloseable {
         for (int i = 0; i < tags.length; i++) {
             tags[i] = labels.get(String.valueOf(i)).asText();
         }
+        Path card = folder.resolve("veil_card.json");
+        temperature = Files.isRegularFile(card) && new ObjectMapper().readTree(Files.readAllBytes(card)).has("temperature")
+                ? new ObjectMapper().readTree(Files.readAllBytes(card)).get("temperature").asDouble() : 1.0;
         try (OrtSession.SessionOptions options = new OrtSession.SessionOptions()) {
             session = environment.createSession(folder.resolve("model.onnx").toString(), options);
         }
@@ -77,21 +82,35 @@ public final class VeilMini implements AutoCloseable {
     /** Every entity the model finds on the page, of any label, in the order of their windows. */
     public List<Entity> entities(String text) throws OrtException {
         int[] cps = text.codePoints().toArray();
-        List<int[]> windows = windows(cps);
-        List<Entity> found = new ArrayList<>();
-        List<int[]> chunk = new ArrayList<>();
-        for (int[] window : windows) {
-            if (Py.blank(new String(cps, window[0], window[1] - window[0]))) {
-                continue;
-            }
-            chunk.add(window);
-            if (chunk.size() == BATCH) {
-                read(cps, chunk, found);
-                chunk.clear();
+        List<int[]> windows = new ArrayList<>();
+        for (int[] window : windows(cps)) {
+            if (!Py.blank(new String(cps, window[0], window[1] - window[0]))) {
+                windows.add(window);
             }
         }
-        if (!chunk.isEmpty()) {
-            read(cps, chunk, found);
+        // Windows are read shortest first, in batches, as Python's ONNX reader does: a batch is padded to its longest
+        // window, and the INT8 build's activations are quantised per batch, so which windows share one shows in the
+        // scores. The entities come back in the order of their windows.
+        Integer[] order = new Integer[windows.size()];
+        for (int i = 0; i < order.length; i++) {
+            order[i] = i;
+        }
+        Arrays.sort(order, java.util.Comparator.comparingInt(i -> windows.get(i)[1] - windows.get(i)[0]));
+        @SuppressWarnings("unchecked")
+        List<Entity>[] perWindow = new List[windows.size()];
+        for (int from = 0; from < order.length; from += BATCH) {
+            List<int[]> chunk = new ArrayList<>();
+            for (int i = from; i < Math.min(order.length, from + BATCH); i++) {
+                chunk.add(windows.get(order[i]));
+            }
+            List<List<Entity>> read = read(cps, chunk);
+            for (int i = 0; i < read.size(); i++) {
+                perWindow[order[from + i]] = read.get(i);
+            }
+        }
+        List<Entity> found = new ArrayList<>();
+        for (List<Entity> one : perWindow) {
+            found.addAll(one);
         }
         return found;
     }
@@ -124,7 +143,8 @@ public final class VeilMini implements AutoCloseable {
         return pieces;
     }
 
-    private void read(int[] page, List<int[]> windows, List<Entity> out) throws OrtException {
+    private List<List<Entity>> read(int[] page, List<int[]> windows) throws OrtException {
+        List<List<Entity>> out = new ArrayList<>();
         int count = windows.size();
         String[] texts = new String[count];
         UnigramTokenizer.Encoding[] encodings = new UnigramTokenizer.Encoding[count];
@@ -163,25 +183,30 @@ public final class VeilMini implements AutoCloseable {
                     int start = encodings[w].starts()[i];
                     int end = encodings[w].ends()[i];
                     if (start < end) {
-                        rows.add(logSoftmax(logits[w][i + 1]));
+                        rows.add(logSoftmax(logits[w][i + 1], temperature));
                         offsets.add(new int[] {start, end});
                     }
                 }
                 int base = windows.get(w)[0];
+                List<Entity> here = new ArrayList<>();
                 for (Entity e : BioesDecoder.entities(texts[w], rows, offsets, tags)) {
-                    out.add(new Entity(e.label(), base + e.start(), base + e.end(), e.score()));
+                    here.add(new Entity(e.label(), base + e.start(), base + e.end(), e.score()));
                 }
+                out.add(here);
             }
         }
+        return out;
     }
 
-    private static double[] logSoftmax(float[] logits) {
+    private static double[] logSoftmax(float[] raw, double temperature) {
+        double[] logits = new double[raw.length];
         double top = Double.NEGATIVE_INFINITY;
-        for (float v : logits) {
-            top = Math.max(top, v);
+        for (int i = 0; i < raw.length; i++) {
+            logits[i] = raw[i] / temperature;
+            top = Math.max(top, logits[i]);
         }
         double sum = 0;
-        for (float v : logits) {
+        for (double v : logits) {
             sum += Math.exp(v - top);
         }
         double log = top + Math.log(sum);

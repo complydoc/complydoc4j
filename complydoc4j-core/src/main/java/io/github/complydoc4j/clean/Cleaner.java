@@ -49,7 +49,8 @@ import org.jsoup.nodes.TextNode;
  *
  * <p>PDFs are the exception to masking. Text in a PDF is drawn at coordinates, so a copy cannot have its text
  * rewritten in place without laying the page out again. Drawing a black rectangle over the words leaves the text
- * underneath, so that is never done: a PDF copy has its metadata stripped, and {@code rasterise} rebuilds the file
+ * underneath, so that is only done together with rendering the pages to images ({@code redact}). Otherwise a PDF copy
+ * has its metadata stripped, and {@code rasterise} rebuilds the file
  * from page images, which removes the text layer along with everything else in it.
  */
 public final class Cleaner {
@@ -94,6 +95,15 @@ public final class Cleaner {
     }
 
     public static CleanResult clean(Path path, Path outDir, Config config, boolean rasterise) throws IOException {
+        return clean(path, outDir, config, rasterise, false);
+    }
+
+    /**
+     * As above; {@code redact} also paints solid black boxes over every identifier found in a PDF's text before the
+     * pages are rendered to images, so the copy has neither a text layer nor the identifiers.
+     */
+    public static CleanResult clean(Path path, Path outDir, Config config, boolean rasterise, boolean redact)
+            throws IOException {
         String name = path.getFileName().toString();
         int dot = name.lastIndexOf('.');
         String suffix = dot < 0 ? "" : name.substring(dot).toLowerCase(Locale.ROOT);
@@ -115,7 +125,7 @@ public final class Cleaner {
             case "html" -> html(path, target, config);
             case "email" -> email(path, target, config);
             case "docx", "xlsx", "pptx" -> OfficeCleaner.clean(path, target, format, config);
-            default -> pdf(path, target, rasterise);
+            default -> pdf(path, target, config, rasterise, redact);
         };
     }
 
@@ -320,7 +330,10 @@ public final class Cleaner {
 
     // ---- pdf ----------------------------------------------------------------------------------------------
 
-    private static CleanResult pdf(Path source, Path target, boolean rasterise) {
+    private static final String REDACT_NOTE = "Detected identifiers were painted over with solid black boxes on"
+            + " rasterised page images and the PDF was rebuilt without a text layer or metadata.";
+
+    private static CleanResult pdf(Path source, Path target, Config config, boolean rasterise, boolean redact) {
         CleanResult result = new CleanResult(source, "pdf");
         try (PDDocument document = Loader.loadPDF(source.toFile())) {
             if (document.isEncrypted()) {
@@ -333,8 +346,14 @@ public final class Cleaner {
                 keys.add(key.getName());
             }
             keys.sort(null);
-            if (rasterise) {
-                if (!rasterise(document, target)) {
+            if (redact) {
+                if (!rasterise(document, target, config, result)) {
+                    result.skipped = "the file has no pages to render";
+                    return result;
+                }
+                result.notes.add(REDACT_NOTE);
+            } else if (rasterise) {
+                if (!rasterise(document, target, null, result)) {
                     result.skipped = "the file has no pages to render";
                     return result;
                 }
@@ -362,7 +381,110 @@ public final class Cleaner {
         return result;
     }
 
-    private static boolean rasterise(PDDocument document, Path target) throws IOException {
+    /** A word on a page, with its box in points from the top left. */
+    private record Word(String text, double x0, double top, double x1, double bottom) {}
+
+    /** The words of one page, in reading order. */
+    private static List<Word> words(PDDocument document, int page) throws IOException {
+        List<Word> found = new ArrayList<>();
+        org.apache.pdfbox.text.PDFTextStripper stripper = new org.apache.pdfbox.text.PDFTextStripper() {
+            @Override
+            protected void writeString(String text, List<org.apache.pdfbox.text.TextPosition> positions)
+                    throws IOException {
+                StringBuilder word = new StringBuilder();
+                double x0 = 0, top = 0, x1 = 0, bottom = 0;
+                for (org.apache.pdfbox.text.TextPosition p : positions) {
+                    String unicode = p.getUnicode();
+                    if (unicode == null || unicode.isBlank()) {
+                        if (word.length() > 0) {
+                            found.add(new Word(word.toString(), x0, top, x1, bottom));
+                            word.setLength(0);
+                        }
+                        continue;
+                    }
+                    double left = p.getXDirAdj();
+                    double right = left + p.getWidthDirAdj();
+                    double up = p.getYDirAdj() - p.getHeightDir();
+                    double down = p.getYDirAdj();
+                    if (word.length() == 0) {
+                        x0 = left;
+                        top = up;
+                        x1 = right;
+                        bottom = down;
+                    } else {
+                        x0 = Math.min(x0, left);
+                        top = Math.min(top, up);
+                        x1 = Math.max(x1, right);
+                        bottom = Math.max(bottom, down);
+                    }
+                    word.append(unicode);
+                }
+                if (word.length() > 0) {
+                    found.add(new Word(word.toString(), x0, top, x1, bottom));
+                }
+            }
+        };
+        stripper.setSortByPosition(true);
+        stripper.setStartPage(page + 1);
+        stripper.setEndPage(page + 1);
+        stripper.getText(document);
+        return found;
+    }
+
+    /** Black boxes over the identifiers found in the words of one rendered page. */
+    private static void redact(BufferedImage image, List<Word> words, Config config, int page, CleanResult result) {
+        StringBuilder stream = new StringBuilder();
+        List<int[]> spans = new ArrayList<>();
+        for (Word word : words) {
+            if (stream.length() > 0) {
+                stream.append(' ');
+            }
+            int start = Py.len(stream.toString());
+            stream.append(word.text());
+            spans.add(new int[] {start, Py.len(stream.toString())});
+        }
+        if (stream.length() == 0) {
+            return;
+        }
+        double scale = 150.0 / 72.0;
+        int pad = 2;
+        Scanner.TextScan scan = Scanner.scanText(stream.toString(), config.sensitive());
+        result.unscannedCategories.putAll(scan.unscanned());
+        java.awt.Graphics2D draw = image.createGraphics();
+        draw.setColor(java.awt.Color.BLACK);
+        try {
+            for (SensitiveMatch match : scan.matches()) {
+                int from = Math.max(0, match.column());
+                int to = from + match.length();
+                boolean hit = false;
+                for (int i = 0; i < spans.size(); i++) {
+                    if (spans.get(i)[1] <= from || spans.get(i)[0] >= to) {
+                        continue;
+                    }
+                    Word word = words.get(i);
+                    int x0 = Math.max(0, (int) (word.x0() * scale) - pad);
+                    int y0 = Math.max(0, (int) (word.top() * scale) - pad);
+                    int x1 = Math.min(image.getWidth(), (int) (word.x1() * scale) + pad);
+                    int y1 = Math.min(image.getHeight(), (int) (word.bottom() * scale) + pad);
+                    draw.fillRect(x0, y0, Math.max(0, x1 - x0), Math.max(0, y1 - y0));
+                    hit = true;
+                }
+                if (hit) {
+                    result.masked++;
+                    if (match.evidence().equals("confirmed")) {
+                        result.maskedConfirmed++;
+                    }
+                    result.changes.add(new CleanResult.Change(match.category(), match.label(), match.masked(),
+                            "page " + (page + 1)));
+                }
+            }
+        } finally {
+            draw.dispose();
+        }
+    }
+
+    private static boolean rasterise(PDDocument document, Path target, Config redactWith, CleanResult result)
+            throws IOException {
         int pages = document.getNumberOfPages();
         if (pages == 0) {
             return false;
@@ -371,6 +493,9 @@ public final class Cleaner {
         try (PDDocument out = new PDDocument()) {
             for (int i = 0; i < pages; i++) {
                 BufferedImage image = renderer.renderImageWithDPI(i, 150, ImageType.RGB);
+                if (redactWith != null) {
+                    redact(image, words(document, i), redactWith, i, result);
+                }
                 PDPage page = new PDPage(new PDRectangle(image.getWidth() * 72f / 150f, image.getHeight() * 72f / 150f));
                 out.addPage(page);
                 PDImageXObject picture = LosslessFactory.createFromImage(out, image);

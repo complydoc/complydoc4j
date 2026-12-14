@@ -2743,9 +2743,9 @@
     "config_dir": "<complydoc>/src/complydoc/config",
     "content_sent_to": [],
     "context": {
-      "branch": "feature/java-fixture-instruction-line",
-      "commit": "c5bd4c06e61285fdd1ade82140b02cc192c8f088",
-      "dirty": true,
+      "branch": "development",
+      "commit": "69dba99a63b8eb33a5a26b013d57b80f63e16acf",
+      "dirty": false,
       "repository": "github.com/complydoc/complydoc",
       "url": null,
       "workflow": null
@@ -2754,7 +2754,7 @@
     "duration_seconds": 0.001,
     "extracted_text_used": true,
     "extractor": "documents",
-    "finished_at": "2026-12-11T13:55:37+00:00",
+    "finished_at": "2026-12-14T15:14:58+00:00",
     "jobs": 1,
     "monthly_volume": null,
     "ner_available": false,
@@ -2770,10 +2770,10 @@
     "sample_size": null,
     "sampled_from": null,
     "schema_version": 28,
-    "started_at": "2026-12-11T13:55:37+00:00",
+    "started_at": "2026-12-14T15:14:58+00:00",
     "target": "documents",
     "timeout_seconds": null,
-    "tool_version": "0.8.5",
+    "tool_version": "0.8.7",
     "verify_model": null,
     "verify_scope": null
   },
@@ -2823,7 +2823,7 @@
       "pypdf": "6.21.4"
     },
     "name": "identifiers_eu",
-    "overhead_seconds": 0.102,
+    "overhead_seconds": 0.088,
     "scan": "patterns",
     "seconds": 0.001,
     "stages": [
@@ -3194,9 +3194,9 @@
           }
         ],
         "ids": [
-          "befa0a3f-1c15-4aad-916c-e6059796050e",
-          "80e1b8a4-0d99-4994-b22a-200fe1f1325f",
-          "7fa9b454-41a4-4376-8daf-22ea12a25210"
+          "a5f5bb84-b0cc-45cd-bf1c-216ed3a1d8bb",
+          "791ffa6f-fff1-4fed-b9a6-6fbf02b1e18a",
+          "48613e12-0f54-4f89-9760-99aded2ab48a"
         ],
         "index": 1,
         "kind": "store",
@@ -3242,7 +3242,7 @@
           }
         ],
         "scanned": "patterns",
-        "seconds": 0.0005,
+        "seconds": 0.0003,
         "sources": [
           "identifiers_eu.txt"
         ],
@@ -3432,9 +3432,9 @@
           }
         ],
         "scanned": "patterns",
-        "seconds": 0.0004,
+        "seconds": 0.0003,
         "sources": [],
-        "started": 0.0003,
+        "started": 0.0002,
         "tags": [
           "LangChain"
         ],

@@ -30,18 +30,18 @@
     "pages_total": 1,
     "pages_unreadable": 0,
     "projected_seconds": {
-      "100": 0.3,
-      "1000": 3.0,
-      "10000": 30.0,
-      "100000": 300.0
+      "100": 0.2,
+      "1000": 2.0,
+      "10000": 20.0,
+      "100000": 200.0
     },
     "read_seconds": 0.0,
     "readiness_bands": {
       "ready": 1
     },
     "scan_seconds": 0.002,
-    "seconds_per_document": 0.003,
-    "seconds_per_page": 0.003,
+    "seconds_per_document": 0.002,
+    "seconds_per_page": 0.002,
     "sensitive_by_category": {
       "iban": 1
     },
@@ -212,7 +212,7 @@
         "poor": 0
       }
     },
-    "total_seconds": 0.003,
+    "total_seconds": 0.002,
     "total_text_path_usd": 6e-06,
     "total_vision_path_usd": null
   },
@@ -2122,9 +2122,9 @@
         "analyse_seconds": 0.001,
         "read_seconds": 0.0,
         "scan_seconds": 0.002,
-        "seconds_per_page": 0.003,
+        "seconds_per_page": 0.002,
         "started_at": null,
-        "total_seconds": 0.003
+        "total_seconds": 0.002
       },
       "verification": null,
       "visibility_checked": false,
@@ -2516,9 +2516,9 @@
     "config_dir": "<complydoc>/src/complydoc/config",
     "content_sent_to": [],
     "context": {
-      "branch": "feature/java-fixture-instruction-line",
-      "commit": "c5bd4c06e61285fdd1ade82140b02cc192c8f088",
-      "dirty": true,
+      "branch": "development",
+      "commit": "69dba99a63b8eb33a5a26b013d57b80f63e16acf",
+      "dirty": false,
       "repository": "github.com/complydoc/complydoc",
       "url": null,
       "workflow": null
@@ -2527,7 +2527,7 @@
     "duration_seconds": 0.001,
     "extracted_text_used": true,
     "extractor": "documents",
-    "finished_at": "2026-12-11T13:55:37+00:00",
+    "finished_at": "2026-12-14T15:14:58+00:00",
     "jobs": 1,
     "monthly_volume": null,
     "ner_available": false,
@@ -2543,10 +2543,10 @@
     "sample_size": null,
     "sampled_from": null,
     "schema_version": 28,
-    "started_at": "2026-12-11T13:55:37+00:00",
+    "started_at": "2026-12-14T15:14:58+00:00",
     "target": "documents",
     "timeout_seconds": null,
-    "tool_version": "0.8.5",
+    "tool_version": "0.8.7",
     "verify_model": null,
     "verify_scope": null
   },
@@ -2596,7 +2596,7 @@
       "pypdf": "6.21.4"
     },
     "name": "wrapped_iban",
-    "overhead_seconds": 0.102,
+    "overhead_seconds": 0.083,
     "scan": "patterns",
     "seconds": 0.001,
     "stages": [
@@ -2687,7 +2687,7 @@
           }
         ],
         "scanned": "patterns",
-        "seconds": 0.0001,
+        "seconds": 0.0,
         "sources": [
           "wrapped_iban.txt"
         ],
@@ -2747,9 +2747,9 @@
           }
         ],
         "ids": [
-          "400c2616-b58e-40c0-be00-94ea82399cb9",
-          "9dd283c3-f1ab-4a7e-b480-b7e06b26888b",
-          "e4c367fc-6188-4693-bc68-20e911a3ab2e"
+          "6205ee95-6af4-43b2-85f1-806e6789ea93",
+          "70f0d9ce-b55a-489a-a357-8e1d907a3095",
+          "06c23cc9-6801-4808-b826-020930ec18d7"
         ],
         "index": 1,
         "kind": "store",
@@ -2795,11 +2795,11 @@
           }
         ],
         "scanned": "patterns",
-        "seconds": 0.0004,
+        "seconds": 0.0003,
         "sources": [
           "wrapped_iban.txt"
         ],
-        "started": 0.0003,
+        "started": 0.0002,
         "tags": [
           "LangChain"
         ],
@@ -2885,9 +2885,9 @@
           }
         ],
         "scanned": "patterns",
-        "seconds": 0.0003,
+        "seconds": 0.0002,
         "sources": [],
-        "started": 0.0003,
+        "started": 0.0002,
         "tags": [
           "LangChain"
         ],

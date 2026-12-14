@@ -34,8 +34,40 @@ public final class EntityFilters {
 
     private EntityFilters() {}
 
+    /** A line of at least this many words is a paragraph line, not a label or a table cell. */
+    private static final int WRAPPED_LINE_WORDS = 8;
+
+    /**
+     * Whether {@code text[start:end]} (UTF-16 offsets) is one name that a paragraph broke across two lines: the
+     * line it ends has a sentence's worth of words before the break, which tells it from a label or a table cell
+     * run into the line after it.
+     */
+    public static boolean wrapsALine(String text, int start, int end) {
+        String span = text.substring(start, end);
+        int breaks = (int) span.chars().filter(c -> c == '\n').count();
+        if (breaks != 1 || span.indexOf('\r') >= 0) {
+            return false;
+        }
+        int at = span.indexOf('\n');
+        String head = span.substring(0, at);
+        String tail = span.substring(at + 1);
+        if (Py.split(head).isEmpty() || Py.split(tail).isEmpty()) {
+            return false;
+        }
+        String line = text.substring(text.lastIndexOf('\n', start - 1) + 1, start + head.length());
+        return Py.split(line).size() >= WRAPPED_LINE_WORDS;
+    }
+
     /** Whether the model's entity {@code span} is left out, by the filters {@code spec} turns on. */
     public static boolean dropEntity(String span, ModelSpec spec) {
+        return dropEntity(span, spec, false);
+    }
+
+    /** As above; {@code wrapped} says the span is one name a paragraph broke across two lines. */
+    public static boolean dropEntity(String span, ModelSpec spec, boolean wrapped) {
+        if (wrapped) {
+            span = String.join(" ", Py.split(span));
+        }
         if (spec.dropMultiline() && (span.indexOf('\n') >= 0 || span.indexOf('\r') >= 0)) {
             return true;
         }
