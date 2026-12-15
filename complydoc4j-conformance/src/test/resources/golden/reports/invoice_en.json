@@ -2604,8 +2604,8 @@
     "config_dir": "<complydoc>/src/complydoc/config",
     "content_sent_to": [],
     "context": {
-      "branch": null,
-      "commit": "61955693a91054b1dcd70f26821f4569f9179d9e",
+      "branch": "development",
+      "commit": "69dba99a63b8eb33a5a26b013d57b80f63e16acf",
       "dirty": false,
       "repository": "github.com/complydoc/complydoc",
       "url": null,
@@ -2615,7 +2615,7 @@
     "duration_seconds": 0.001,
     "extracted_text_used": true,
     "extractor": "documents",
-    "finished_at": "2026-12-11T12:37:52+00:00",
+    "finished_at": "2026-12-14T15:14:58+00:00",
     "jobs": 1,
     "monthly_volume": null,
     "ner_available": false,
@@ -2631,10 +2631,10 @@
     "sample_size": null,
     "sampled_from": null,
     "schema_version": 28,
-    "started_at": "2026-12-11T12:37:52+00:00",
+    "started_at": "2026-12-14T15:14:58+00:00",
     "target": "documents",
     "timeout_seconds": null,
-    "tool_version": "0.8.5",
+    "tool_version": "0.8.7",
     "verify_model": null,
     "verify_scope": null
   },
@@ -2684,7 +2684,7 @@
       "pypdf": "6.21.4"
     },
     "name": "invoice_en",
-    "overhead_seconds": 0.104,
+    "overhead_seconds": 0.087,
     "scan": "patterns",
     "seconds": 0.001,
     "stages": [
@@ -2879,9 +2879,9 @@
           }
         ],
         "ids": [
-          "865fb894-e9f0-4df2-b7a8-b61950b712a9",
-          "7d70f897-da8b-48a3-9102-080e4964b238",
-          "149cb8e7-1c35-4c58-b66b-1900315fcd80"
+          "810e1db8-2de9-4412-95fc-484deb07d132",
+          "0ede2c3b-20e8-4213-8bb0-222417d1acf0",
+          "11aa421e-a926-4279-9c5f-c24b43e7083b"
         ],
         "index": 1,
         "kind": "store",

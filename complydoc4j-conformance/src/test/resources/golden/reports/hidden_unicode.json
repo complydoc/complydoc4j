@@ -1,6 +1,6 @@
 {
   "aggregate": {
-    "analyse_seconds": 0.012,
+    "analyse_seconds": 0.013,
     "annual_text_usd": null,
     "annual_vision_usd": null,
     "categories_not_scanned": {
@@ -30,7 +30,7 @@
     "formats": {
       "text": 1
     },
-    "hours_per_1000_documents": 0.0,
+    "hours_per_1000_documents": 0.01,
     "ignored_total": 0,
     "mean_readiness_score": 100.0,
     "monthly_text_usd": null,
@@ -41,18 +41,18 @@
     "pages_total": 1,
     "pages_unreadable": 0,
     "projected_seconds": {
-      "100": 1.6,
-      "1000": 16.0,
-      "10000": 160.0,
-      "100000": 1600.0
+      "100": 1.8,
+      "1000": 18.0,
+      "10000": 180.0,
+      "100000": 1800.0
     },
     "read_seconds": 0.0,
     "readiness_bands": {
       "ready": 1
     },
     "scan_seconds": 0.004,
-    "seconds_per_document": 0.016,
-    "seconds_per_page": 0.016,
+    "seconds_per_document": 0.018,
+    "seconds_per_page": 0.018,
     "sensitive_by_category": {},
     "sensitive_by_severity": {},
     "sensitive_total": 0,
@@ -219,7 +219,7 @@
         "poor": 0
       }
     },
-    "total_seconds": 0.016,
+    "total_seconds": 0.018,
     "total_text_path_usd": 2.8800000000000002e-05,
     "total_vision_path_usd": null
   },
@@ -2234,12 +2234,12 @@
       },
       "sha256": "fbc9d065b5aef9c40a1f34ee6f81c227ac674d7765f193a68ddf09531fcc1e1f",
       "timing": {
-        "analyse_seconds": 0.012,
+        "analyse_seconds": 0.013,
         "read_seconds": 0.0,
         "scan_seconds": 0.004,
-        "seconds_per_page": 0.016,
+        "seconds_per_page": 0.018,
         "started_at": null,
-        "total_seconds": 0.016
+        "total_seconds": 0.018
       },
       "verification": null,
       "visibility_checked": false,
@@ -2639,18 +2639,18 @@
     "config_dir": "<complydoc>/src/complydoc/config",
     "content_sent_to": [],
     "context": {
-      "branch": null,
-      "commit": "61955693a91054b1dcd70f26821f4569f9179d9e",
+      "branch": "development",
+      "commit": "69dba99a63b8eb33a5a26b013d57b80f63e16acf",
       "dirty": false,
       "repository": "github.com/complydoc/complydoc",
       "url": null,
       "workflow": null
     },
     "documents_read_after_worker_failure": 0,
-    "duration_seconds": 0.009,
+    "duration_seconds": 0.012,
     "extracted_text_used": true,
     "extractor": "documents",
-    "finished_at": "2026-12-11T12:37:50+00:00",
+    "finished_at": "2026-12-14T15:14:56+00:00",
     "jobs": 1,
     "monthly_volume": null,
     "ner_available": false,
@@ -2666,10 +2666,10 @@
     "sample_size": null,
     "sampled_from": null,
     "schema_version": 28,
-    "started_at": "2026-12-11T12:37:50+00:00",
+    "started_at": "2026-12-14T15:14:56+00:00",
     "target": "documents",
     "timeout_seconds": null,
-    "tool_version": "0.8.5",
+    "tool_version": "0.8.7",
     "verify_model": null,
     "verify_scope": null
   },
@@ -2718,9 +2718,9 @@
       "langchain-text-splitters": "1.1.2"
     },
     "name": "hidden_unicode",
-    "overhead_seconds": 1.452,
+    "overhead_seconds": 1.576,
     "scan": "patterns",
-    "seconds": 0.009,
+    "seconds": 0.012,
     "stages": [
       {
         "characters_in": 324,
@@ -2863,11 +2863,11 @@
         "hosts": [],
         "identifiers": [],
         "ids": [
-          "3f8779d1-e2cd-49d1-bc28-3dc341ade082",
-          "b59c58b8-b0c9-4058-9ed5-b8e81f62516c",
-          "2aed59df-f4ed-44aa-beee-0473c8953246",
-          "acc9be7d-5627-449d-94bb-e358f1c0c6e5",
-          "84fbc39f-d7d4-42b2-985c-03ec7385a7f4"
+          "7954588d-932a-47bb-afea-99cac7ecf51b",
+          "c1402f7c-047f-4f2b-a031-3e76a0ac6e4c",
+          "326a0dbd-7d8a-402b-be3c-06f176cddaeb",
+          "cc79792e-8c9a-4a2f-bff6-e9e533b20df6",
+          "21eaec8d-e9de-414a-baec-be333d12c1a9"
         ],
         "index": 1,
         "kind": "store",
@@ -2933,11 +2933,11 @@
           }
         ],
         "scanned": "patterns",
-        "seconds": 0.0089,
+        "seconds": 0.0118,
         "sources": [
           "hidden_unicode.txt"
         ],
-        "started": 0.0003,
+        "started": 0.0004,
         "tags": [
           "LangChain"
         ],
@@ -3027,9 +3027,9 @@
           }
         ],
         "scanned": "patterns",
-        "seconds": 0.0087,
+        "seconds": 0.0116,
         "sources": [],
-        "started": 0.0003,
+        "started": 0.0004,
         "tags": [
           "LangChain"
         ],

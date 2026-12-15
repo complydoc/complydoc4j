@@ -130,6 +130,9 @@ public final class VeilInstructionsMini implements AutoCloseable {
             position += step;
         }
         double best = 0.0;
+        // Shortest windows first, as Python's ONNX reader batches them: a batch is padded to its longest window, and
+        // the INT8 build quantises activations per batch.
+        windows.sort(java.util.Comparator.comparingInt(w -> w.length));
         for (int from = 0; from < windows.size(); from += BATCH) {
             java.util.List<long[]> chunk = windows.subList(from, Math.min(windows.size(), from + BATCH));
             int longest = chunk.stream().mapToInt(w -> w.length).max().orElse(0);

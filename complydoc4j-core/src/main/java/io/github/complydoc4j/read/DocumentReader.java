@@ -67,7 +67,16 @@ public final class DocumentReader {
                 .contains(DocumentAudit.formatOf(path.toString()));
     }
 
+    /** An attachment above this size is not read. */
+    private static final long MAX_ATTACHMENT_BYTES = 50L * 1024 * 1024;
+    /** Emails inside emails are read to this depth. */
+    private static final int MAX_ATTACHMENT_DEPTH = 3;
+
     public static Read read(Path path) throws IOException {
+        return read(path, 0);
+    }
+
+    private static Read read(Path path, int depth) throws IOException {
         String format = DocumentAudit.formatOf(path.toString());
         switch (format) {
             case "pdf" -> {
@@ -94,14 +103,78 @@ public final class DocumentReader {
                 return html(path);
             }
             case "email" -> {
-                Mail.Read mail = Mail.read(path);
-                return new Read("email", List.of(mail.text()), false, mail.warnings());
+                return email(path, depth);
             }
             case "text", "markdown" -> {
                 return text(path, format);
             }
             default -> throw new Unsupported("complydoc4j has no reader for " + format + " files yet");
         }
+    }
+
+    /**
+     * An email: page 1 is the message, then the pages of each attachment that has a reader (PDF, Office, HTML, text,
+     * a forwarded email), read recursively. Attachments without a reader or over 50 MB are reported in the warnings.
+     */
+    private static Read email(Path path, int depth) throws IOException {
+        Mail.Read mail = Mail.read(path);
+        List<String> pages = new ArrayList<>(List.of(mail.text()));
+        List<String> warnings = new ArrayList<>();
+        java.util.TreeSet<String> unreadTypes = new java.util.TreeSet<>();
+        int unread = 0;
+        List<jakarta.mail.Part> parts = Mail.attachmentParts(Mail.message(path));
+        if (!parts.isEmpty()) {
+            Path temp = Files.createTempDirectory("complydoc-eml-");
+            try {
+                for (int i = 0; i < parts.size(); i++) {
+                    jakarta.mail.Part part = parts.get(i);
+                    String type;
+                    String name;
+                    try {
+                        type = Mail.contentType(part);
+                        name = Mail.fileName(part, i + 1);
+                    } catch (jakarta.mail.MessagingException e) {
+                        throw new IOException(e);
+                    }
+                    Path file = temp.resolve((i + 1) + "_" + name);
+                    String kind = DocumentAudit.formatOf(file.toString());
+                    if (!supported(file) || (kind.equals("email") && depth >= MAX_ATTACHMENT_DEPTH)) {
+                        unread++;
+                        unreadTypes.add(type);
+                        continue;
+                    }
+                    byte[] raw = Mail.bytes(part);
+                    if (raw.length > MAX_ATTACHMENT_BYTES) {
+                        unread++;
+                        unreadTypes.add(type);
+                        continue;
+                    }
+                    Files.write(file, raw);
+                    Read inner;
+                    try {
+                        inner = read(file, depth + 1);
+                    } catch (IOException | RuntimeException e) {
+                        unread++;
+                        unreadTypes.add(type);
+                        warnings.add("Attachment '" + name + "' could not be read (" + e.getMessage() + ").");
+                        continue;
+                    }
+                    pages.addAll(inner.pages());
+                    for (String warning : inner.warnings()) {
+                        warnings.add("Attachment '" + name + "': " + warning);
+                    }
+                }
+            } finally {
+                try (var walk = Files.walk(temp)) {
+                    walk.sorted(java.util.Comparator.reverseOrder()).forEach(f -> f.toFile().delete());
+                }
+            }
+        }
+        if (unread > 0) {
+            warnings.add(unread + " attachment" + (unread == 1 ? "" : "s") + " (" + String.join(", ", unreadTypes)
+                    + ") " + (unread == 1 ? "was" : "were") + " not read. Save attachments and audit them separately.");
+        }
+        return new Read("email", pages, false, warnings);
     }
 
     private static Read pptx(Path path) throws IOException {

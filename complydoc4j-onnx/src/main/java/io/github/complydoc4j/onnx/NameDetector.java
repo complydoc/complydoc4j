@@ -69,7 +69,7 @@ public final class NameDetector implements Detectors.Detector {
             }
             int start = Py.utf16(text, e.start());
             int end = Py.utf16(text, e.end());
-            if (EntityFilters.dropEntity(text.substring(start, end), spec)) {
+            if (EntityFilters.dropEntity(text.substring(start, end), spec, EntityFilters.wrapsALine(text, start, end))) {
                 continue;
             }
             findings.add(new Detectors.Finding(start, end, e.score(), null));
