@@ -8,6 +8,10 @@ follows complydoc's report schema, which is versioned separately, as `run.schema
 
 ### Added
 
+- Indian GSTIN and IFSC codes, and bank account numbers of nine to eighteen digits beside an
+  account label, are found. Account numbers, IBANs, card numbers and addresses that OCR joins
+  to the words before them are found too, and so are names in a drawing's title block and Thai
+  phone numbers and addresses. These are complydoc's current rules.
 - The checks complydoc's Indian rules need: `in_gstin` for tax registration numbers and
   `in_ifsc` for bank branch codes. `PAN:` before an Indian tax number no longer counts as a
   card word, and a card number beside a card word stays a card when an account label is there too.

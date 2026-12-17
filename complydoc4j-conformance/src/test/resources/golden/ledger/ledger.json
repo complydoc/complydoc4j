@@ -7,6 +7,52 @@
     ],
     "runs": [
       {
+        "report": "identifiers_eu.json",
+        "name": "identifiers_eu",
+        "kind": "pipeline",
+        "started_at": "2026-12-17T18:22:11+00:00",
+        "commit": "bd2ce0bc6e5b88e4a9fdd4df0f64a1ddc913232e",
+        "documents": [
+          {
+            "path": "identifiers_eu.txt",
+            "pages": [
+              1
+            ],
+            "occurrences": 1
+          }
+        ],
+        "steps": [
+          {
+            "step": 1,
+            "kind": "split",
+            "component": "ParagraphSplitter",
+            "calls": 1,
+            "occurrences": 1,
+            "hosts": [],
+            "ids": [],
+            "withheld": 0,
+            "store": null,
+            "delete": null
+          },
+          {
+            "step": 2,
+            "kind": "store",
+            "component": "InMemoryVectorStore",
+            "calls": 1,
+            "occurrences": 1,
+            "hosts": [],
+            "ids": [
+              "13662cdd-6b57-4448-b970-19bdc6148678"
+            ],
+            "withheld": 0,
+            "store": null,
+            "delete": "vector_store.delete(ids=['13662cdd-6b57-4448-b970-19bdc6148678'])"
+          }
+        ],
+        "reached": 2,
+        "sent_to": []
+      },
+      {
         "report": "pipeline.json",
         "name": "invoice-ingest",
         "kind": "pipeline",
@@ -49,52 +95,6 @@
         "sent_to": [
           "api.example.com"
         ]
-      },
-      {
-        "report": "identifiers_eu.json",
-        "name": "identifiers_eu",
-        "kind": "pipeline",
-        "started_at": "2026-12-11T13:55:37+00:00",
-        "commit": "c5bd4c06e61285fdd1ade82140b02cc192c8f088",
-        "documents": [
-          {
-            "path": "identifiers_eu.txt",
-            "pages": [
-              1
-            ],
-            "occurrences": 1
-          }
-        ],
-        "steps": [
-          {
-            "step": 1,
-            "kind": "split",
-            "component": "ParagraphSplitter",
-            "calls": 1,
-            "occurrences": 1,
-            "hosts": [],
-            "ids": [],
-            "withheld": 0,
-            "store": null,
-            "delete": null
-          },
-          {
-            "step": 2,
-            "kind": "store",
-            "component": "InMemoryVectorStore",
-            "calls": 1,
-            "occurrences": 1,
-            "hosts": [],
-            "ids": [
-              "80e1b8a4-0d99-4994-b22a-200fe1f1325f"
-            ],
-            "withheld": 0,
-            "store": null,
-            "delete": "vector_store.delete(ids=['80e1b8a4-0d99-4994-b22a-200fe1f1325f'])"
-          }
-        ],
-        "reached": 2,
-        "sent_to": []
       }
     ],
     "reports_searched": 6,
@@ -111,8 +111,8 @@
         "report": "invoice_en.json",
         "name": "invoice_en",
         "kind": "pipeline",
-        "started_at": "2026-12-11T13:55:37+00:00",
-        "commit": "c5bd4c06e61285fdd1ade82140b02cc192c8f088",
+        "started_at": "2026-12-17T18:22:11+00:00",
+        "commit": "bd2ce0bc6e5b88e4a9fdd4df0f64a1ddc913232e",
         "documents": [
           {
             "path": "invoice_en.txt",
@@ -143,11 +143,11 @@
             "occurrences": 1,
             "hosts": [],
             "ids": [
-              "eb132953-3a17-4749-bed3-3d96db10a68e"
+              "40eb1e9f-bd40-4867-9f45-7cf0fd3facae"
             ],
             "withheld": 0,
             "store": null,
-            "delete": "vector_store.delete(ids=['eb132953-3a17-4749-bed3-3d96db10a68e'])"
+            "delete": "vector_store.delete(ids=['40eb1e9f-bd40-4867-9f45-7cf0fd3facae'])"
           }
         ],
         "reached": 2,
@@ -172,6 +172,52 @@
       "id-0e3f9e9fa09d2898"
     ],
     "runs": [
+      {
+        "report": "identifiers_eu.json",
+        "name": "identifiers_eu",
+        "kind": "pipeline",
+        "started_at": "2026-12-17T18:22:11+00:00",
+        "commit": "bd2ce0bc6e5b88e4a9fdd4df0f64a1ddc913232e",
+        "documents": [
+          {
+            "path": "identifiers_eu.txt",
+            "pages": [
+              1
+            ],
+            "occurrences": 1
+          }
+        ],
+        "steps": [
+          {
+            "step": 1,
+            "kind": "split",
+            "component": "ParagraphSplitter",
+            "calls": 1,
+            "occurrences": 1,
+            "hosts": [],
+            "ids": [],
+            "withheld": 0,
+            "store": null,
+            "delete": null
+          },
+          {
+            "step": 2,
+            "kind": "store",
+            "component": "InMemoryVectorStore",
+            "calls": 1,
+            "occurrences": 1,
+            "hosts": [],
+            "ids": [
+              "13662cdd-6b57-4448-b970-19bdc6148678"
+            ],
+            "withheld": 0,
+            "store": null,
+            "delete": "vector_store.delete(ids=['13662cdd-6b57-4448-b970-19bdc6148678'])"
+          }
+        ],
+        "reached": 2,
+        "sent_to": []
+      },
       {
         "report": "pipeline.json",
         "name": "invoice-ingest",
@@ -215,52 +261,6 @@
         "sent_to": [
           "api.example.com"
         ]
-      },
-      {
-        "report": "identifiers_eu.json",
-        "name": "identifiers_eu",
-        "kind": "pipeline",
-        "started_at": "2026-12-11T13:55:37+00:00",
-        "commit": "c5bd4c06e61285fdd1ade82140b02cc192c8f088",
-        "documents": [
-          {
-            "path": "identifiers_eu.txt",
-            "pages": [
-              1
-            ],
-            "occurrences": 1
-          }
-        ],
-        "steps": [
-          {
-            "step": 1,
-            "kind": "split",
-            "component": "ParagraphSplitter",
-            "calls": 1,
-            "occurrences": 1,
-            "hosts": [],
-            "ids": [],
-            "withheld": 0,
-            "store": null,
-            "delete": null
-          },
-          {
-            "step": 2,
-            "kind": "store",
-            "component": "InMemoryVectorStore",
-            "calls": 1,
-            "occurrences": 1,
-            "hosts": [],
-            "ids": [
-              "80e1b8a4-0d99-4994-b22a-200fe1f1325f"
-            ],
-            "withheld": 0,
-            "store": null,
-            "delete": "vector_store.delete(ids=['80e1b8a4-0d99-4994-b22a-200fe1f1325f'])"
-          }
-        ],
-        "reached": 2,
-        "sent_to": []
       }
     ],
     "reports_searched": 6,

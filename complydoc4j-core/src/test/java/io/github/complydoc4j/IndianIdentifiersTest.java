@@ -29,6 +29,13 @@ class IndianIdentifiersTest {
     }
 
     @Test
+    void anInvoiceOnOneLineHasTaxAndBankIdentifiersAndNoCard() {
+        assertEquals(Set.of("in_gstin", "in_pan", "in_bank_account", "in_ifsc"), found(
+                "TAX INVOICE GSTIN: 27AAPFU0939F1ZV PAN: AAPFU0939F TOTAL DUE INR 1,41,600.00 "
+                + "Remit to: HDFC Bank A/c 50100123456789 IFSC HDFC0001234"));
+    }
+
+    @Test
     void aCardBesideACardWordIsStillACard() {
         assertEquals(Set.of("card_number"), found("PAN 4111111111111111"));
         assertEquals(Set.of("card_number"), found("Visa card account number 4111111111111111"));
