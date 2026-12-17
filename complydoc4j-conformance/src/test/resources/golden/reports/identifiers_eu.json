@@ -30,18 +30,18 @@
     "pages_total": 1,
     "pages_unreadable": 0,
     "projected_seconds": {
-      "100": 0.3,
-      "1000": 3.0,
-      "10000": 30.0,
-      "100000": 300.0
+      "100": 0.4,
+      "1000": 4.0,
+      "10000": 40.0,
+      "100000": 400.0
     },
     "read_seconds": 0.0,
     "readiness_bands": {
       "ready": 1
     },
-    "scan_seconds": 0.003,
-    "seconds_per_document": 0.003,
-    "seconds_per_page": 0.003,
+    "scan_seconds": 0.004,
+    "seconds_per_document": 0.004,
+    "seconds_per_page": 0.004,
     "sensitive_by_category": {
       "de_steuer_id": 1,
       "email_address": 1,
@@ -224,7 +224,7 @@
         "poor": 0
       }
     },
-    "total_seconds": 0.003,
+    "total_seconds": 0.004,
     "total_text_path_usd": 1.4300000000000002e-05,
     "total_vision_path_usd": null
   },
@@ -728,7 +728,7 @@
           }
         ],
         "batch_per_1000_usd": null,
-        "display_name": "DeepSeek V4.1 Flash 1017",
+        "display_name": "DeepSeek V4.1 Flash 1214",
         "input_per_mtok_usd": 0.15,
         "max_input_tokens": 1048576,
         "model_id": "deepseek-flash",
@@ -1140,12 +1140,12 @@
             "annual_usd": null,
             "documents_served": 1,
             "documents_total": 1,
-            "folder_usd": 0.00143,
+            "folder_usd": 1.4300000000000002e-05,
             "key": "text_ocr",
             "label": "Text + local OCR",
             "note": "Every document. Scans are read locally first, which costs nothing to send.",
-            "per_1000_usd": 1.4300000000000002,
-            "per_document_usd": 0.00143
+            "per_1000_usd": 0.014300000000000002,
+            "per_document_usd": 1.4300000000000002e-05
           },
           {
             "annual_usd": null,
@@ -1160,10 +1160,10 @@
           }
         ],
         "batch_per_1000_usd": null,
-        "display_name": "GPT-6 Astra Healthcare",
-        "input_per_mtok_usd": 10.0,
+        "display_name": "GPT-6 Luna Healthcare",
+        "input_per_mtok_usd": 0.1,
         "max_input_tokens": 1050000,
-        "model_id": "gpt-6-astra-healthcare",
+        "model_id": "gpt-6-luna-healthcare",
         "price_source": "imported",
         "provider": "openai",
         "supports_vision": true,
@@ -1188,12 +1188,12 @@
             "annual_usd": null,
             "documents_served": 1,
             "documents_total": 1,
-            "folder_usd": 0.000286,
+            "folder_usd": 0.000143,
             "key": "text_ocr",
             "label": "Text + local OCR",
             "note": "Every document. Scans are read locally first, which costs nothing to send.",
-            "per_1000_usd": 0.28600000000000003,
-            "per_document_usd": 0.000286
+            "per_1000_usd": 0.14300000000000002,
+            "per_document_usd": 0.000143
           },
           {
             "annual_usd": null,
@@ -1208,10 +1208,10 @@
           }
         ],
         "batch_per_1000_usd": null,
-        "display_name": "GPT-6.1 Sol Healthcare",
-        "input_per_mtok_usd": 2.0,
+        "display_name": "GPT-6.1 Terra Healthcare",
+        "input_per_mtok_usd": 1.0,
         "max_input_tokens": 1050000,
-        "model_id": "gpt-6.1-sol-healthcare",
+        "model_id": "gpt-6.1-terra-healthcare",
         "price_source": "imported",
         "provider": "openai",
         "supports_vision": true,
@@ -1256,10 +1256,10 @@
           }
         ],
         "batch_per_1000_usd": 0.5720000000000001,
-        "display_name": "GPT-6.2 Astra",
+        "display_name": "GPT-6.3 Astra",
         "input_per_mtok_usd": 8.0,
         "max_input_tokens": 1050000,
-        "model_id": "gpt-6.2-astra",
+        "model_id": "gpt-6.3-astra",
         "price_source": "imported",
         "provider": "openai",
         "supports_vision": true,
@@ -1284,12 +1284,12 @@
             "annual_usd": null,
             "documents_served": 1,
             "documents_total": 1,
-            "folder_usd": 0.000286,
+            "folder_usd": 0.001144,
             "key": "text_ocr",
             "label": "Text + local OCR",
             "note": "Every document. Scans are read locally first, which costs nothing to send.",
-            "per_1000_usd": 0.28600000000000003,
-            "per_document_usd": 0.000286
+            "per_1000_usd": 1.1440000000000001,
+            "per_document_usd": 0.001144
           },
           {
             "annual_usd": null,
@@ -1303,11 +1303,11 @@
             "per_document_usd": null
           }
         ],
-        "batch_per_1000_usd": 0.14300000000000002,
-        "display_name": "GPT-6.2 Sol",
-        "input_per_mtok_usd": 2.0,
+        "batch_per_1000_usd": null,
+        "display_name": "GPT-6.3 Astra Healthcare",
+        "input_per_mtok_usd": 8.0,
         "max_input_tokens": 1050000,
-        "model_id": "gpt-6.2-sol",
+        "model_id": "gpt-6.3-astra-healthcare",
         "price_source": "imported",
         "provider": "openai",
         "supports_vision": true,
@@ -1476,12 +1476,12 @@
             "annual_usd": null,
             "documents_served": 1,
             "documents_total": 1,
-            "folder_usd": 2.145e-05,
+            "folder_usd": 0.0002145,
             "key": "text_ocr",
             "label": "Text + local OCR",
             "note": "Every document. Scans are read locally first, which costs nothing to send.",
-            "per_1000_usd": 0.02145,
-            "per_document_usd": 2.145e-05
+            "per_1000_usd": 0.2145,
+            "per_document_usd": 0.0002145
           },
           {
             "annual_usd": null,
@@ -1496,10 +1496,10 @@
           }
         ],
         "batch_per_1000_usd": null,
-        "display_name": "Ministral 3 8B",
-        "input_per_mtok_usd": 0.15,
+        "display_name": "Magistral Medium (latest)",
+        "input_per_mtok_usd": 1.5,
         "max_input_tokens": 262144,
-        "model_id": "ministral-8b-2512",
+        "model_id": "magistral-medium-latest",
         "price_source": "imported",
         "provider": "mistral",
         "supports_vision": true,
@@ -1651,7 +1651,7 @@
         "vision_formula": "tiled_512"
       }
     ],
-    "prices_as_of": "2026-12-07",
+    "prices_as_of": "2026-12-15",
     "resolutions": [
       "low",
       "medium",
@@ -2348,10 +2348,10 @@
       "timing": {
         "analyse_seconds": 0.0,
         "read_seconds": 0.0,
-        "scan_seconds": 0.003,
-        "seconds_per_page": 0.003,
+        "scan_seconds": 0.004,
+        "seconds_per_page": 0.004,
         "started_at": null,
-        "total_seconds": 0.003
+        "total_seconds": 0.004
       },
       "verification": null,
       "visibility_checked": false,
@@ -2393,7 +2393,7 @@
       "affected": [],
       "area": "Price provenance",
       "severity": "info",
-      "statement": "Prices are as of 2026-12-07, from the price table complydoc carries, refreshed each week from models.dev and litellm. A provider can change a price between refreshes."
+      "statement": "Prices are as of 2026-12-15, from the price table complydoc carries, refreshed each week from models.dev and litellm. A provider can change a price between refreshes."
     },
     {
       "affected": [
@@ -2469,10 +2469,7 @@
         "gpt-4o-2024-08-06",
         "gpt-4o-2024-11-20",
         "gpt-4o-mini",
-        "gpt-5",
         "gpt-5-mini",
-        "gpt-5-nano",
-        "gpt-5-pro",
         "gpt-5.1",
         "gpt-5.2",
         "gpt-5.2-pro",
@@ -2488,11 +2485,15 @@
         "gpt-5.6-sol",
         "gpt-5.6-terra",
         "gpt-6-astra",
+        "gpt-6-astra-healthcare",
         "gpt-6-luna",
         "gpt-6-sol",
         "gpt-6.1-sol",
+        "gpt-6.1-sol-healthcare",
         "gpt-6.1-terra",
+        "gpt-6.2-astra",
         "gpt-6.2-astra-healthcare",
+        "gpt-6.2-sol",
         "gpt-6.2-sol-healthcare",
         "gpt-daybreak-blue-latest",
         "gpt-daybreak-red-latest",
@@ -2505,19 +2506,17 @@
         "kimi-k2.6",
         "kimi-k2.7-code-highspeed",
         "kimi-k3.1-pro-highspeed",
-        "magistral-medium-latest",
         "ministral-14b-2512",
         "ministral-14b-latest",
         "ministral-3b-2512",
         "ministral-3b-latest",
+        "ministral-8b-2512",
         "ministral-8b-latest",
         "mistral-embed",
         "mistral-large-2512",
         "mistral-large-latest",
         "mistral-medium-latest",
         "mistral-small-latest",
-        "o3",
-        "o3-pro",
         "voxtral-small-2507",
         "voxtral-small-latest",
         "zai-glm-5-3",
@@ -2526,7 +2525,7 @@
       ],
       "area": "Models not costed",
       "severity": "info",
-      "statement": "110 model entr(y/ies) in pricing.yaml carry no price and are switched off, so no cost was computed for them. complydoc does not invent prices; fill them in and set last_verified to include them."
+      "statement": "109 model entr(y/ies) in pricing.yaml carry no price and are switched off, so no cost was computed for them. complydoc does not invent prices; fill them in and set last_verified to include them."
     },
     {
       "affected": [
@@ -2573,7 +2572,7 @@
     {
       "affected": [
         "DeepSeek V4 Pro",
-        "DeepSeek V4.1 Flash 1017"
+        "DeepSeek V4.1 Flash 1214"
       ],
       "area": "Token counting",
       "severity": "info",
@@ -2619,7 +2618,7 @@
     },
     {
       "affected": [
-        "Ministral 3 8B",
+        "Magistral Medium (latest)",
         "Mistral Large 4",
         "Mistral Medium 3.5",
         "Mistral Small 4"
@@ -2739,41 +2738,41 @@
       "readiness",
       "sensitive"
     ],
-    "config_digest": "3c5dea125b16560c",
+    "config_digest": "fa1e44133c74dd4f",
     "config_dir": "<complydoc>/src/complydoc/config",
     "content_sent_to": [],
     "context": {
       "branch": null,
-      "commit": "61955693a91054b1dcd70f26821f4569f9179d9e",
+      "commit": "bd2ce0bc6e5b88e4a9fdd4df0f64a1ddc913232e",
       "dirty": false,
       "repository": "github.com/complydoc/complydoc",
       "url": null,
       "workflow": null
     },
     "documents_read_after_worker_failure": 0,
-    "duration_seconds": 0.001,
+    "duration_seconds": 0.0,
     "extracted_text_used": true,
     "extractor": "documents",
-    "finished_at": "2026-12-11T12:37:52+00:00",
+    "finished_at": "2026-12-17T18:22:11+00:00",
     "jobs": 1,
     "monthly_volume": null,
     "ner_available": false,
-    "ocr_available": false,
+    "ocr_available": true,
     "ocr_compare_used": false,
     "ocr_requested": false,
     "offline_guard": "armed",
     "page_images_used": false,
     "password_used": false,
-    "python_version": "3.13.18",
+    "python_version": "3.13.5",
     "report_detail": "summary",
     "reveal_used": false,
     "sample_size": null,
     "sampled_from": null,
     "schema_version": 28,
-    "started_at": "2026-12-11T12:37:52+00:00",
+    "started_at": "2026-12-17T18:22:11+00:00",
     "target": "documents",
     "timeout_seconds": null,
-    "tool_version": "0.8.5",
+    "tool_version": "0.8.8",
     "verify_model": null,
     "verify_scope": null
   },
@@ -2823,9 +2822,9 @@
       "pypdf": "6.21.4"
     },
     "name": "identifiers_eu",
-    "overhead_seconds": 0.104,
+    "overhead_seconds": 0.11,
     "scan": "patterns",
-    "seconds": 0.001,
+    "seconds": 0.0,
     "stages": [
       {
         "characters_in": 324,
@@ -3014,11 +3013,11 @@
           }
         ],
         "scanned": "patterns",
-        "seconds": 0.0001,
+        "seconds": 0.0,
         "sources": [
           "identifiers_eu.txt"
         ],
-        "started": 0.0001,
+        "started": 0.0,
         "tags": [],
         "tokens_in": 143,
         "tokens_out": 141,
@@ -3194,9 +3193,9 @@
           }
         ],
         "ids": [
-          "1e88dc26-08de-4cb7-b4da-048de2d7ac0d",
-          "cf42d0a2-c1b4-47e7-b465-178339de70c6",
-          "af5e10cc-575e-4d8b-b121-d72147a84d97"
+          "22f5a1bf-5b1f-4092-bb66-0fad789ae77f",
+          "13662cdd-6b57-4448-b970-19bdc6148678",
+          "c58efeaf-d481-4425-8fe2-79131cd22e22"
         ],
         "index": 1,
         "kind": "store",
@@ -3242,11 +3241,11 @@
           }
         ],
         "scanned": "patterns",
-        "seconds": 0.0006,
+        "seconds": 0.0002,
         "sources": [
           "identifiers_eu.txt"
         ],
-        "started": 0.0002,
+        "started": 0.0001,
         "tags": [
           "LangChain"
         ],
@@ -3432,9 +3431,9 @@
           }
         ],
         "scanned": "patterns",
-        "seconds": 0.0002,
+        "seconds": 0.0001,
         "sources": [],
-        "started": 0.0005,
+        "started": 0.0001,
         "tags": [
           "LangChain"
         ],
