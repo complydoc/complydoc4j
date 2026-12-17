@@ -23,8 +23,8 @@ import java.util.TreeSet;
 
 /**
  * An email in a {@code .eml} file: the From, To, Cc, Date and Subject headers, then the body,
- * the plain text part when there is one, otherwise the HTML part as text. Attachments are
- * counted and not read. complydoc's {@code ingest/eml.py}, with Python's
+ * the plain text part when there is one, otherwise the HTML part as text. Attachments are read by
+ * {@link DocumentReader} when it has a reader for them. complydoc's {@code ingest/eml.py}, with Python's
  * {@code EmailMessage.get_body} choosing the body part.
  */
 public final class Mail {
@@ -192,6 +192,78 @@ public final class Mail {
             ByteArrayOutputStream bytes = new ByteArrayOutputStream();
             in.transferTo(bytes);
             return bytes.toString(StandardCharsets.UTF_8);
+        }
+    }
+
+    /** The attachment parts of the message, in order. */
+    public static List<Part> attachmentParts(MimeMessage message) throws IOException {
+        try {
+            List<Part> found = new ArrayList<>();
+            collect(message, found);
+            return found;
+        } catch (MessagingException e) {
+            throw new IOException("the message could not be read (" + e.getMessage() + ")", e);
+        }
+    }
+
+    private static void collect(Part part, List<Part> found) throws MessagingException, IOException {
+        if (attachment(part)) {
+            found.add(part);
+            return;
+        }
+        if (type(part).startsWith("multipart/") && part.getContent() instanceof Multipart multipart) {
+            for (int i = 0; i < multipart.getCount(); i++) {
+                collect(multipart.getBodyPart(i), found);
+            }
+        }
+    }
+
+    /** The MIME type of an attachment, as the warning names it. */
+    public static String contentType(Part part) throws MessagingException {
+        return type(part);
+    }
+
+    /** The file name the attachment is saved under, or {@code attachment_N.ext} when it has none. */
+    public static String fileName(Part part, int index) throws MessagingException {
+        String raw = part.getFileName();
+        if (raw != null) {
+            try {
+                raw = MimeUtility.decodeText(raw);
+            } catch (java.io.UnsupportedEncodingException e) {
+                // keep it as sent
+            }
+            String name = Path.of(raw.replace('\\', '/')).getFileName() == null ? ""
+                    : Path.of(raw.replace('\\', '/')).getFileName().toString().strip();
+            if (!name.isEmpty() && !name.equals(".") && !name.equals("..")) {
+                return name;
+            }
+        }
+        String[] kind = type(part).split("/", 2);
+        String subtype = kind.length > 1 ? kind[1] : "bin";
+        String ext = switch (subtype) {
+            case "plain" -> ".txt";
+            case "html" -> ".html";
+            case "rfc822" -> ".eml";
+            case "pdf" -> ".pdf";
+            default -> "." + subtype;
+        };
+        return "attachment_" + index + ext;
+    }
+
+    /** The decoded bytes of an attachment; a forwarded message is its own bytes. */
+    public static byte[] bytes(Part part) throws IOException {
+        try {
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            if (type(part).equals("message/rfc822") && part.getContent() instanceof jakarta.mail.Message inner) {
+                inner.writeTo(out);
+            } else {
+                try (InputStream in = part.getInputStream()) {
+                    in.transferTo(out);
+                }
+            }
+            return out.toByteArray();
+        } catch (MessagingException e) {
+            throw new IOException("the attachment could not be read (" + e.getMessage() + ")", e);
         }
     }
 

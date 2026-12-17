@@ -50,7 +50,7 @@
     <pdfbox.version>3.0.6</pdfbox.version>
     <jsoup.version>1.23.2</jsoup.version>
     <angus-mail.version>2.0.5</angus-mail.version>
-    <onnxruntime.version>1.22.0</onnxruntime.version>
+    <onnxruntime.version>1.29.0</onnxruntime.version>
     <jackson.version>2.18.4</jackson.version>
     <junit.version>5.13.4</junit.version>
   </properties>

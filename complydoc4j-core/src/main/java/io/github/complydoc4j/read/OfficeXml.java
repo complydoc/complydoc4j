@@ -37,8 +37,45 @@ public final class OfficeXml implements AutoCloseable {
         this.zip = zip;
     }
 
+    /** More entries than this in an Office file is a zip bomb. */
+    public static final int MAX_ZIP_ENTRIES = 10_000;
+    /** A part that expands past this is a zip bomb. */
+    public static final long MAX_ZIP_PART_BYTES = 50L * 1024 * 1024;
+    /** A file that expands past this in all is a zip bomb. */
+    public static final long MAX_ZIP_TOTAL_BYTES = 512L * 1024 * 1024;
+
     public static OfficeXml open(Path path) throws IOException {
-        return new OfficeXml(new ZipFile(path.toFile()));
+        return open(path, MAX_ZIP_ENTRIES, MAX_ZIP_PART_BYTES, MAX_ZIP_TOTAL_BYTES);
+    }
+
+    /** Opens the file after checking, before anything is decompressed, that it is not a zip bomb. */
+    public static OfficeXml open(Path path, int maxEntries, long maxPartBytes, long maxTotalBytes)
+            throws IOException {
+        ZipFile zip = new ZipFile(path.toFile());
+        try {
+            int entries = 0;
+            long total = 0;
+            for (java.util.Enumeration<? extends ZipEntry> all = zip.entries(); all.hasMoreElements();) {
+                ZipEntry entry = all.nextElement();
+                if (++entries > maxEntries) {
+                    throw new IOException("archive has more than " + maxEntries + " entries, exceeding the "
+                            + maxEntries + " limit");
+                }
+                if (entry.getSize() > maxPartBytes) {
+                    throw new IOException(entry.getName() + " expands beyond the "
+                            + Math.max(1, maxPartBytes / (1024 * 1024)) + " MB part limit");
+                }
+                total += Math.max(0, entry.getSize());
+                if (total > maxTotalBytes) {
+                    throw new IOException("archive expands beyond the "
+                            + Math.max(1, maxTotalBytes / (1024 * 1024)) + " MB total limit");
+                }
+            }
+        } catch (IOException | RuntimeException e) {
+            zip.close();
+            throw e;
+        }
+        return new OfficeXml(zip);
     }
 
     @Override
