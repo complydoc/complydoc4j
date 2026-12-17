@@ -27,7 +27,7 @@ public final class Validators {
      * only these earns its tier from the label beside it, not {@code confirmed}.
      */
     public static final Set<String> FORMAT_ONLY = Set.of(
-            "sort_code", "uk_postcode", "uk_phone", "plausible_dob", "in_pan", "card_issuer",
+            "sort_code", "uk_postcode", "uk_phone", "plausible_dob", "in_pan", "in_ifsc", "card_issuer",
             "card_grouping", "dk_cpr", "e164_phone", "eu_vat", "nanp_phone", "ni_prefix",
             "us_ein", "us_ssn", "real_secret");
 
@@ -69,6 +69,8 @@ public final class Validators {
         v.put("br_cnpj", Validators::brCnpj);
         v.put("in_aadhaar", Validators::inAadhaar);
         v.put("in_pan", Validators::inPan);
+        v.put("in_gstin", Validators::inGstin);
+        v.put("in_ifsc", Validators::inIfsc);
         v.put("ca_sin", Validators::caSin);
         v.put("au_tfn", Validators::auTfn);
         v.put("jwt_header", Validators::jwtHeader);
@@ -843,6 +845,43 @@ public final class Validators {
                 && Py.allDigits(Py.slice(code, 5, 9))
                 && Py.allAlpha(Py.slice(code, 9, 10))
                 && "ABCFGHJLPT".contains(Py.slice(code, 3, 4));
+    }
+
+    private static final String BASE36 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+    /**
+     * Indian GSTIN: a state code, the holder's PAN, an entity digit, Z, a check character. The
+     * check character is a base-36 Luhn variant over the first fourteen characters.
+     */
+    public static boolean inGstin(String value) {
+        String code = Py.upper(noSpace(value));
+        if (code.length() != 15 || code.chars().anyMatch(c -> BASE36.indexOf(c) < 0)
+                || !Py.allDigits(code.substring(0, 2))) {
+            return false;
+        }
+        int state = Integer.parseInt(code.substring(0, 2));
+        // 97 is "Other Territory", for places outside the numbered states.
+        if ((state < 1 || state > 38) && state != 97) {
+            return false;
+        }
+        if (!inPan(code.substring(2, 12)) || code.charAt(13) != 'Z') {
+            return false;
+        }
+        int total = 0;
+        for (int i = 0; i < 14; i++) {
+            int product = BASE36.indexOf(code.charAt(i)) * (i % 2 == 0 ? 1 : 2);
+            total += product / 36 + product % 36;
+        }
+        return BASE36.charAt((36 - total % 36) % 36) == code.charAt(14);
+    }
+
+    /** Indian IFSC: four letters for the bank, a zero, six characters for the branch. */
+    public static boolean inIfsc(String value) {
+        String code = Py.upper(noSpace(value));
+        return Py.len(code) == 11
+                && Py.allAlpha(Py.head(code, 4))
+                && "0".equals(Py.slice(code, 4, 5))
+                && Py.allAlnum(Py.slice(code, 5, 11));
     }
 
     public static boolean caSin(String value) {

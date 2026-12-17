@@ -8,6 +8,9 @@ follows complydoc's report schema, which is versioned separately, as `run.schema
 
 ### Added
 
+- The checks complydoc's Indian rules need: `in_gstin` for tax registration numbers and
+  `in_ifsc` for bank branch codes. `PAN:` before an Indian tax number no longer counts as a
+  card word, and a card number beside a card word stays a card when an account label is there too.
 - `Gateway.create().numbered()` numbers each masked value, as `[#12 IBAN ••••4521]`, and
   gives `result.spans()`. `gateway.reveal(result, 12, reason, approve)` asks the person
   through a function of yours and gives that one value only if they allow it, as

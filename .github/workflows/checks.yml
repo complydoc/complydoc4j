@@ -48,6 +48,6 @@ jobs:
           java-version: 21
           cache: maven
       - run: scripts/update-golden.sh complydoc
-      - run: cp complydoc4j-conformance/src/test/resources/golden/config/*.yaml complydoc4j-core/src/main/resources/io/github/complydoc4j/config/
+      - run: cp complydoc4j-conformance/src/test/resources/golden/config/* complydoc4j-core/src/main/resources/io/github/complydoc4j/config/
       - run: mvn --batch-mode verify
       - run: git status --short
