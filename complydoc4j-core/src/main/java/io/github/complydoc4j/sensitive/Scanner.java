@@ -32,7 +32,7 @@ public final class Scanner {
      * among them are resolved longest first. Categories outside the group are independent.
      */
     private static final Set<String> EXCLUSIVE_GROUP = Set.of(
-            "ni_number", "sort_code", "bank_account_number", "iban", "card_number", "phone_number",
+            "ni_number", "sort_code", "bank_account_number", "in_bank_account", "iban", "card_number", "phone_number",
             "date_of_birth", "vat_number", "utr", "international_phone", "us_phone", "us_ssn",
             "us_ein", "us_routing_number", "nl_bsn", "pt_nif", "pt_niss", "pt_civil_id", "pt_phone", "de_steuer_id", "be_national_number",
             "pl_pesel", "se_personnummer", "dk_cpr", "no_fnr", "fi_hetu", "fr_nir", "ch_ahv", "br_cpf", "br_cnpj",
@@ -239,14 +239,22 @@ public final class Scanner {
             "(?i)\\b(?:tel|phone|mobile|telefone|telem[óo]vel|tel[ée]fono|m[óo]vil|t[ée]l[ée]phone|"
             + "portable|telefon|mobil|telefoon|mobiel|cellulare|telefono|contacto?|fax|call)\\b");
     private static final Pattern CARD_WORDS = PyRegex.compile(
-            "(?i)\\b(?:card|cart[ãa]o|tarjeta|carte|karte|visa|mastercard|amex|pan)\\b");
+            "(?i)\\b(?:card|cart[ãa]o|tarjeta|carte|karte|visa|mastercard|amex|pan)"
+            + "(?:\\b|(?=\\d|num|no\\b|no\\.?\\d))");
+    /**
+     * On an Indian invoice "PAN" is the Permanent Account Number, a tax identifier, not a card's
+     * primary account number: {@code PAN: AAPFU0939F} names no card.
+     */
+    private static final Pattern IN_PAN_LABEL = PyRegex.compile(
+            "(?i)\\bpan\\b(?:[ \\t]*(?:no|number|#)\\.?)?[ \\t]*[:#-]?[ \\t]*"
+            + "(?-i:[A-Z]{3}[ABCFGHJLPT][A-Z]\\d{4}[A-Z])\\b");
     private static final Pattern UNSPACED_UK = PyRegex.compile("0\\d{9,10}");
     private static final Set<String> PHONES = Set.of("phone_number", "international_phone", "us_phone", "pt_phone");
 
     /**
      * Whether a pattern's match is better read as some other field's value. Values whose
-     * shape is evidence enough stay: an IBAN, an email address, and a card number written in
-     * a card's groups.
+     * shape is evidence enough stay: an IBAN, an email address, a GSTIN, and a card number
+     * written in a card's groups.
      */
     static boolean anotherFieldsValue(String text, int start, int end, String categoryId) {
         String value = text.substring(start, end);
@@ -255,9 +263,14 @@ public final class Scanner {
         String line = text.substring(lineStart, lineEnd < 0 ? text.length() : lineEnd);
         String before = text.substring(lineStart, start);
         boolean digits = Py.allDigits(value);
-        if ("card_number".equals(categoryId) && digits && !CARD_WORDS.matcher(line).find()) {
+        boolean besideACardWord = CARD_WORDS.matcher(IN_PAN_LABEL.matcher(line).replaceAll(" ")).find();
+        if ("card_number".equals(categoryId) && digits && !besideACardWord) {
             // Thirteen to nineteen digits in a row pass Luhn one time in ten: an IMEI, an
             // EAN-13 barcode, a serial number. Unbroken, it is a card only beside a card word.
+            return true;
+        }
+        if ("in_bank_account".equals(categoryId) && besideACardWord && Validators.luhn(value)) {
+            // "Visa card account number 4111111111111111" is a card, not a bank account.
             return true;
         }
         if ("phone_number".equals(categoryId) && UNSPACED_UK.matcher(value).matches()
@@ -265,7 +278,7 @@ public final class Scanner {
             // Ten or eleven digits from a 0, unspaced, are a UK number in shape only.
             return true;
         }
-        if ("iban".equals(categoryId) || "email_address".equals(categoryId)
+        if ("iban".equals(categoryId) || "email_address".equals(categoryId) || "in_gstin".equals(categoryId)
                 || ("card_number".equals(categoryId) && !digits)) {
             return false;
         }
