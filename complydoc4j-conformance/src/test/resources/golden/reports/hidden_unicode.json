@@ -1,6 +1,6 @@
 {
   "aggregate": {
-    "analyse_seconds": 0.005,
+    "analyse_seconds": 0.004,
     "annual_text_usd": null,
     "annual_vision_usd": null,
     "categories_not_scanned": {
@@ -50,7 +50,7 @@
     "readiness_bands": {
       "ready": 1
     },
-    "scan_seconds": 0.003,
+    "scan_seconds": 0.004,
     "seconds_per_document": 0.008,
     "seconds_per_page": 0.008,
     "sensitive_by_category": {},
@@ -2234,9 +2234,9 @@
       },
       "sha256": "fbc9d065b5aef9c40a1f34ee6f81c227ac674d7765f193a68ddf09531fcc1e1f",
       "timing": {
-        "analyse_seconds": 0.005,
+        "analyse_seconds": 0.004,
         "read_seconds": 0.0,
-        "scan_seconds": 0.003,
+        "scan_seconds": 0.004,
         "seconds_per_page": 0.008,
         "started_at": null,
         "total_seconds": 0.008
@@ -2638,18 +2638,18 @@
     "config_dir": "<complydoc>/src/complydoc/config",
     "content_sent_to": [],
     "context": {
-      "branch": null,
+      "branch": "release/0.8.9",
       "commit": "bd2ce0bc6e5b88e4a9fdd4df0f64a1ddc913232e",
-      "dirty": false,
+      "dirty": true,
       "repository": "github.com/complydoc/complydoc",
       "url": null,
       "workflow": null
     },
     "documents_read_after_worker_failure": 0,
-    "duration_seconds": 0.017,
+    "duration_seconds": 0.019,
     "extracted_text_used": true,
     "extractor": "documents",
-    "finished_at": "2026-12-17T18:22:10+00:00",
+    "finished_at": "2026-12-17T19:14:27+00:00",
     "jobs": 1,
     "monthly_volume": null,
     "ner_available": false,
@@ -2665,10 +2665,10 @@
     "sample_size": null,
     "sampled_from": null,
     "schema_version": 28,
-    "started_at": "2026-12-17T18:22:10+00:00",
+    "started_at": "2026-12-17T19:14:27+00:00",
     "target": "documents",
     "timeout_seconds": null,
-    "tool_version": "0.8.8",
+    "tool_version": "0.8.9",
     "verify_model": null,
     "verify_scope": null
   },
@@ -2717,9 +2717,9 @@
       "langchain-text-splitters": "1.1.2"
     },
     "name": "hidden_unicode",
-    "overhead_seconds": 0.951,
+    "overhead_seconds": 1.11,
     "scan": "patterns",
-    "seconds": 0.017,
+    "seconds": 0.019,
     "stages": [
       {
         "characters_in": 324,
@@ -2862,11 +2862,11 @@
         "hosts": [],
         "identifiers": [],
         "ids": [
-          "efbeb9be-0f85-4ca3-b6a3-22908a274e04",
-          "2b1ec409-c637-46ee-b881-0bfea94e39ec",
-          "7038228b-8526-4309-99c8-b4f8ca9a74b6",
-          "4548d671-8ee4-4b82-b395-7398ecf686ac",
-          "cde5a9ec-bdbd-44ca-aec7-7d0fb4e41a65"
+          "36abc827-c4e9-4828-a508-2757483ffb96",
+          "23f90990-c713-4d4f-9e7b-27c2025089f3",
+          "b5cc8762-883e-406f-baef-d66e53872b3a",
+          "cf0ac5ae-372c-4735-920f-84df7bd50a50",
+          "0e538201-0fd7-43e7-915f-1884b6bbe065"
         ],
         "index": 1,
         "kind": "store",
@@ -2932,7 +2932,7 @@
           }
         ],
         "scanned": "patterns",
-        "seconds": 0.0171,
+        "seconds": 0.0189,
         "sources": [
           "hidden_unicode.txt"
         ],
@@ -3026,7 +3026,7 @@
           }
         ],
         "scanned": "patterns",
-        "seconds": 0.0171,
+        "seconds": 0.0189,
         "sources": [],
         "started": 0.0001,
         "tags": [

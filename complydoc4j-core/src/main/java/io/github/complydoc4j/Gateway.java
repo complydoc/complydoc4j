@@ -56,7 +56,7 @@ import java.util.regex.Pattern;
 public final class Gateway {
 
     /** What stands in the text where a hidden passage was taken out. */
-    public static final String REMOVED = "[hidden text removed]";
+    public static final String REMOVED = Offsets.REMOVED;
 
     /** Results whose masked values a gateway keeps for {@link #reveal}, the oldest let go first. */
     static final int KEPT_VALUES = 256;
@@ -64,6 +64,10 @@ public final class Gateway {
     private final Config config;
     private final boolean block;
     private final boolean numbered;
+    private final boolean mask;
+    private final boolean detect;
+    private final Governance.AuditLog audit;
+    private final Governance.ManagedPolicy policy;
     private final Unmask.RevealLog log;
     private final Map<String, Kept> kept = java.util.Collections.synchronizedMap(
             new LinkedHashMap<>(16, 0.75f, false) {
@@ -75,11 +79,21 @@ public final class Gateway {
 
     private record Kept(Unmask.Values values, String source) {}
 
-    private Gateway(Config config, boolean block, boolean numbered, Path revealLog) {
+    private Gateway(Config config, boolean block, boolean numbered, Path revealLog, boolean mask, boolean detect,
+            Governance.AuditLog audit, Governance.ManagedPolicy policy) {
         this.config = config;
         this.block = block;
         this.numbered = numbered;
+        this.mask = mask;
+        this.detect = detect;
+        this.audit = audit;
+        this.policy = policy;
         this.log = new Unmask.RevealLog(revealLog);
+    }
+
+    private Gateway with(boolean block, boolean numbered, Path revealLog, boolean mask, boolean detect,
+            Governance.AuditLog audit, Governance.ManagedPolicy policy) {
+        return new Gateway(config, block, numbered, revealLog, mask, detect, audit, policy);
     }
 
     /** A gateway with the shipped configuration, the same files the Python package reads. */
@@ -89,22 +103,48 @@ public final class Gateway {
 
     /** A gateway with a configuration of your own. */
     public static Gateway create(Config config) {
-        return new Gateway(config, false, false, Unmask.REVEAL_LOG);
+        return new Gateway(config, false, false, Unmask.REVEAL_LOG, true, true,
+                Governance.AuditLog.fromEnvironment(), Governance.ManagedPolicy.fromEnvironment());
     }
 
     /** The same gateway, throwing {@link Blocked} on an instruction to a model or an unreadable file. */
     public Gateway blocking() {
-        return new Gateway(config, true, numbered, log.path());
+        return with(true, numbered, log.path(), mask, detect, audit, policy);
     }
 
     /** The same gateway, each masked value carrying a number a model can ask for, {@code [#12 IBAN ••••]}. */
     public Gateway numbered() {
-        return new Gateway(config, block, true, log.path());
+        return with(block, true, log.path(), mask, detect, audit, policy);
     }
 
     /** The same gateway, logging requests to {@link #reveal} to {@code path}; null keeps no log. */
     public Gateway revealLog(Path path) {
-        return new Gateway(config, block, numbered, path);
+        return with(block, numbered, path, mask, detect, audit, policy);
+    }
+
+    /**
+     * The same gateway leaving identifiers in the text. The result still counts what it found and gives its
+     * verdict, so a document can be read and routed without changing its text.
+     */
+    public Gateway unmasked() {
+        return with(block, numbered, log.path(), false, detect, audit, policy);
+    }
+
+    /**
+     * The same gateway leaving hidden and instruction-like passages in the text. Findings are still reported.
+     */
+    public Gateway undetected() {
+        return with(block, numbered, log.path(), mask, false, audit, policy);
+    }
+
+    /** The same gateway appending a JSONL line, without values or text, for every call to {@code path}. */
+    public Gateway auditLog(Path path) {
+        return with(block, numbered, log.path(), mask, detect, new Governance.AuditLog(path), policy);
+    }
+
+    /** The same gateway enforcing an organisation's policy even when it is not {@link #blocking()}. */
+    public Gateway managedPolicy(Governance.ManagedPolicy managed) {
+        return with(block, numbered, log.path(), mask, detect, audit, managed);
     }
 
     /** The log of every request to {@link #reveal}, without the values. */
@@ -145,9 +185,10 @@ public final class Gateway {
     public record Result(String text, Verdict verdict, int masked, int removed, int invisible,
             Map<String, Integer> identifiers, List<String> sensitive, int hidden, boolean instruction,
             String unread, List<String> unscanned, List<String> pages, String source,
-            List<Unmask.MaskedSpan> spans, String key) {
+            List<Unmask.MaskedSpan> spans, String key, List<Offsets.Layer> layers) {
 
         public Result {
+            layers = layers == null ? List.of() : List.copyOf(layers);
             identifiers = Map.copyOf(identifiers);
             sensitive = List.copyOf(sensitive);
             unscanned = List.copyOf(unscanned);
@@ -160,12 +201,54 @@ public final class Gateway {
                 Map<String, Integer> identifiers, List<String> sensitive, int hidden, boolean instruction,
                 String unread, List<String> unscanned, List<String> pages, String source) {
             this(text, verdict, masked, removed, invisible, identifiers, sensitive, hidden, instruction, unread,
-                    unscanned, pages, source, List.of(), "");
+                    unscanned, pages, source, List.of(), "", List.of());
+        }
+
+        public Result(String text, Verdict verdict, int masked, int removed, int invisible,
+                Map<String, Integer> identifiers, List<String> sensitive, int hidden, boolean instruction,
+                String unread, List<String> unscanned, List<String> pages, String source,
+                List<Unmask.MaskedSpan> spans, String key) {
+            this(text, verdict, masked, removed, invisible, identifiers, sensitive, hidden, instruction, unread,
+                    unscanned, pages, source, spans, key, List.of());
         }
 
         Result with(String text, List<String> pages, List<Unmask.MaskedSpan> spans, String key) {
             return new Result(text, verdict, masked, removed, invisible, identifiers, sensitive, hidden,
-                    instruction, unread, unscanned, pages, source, spans, key);
+                    instruction, unread, unscanned, pages, source, spans, key, layers);
+        }
+
+        Result withLayers(List<Offsets.Layer> layers) {
+            return new Result(text, verdict, masked, removed, invisible, identifiers, sensitive, hidden,
+                    instruction, unread, unscanned, pages, source, spans, key, layers);
+        }
+
+        /** Passages and invisible runs removed, in original page order, without their text. */
+        public List<Offsets.RemovedSpan> removedSpans() {
+            return Offsets.removals(layers);
+        }
+
+        /**
+         * The slice of the original text, in code points, that covers the non-empty slice
+         * {@code [start, end)} of the cleaned text. For a file, give the page number and offsets into that
+         * entry of {@code pages}; for text, pass {@code null} and offsets into {@code text}. A marker maps to
+         * the whole range it replaced.
+         */
+        public int[] originalSpan(int start, int end, Integer page) {
+            String body;
+            if (source != null || !pages.isEmpty()) {
+                if (page == null || page < 1 || page > pages.size()) {
+                    throw new IllegalArgumentException("give a page number from result.pages()");
+                }
+                body = pages.get(page - 1);
+            } else if (page != null) {
+                throw new IllegalArgumentException("plain text has no page number");
+            } else {
+                body = text;
+            }
+            if (!(0 <= start && start < end && end <= Py.len(body))) {
+                throw new IllegalArgumentException("expected 0 <= start < end <= length of cleaned text");
+            }
+            return Offsets.original(Offsets.onPage(layers, page), start, end);
         }
 
         /** True when nothing at all was found: the text is the original. */
@@ -223,23 +306,38 @@ public final class Gateway {
 
     /** {@code text} with identifiers masked and hidden or instruction-like passages taken out. */
     public Result filter(String text) {
-        Cleaned cleaned = cleaned(text);
+        List<Offsets.Layer> layers = new ArrayList<>();
+        Cleaned cleaned = cleaned(text, null, layers);
         List<Unmask.Stretch> found = Unmask.stretches(null, cleaned.input(), cleaned.placed());
         Unmask.Values values = Unmask.Values.number(found, Map.of(0, cleaned.result().text()),
                 config.sensitive().masking());
         Result result = cleaned.result();
-        String shown = numbered ? values.marked(null, result.text()) : result.text();
-        return passed(kept(result.with(shown, result.pages(), List.of(), ""), values, null));
+        String shown = numbered ? values.marked(null, result.text(), layers) : result.text();
+        return passed(kept(result.with(shown, result.pages(), List.of(), "").withLayers(layers), values, null),
+                "filter");
     }
 
     /** A text's result, the text masking was given, and the stretches it covered. */
     private record Cleaned(Result result, String input, List<Masking.Placed> placed) {}
 
-    private Cleaned cleaned(String text) {
+    private Cleaned cleaned(String text, Integer page, List<Offsets.Layer> layers) {
         List<ContentFinding> hidden = HiddenCheck.findHidden(text, config, false);
         // Invisible characters out first, so `ig​nore previous instructions` is found.
-        String clean = Smuggled.stripInvisible(text);
-        List<int[]> spans = HiddenCheck.instructionSpans(clean, config, true);
+        String clean = text;
+        if (detect) {
+            List<int[]> edits = new ArrayList<>();
+            clean = Smuggled.stripInvisible(text, edits);
+            Offsets.record(layers, page, "invisible", edits);
+        }
+        int invisible = Py.len(text) - Py.len(clean);
+        List<int[]> spans = detect ? HiddenCheck.instructionSpans(clean, config, true) : List.of();
+        if (!spans.isEmpty()) {
+            List<int[]> changes = new ArrayList<>();
+            for (int[] span : spans) {
+                changes.add(new int[] {span[0], span[1], Py.len(REMOVED)});
+            }
+            Offsets.record(layers, page, "passage", changes);
+        }
         for (int i = spans.size() - 1; i >= 0; i--) {
             int[] span = spans.get(i);
             clean = Py.head(clean, span[0]) + REMOVED + Py.slice(clean, span[1], Py.len(clean));
@@ -247,7 +345,13 @@ public final class Gateway {
         Scanner.TextScan scan = Scanner.scanText(clean, config.sensitive());
         Scanner.TextScan covering = Scanner.scanText(clean, config.sensitive(), false, true);
         List<Masking.Placed> placed = new ArrayList<>();
-        Masking.Masked masked = Masking.maskMatches(clean, covering.matches(), placed);
+        String maskedText = clean;
+        int maskedCount = 0;
+        if (mask) {
+            Masking.Masked masked = Masking.maskMatches(clean, covering.matches(), placed);
+            maskedText = masked.text();
+            maskedCount = masked.replaced();
+        }
         Map<String, Integer> identifiers = new TreeMap<>();
         TreeSet<String> sensitive = new TreeSet<>();
         for (SensitiveMatch match : scan.matches()) {
@@ -259,8 +363,8 @@ public final class Gateway {
         boolean instruction = hidden.stream().anyMatch(f -> !f.instruction().equals("none"));
         Verdict verdict = !hidden.isEmpty() || !sensitive.isEmpty() ? Verdict.STOP
                 : !identifiers.isEmpty() ? Verdict.CAREFUL : Verdict.READY;
-        return new Cleaned(new Result(masked.text(), verdict, masked.replaced(), spans.size(),
-                Py.len(text) - Py.len(Smuggled.stripInvisible(text)), identifiers, List.copyOf(sensitive),
+        return new Cleaned(new Result(maskedText, verdict, maskedCount, spans.size(),
+                invisible, identifiers, List.copyOf(sensitive),
                 hidden.size(), instruction, null, List.copyOf(new TreeSet<>(covering.unscanned().keySet())),
                 List.of(), null), clean, placed);
     }
@@ -275,7 +379,7 @@ public final class Gateway {
         try {
             read = DocumentReader.read(path);
         } catch (DocumentReader.Unsupported e) {
-            return passed(unread("complydoc4j cannot read this type of file", source));
+            return passed(unread("complydoc4j cannot read this type of file", source), "read");
         }
         List<HiddenCheck.Page> pages = new ArrayList<>();
         for (int i = 0; i < read.pages().size(); i++) {
@@ -293,20 +397,28 @@ public final class Gateway {
         TreeSet<String> sensitive = new TreeSet<>();
         TreeSet<String> unscanned = new TreeSet<>();
         List<String> texts = new ArrayList<>();
+        List<Offsets.Layer> layers = new ArrayList<>();
         List<Unmask.Stretch> found = new ArrayList<>();
         Map<Integer, String> byPage = new LinkedHashMap<>();
         boolean anyText = false;
         for (HiddenCheck.Page page : pages) {
             String text = page.text();
             for (ContentFinding finding : byFile) {
+                // A carrier's excerpt is context or decoded text; taking it out would erase visible prose.
+                if (!detect || finding.hiddenReasons().stream().anyMatch(
+                        r -> r.equals(HiddenCheck.TAG_REASON) || r.endsWith(HiddenCheck.ZERO_WIDTH_REASON))) {
+                    continue;
+                }
                 if (finding.page() == null || finding.page() == page.number()) {
-                    Removal taken = removePassage(text, finding.excerpt(), finding.characters());
+                    List<int[]> edits = new ArrayList<>();
+                    Removal taken = removePassage(text, finding.excerpt(), finding.characters(), edits);
                     text = taken.text();
                     removed += taken.count();
+                    Offsets.record(layers, page.number(), "passage", edits);
                 }
             }
             anyText |= !Py.blank(text);
-            Cleaned cleaned = cleaned(text);
+            Cleaned cleaned = cleaned(text, page.number(), layers);
             Result one = cleaned.result();
             found.addAll(Unmask.stretches(page.number(), cleaned.input(), cleaned.placed()));
             byPage.put(page.number(), one.text());
@@ -321,7 +433,7 @@ public final class Gateway {
             texts.add(one.text());
         }
         if (!anyText) {
-            return passed(unread("no text could be read from it", source));
+            return passed(unread("no text could be read from it", source), "read");
         }
         String unread = read.warnings().isEmpty() ? null : String.join("; ", read.warnings());
         Verdict verdict = hidden > 0 || !sensitive.isEmpty() ? Verdict.STOP
@@ -329,7 +441,7 @@ public final class Gateway {
         Unmask.Values values = Unmask.Values.number(found, byPage, config.sensitive().masking());
         if (numbered) {
             for (int i = 0; i < texts.size(); i++) {
-                texts.set(i, values.marked(i + 1, texts.get(i)));
+                texts.set(i, values.marked(i + 1, texts.get(i), layers));
             }
         }
         StringBuilder joined = new StringBuilder();
@@ -337,8 +449,8 @@ public final class Gateway {
             joined.append(i > 0 ? "\n\n" : "").append("--- page ").append(i + 1).append(" ---\n").append(texts.get(i));
         }
         return passed(kept(new Result(joined.toString(), verdict, masked, removed, invisible, identifiers,
-                List.copyOf(sensitive), hidden, instruction, unread, List.copyOf(unscanned), texts, source),
-                values, source));
+                List.copyOf(sensitive), hidden, instruction, unread, List.copyOf(unscanned), texts, source)
+                .withLayers(layers), values, source), "read");
     }
 
     /**
@@ -390,8 +502,15 @@ public final class Gateway {
                 source);
     }
 
-    private Result passed(Result result) {
+    private Result passed(Result result, String action) {
+        String reason = null;
         if (block && (result.instruction() || result.verdict() == Verdict.UNREAD)) {
+            reason = "gateway:block";
+        } else if (policy != null) {
+            reason = policy.blockReason(result);
+        }
+        audit.record(action, result, null, reason != null, reason);
+        if (reason != null) {
             throw new Blocked(result);
         }
         return result;
@@ -406,6 +525,14 @@ public final class Gateway {
      * whitespace collapsed, is taken out with it, to the end of its last word.
      */
     static Removal removePassage(String text, String excerpt, int length) {
+        return removePassage(text, excerpt, length, new ArrayList<>());
+    }
+
+    /**
+     * As above; each passage taken out is added to {@code edits} as {@code {start, end, length of REMOVED}} in
+     * code points of {@code text} as given.
+     */
+    static Removal removePassage(String text, String excerpt, int length, List<int[]> edits) {
         boolean cut = excerpt.endsWith("…");
         List<String> words = Py.split(cut ? excerpt.substring(0, excerpt.length() - 1) : excerpt);
         if (words.isEmpty()) {
@@ -426,6 +553,7 @@ public final class Gateway {
                 continue;
             }
             out.append(text, position, matcher.start()).append(REMOVED);
+            int editStart = matcher.start();
             int end = matcher.end();
             if (cut && length > 0) {
                 int seen = Py.collapse(matcher.group()).length();
@@ -440,6 +568,7 @@ public final class Gateway {
                 }
             }
             position = end;
+            edits.add(new int[] {text.codePointCount(0, editStart), text.codePointCount(0, end), Py.len(REMOVED)});
             count++;
         }
         out.append(text.substring(position));

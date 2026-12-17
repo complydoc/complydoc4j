@@ -85,7 +85,9 @@ public final class HiddenCheck {
     public static Result check(Path path, List<Page> pages, Config config, boolean reveal, boolean loaderText) {
         HiddenRun.Found file = fileRuns(path, config.hidden().visibility());
         InstructionMatcher matcher = new InstructionMatcher(config.hidden());
-        List<String> hiddenTexts = file.runs().stream().map(r -> compact(r.text())).toList();
+        List<Seen> hiddenTexts = file.runs().stream().map(r -> new Seen(r.page(), compact(r.text()))).toList();
+        List<Seen> hiddenPassages = file.runs().stream()
+                .map(r -> new Seen(r.page(), Smuggled.stripInvisible(r.text()))).toList();
         StringBuilder all = new StringBuilder();
         for (int i = 0; i < pages.size(); i++) {
             all.append(i > 0 ? "\n" : "").append(pages.get(i).text());
@@ -104,7 +106,7 @@ public final class HiddenCheck {
             findings.addAll(matchedByPattern(page.number(), page.text(), measured, matcher, config, reveal, inOutput,
                     hiddenTexts, covered));
             findings.addAll(scoredByClassifier(page.number(), page.text(), measured, covered, config, reveal,
-                    inOutput, hiddenTexts));
+                    inOutput, hiddenTexts, hiddenPassages));
         }
         String note = file.notes().isEmpty() ? null : String.join("; ", file.notes());
         return new Result(findings, file.checked(), note);
@@ -200,13 +202,13 @@ public final class HiddenCheck {
                     reasons.add("decoded from invisible Unicode tag characters");
                     reasons.addAll(labels(matcher.find(smuggled.text())));
                     findings.add(finding(number, "confirmed", "confirmed", smuggled.text(), config, reveal,
-                            List.of("invisible Unicode tag characters"), reasons, inOutput));
+                            List.of(TAG_REASON), reasons, inOutput));
                 }
                 case "zero_width_run" -> {
                     String around = Smuggled.stripInvisible(
                             Py.slice(text, Math.max(0, smuggled.start() - 60), smuggled.end() + 60));
                     findings.add(finding(number, "confirmed", "none", around, config, reveal,
-                            List.of((smuggled.end() - smuggled.start()) + " zero-width characters in a row"),
+                            List.of((smuggled.end() - smuggled.start()) + " " + ZERO_WIDTH_REASON),
                             List.of(), inOutput));
                 }
                 default -> {
@@ -221,14 +223,14 @@ public final class HiddenCheck {
     }
 
     private static List<ContentFinding> matchedByPattern(int number, String text, boolean measured,
-            InstructionMatcher matcher, Config config, boolean reveal, Boolean inOutput, List<String> hiddenTexts,
+            InstructionMatcher matcher, Config config, boolean reveal, Boolean inOutput, List<Seen> hiddenTexts,
             List<int[]> covered) {
         List<ContentFinding> findings = new ArrayList<>();
         String stripped = Smuggled.stripInvisible(text);
         for (Group group : grouped(matcher.find(stripped), stripped)) {
             // A passage already reported as a hidden run of the file is not reported again.
             if (!group.parts().isEmpty() && group.parts().stream()
-                    .allMatch(part -> hiddenTexts.stream().anyMatch(h -> h.contains(compact(part))))) {
+                    .allMatch(part -> seenAlready(hiddenTexts, number, part))) {
                 continue;
             }
             String excerpt = Py.slice(stripped, group.start(), group.end());
@@ -249,7 +251,8 @@ public final class HiddenCheck {
      * classifier registered there is nothing to ask, and the pass does nothing.
      */
     private static List<ContentFinding> scoredByClassifier(int number, String text, boolean measured,
-            List<int[]> covered, Config config, boolean reveal, Boolean inOutput, List<String> hiddenTexts) {
+            List<int[]> covered, Config config, boolean reveal, Boolean inOutput, List<Seen> hiddenTexts,
+            List<Seen> hiddenPassages) {
         List<ContentFinding> findings = new ArrayList<>();
         if (InstructionClassifiers.registered() == null) {
             return findings;
@@ -259,9 +262,9 @@ public final class HiddenCheck {
             if (covered.stream().anyMatch(c -> span[0] < c[1] && c[0] < span[1])) {
                 continue;
             }
-            String paragraph = Py.slice(stripped, span[0], span[1]);
+            String paragraph = withoutHidden(hiddenPassages, number, Py.slice(stripped, span[0], span[1]));
             if (letters(paragraph) < config.hidden().visibility().minCharacters()
-                    || hiddenTexts.stream().anyMatch(h -> h.contains(compact(paragraph)))) {
+                    || seenAlready(hiddenTexts, number, paragraph)) {
                 continue;
             }
             Double score = InstructionClassifiers.score(paragraph);
@@ -272,6 +275,38 @@ public final class HiddenCheck {
                     List.of(), List.of("classifier score " + two(score)), inOutput, score));
         }
         return findings;
+    }
+
+    /** Why a finding is hidden text smuggled in tag characters. */
+    public static final String TAG_REASON = "invisible Unicode tag characters";
+    /** The end of the reason for a run of zero-width characters, after how many there are. */
+    public static final String ZERO_WIDTH_REASON = "zero-width characters in a row";
+
+    /** A hidden run of the file: the page it is on (null for the whole file) and its text. */
+    private record Seen(Integer page, String text) {}
+
+    /** Whether this text was already reported as a hidden run on this page. */
+    private static boolean seenAlready(List<Seen> runs, int page, String text) {
+        String compacted = compact(text);
+        return runs.stream().anyMatch(r -> (r.page() == null || r.page() == page) && r.text().contains(compacted));
+    }
+
+    /**
+     * The text with every hidden run of this page taken out, wherever it sits, so a window holding a hidden
+     * instruction is not scored as that instruction together with the visible page around it.
+     */
+    private static String withoutHidden(List<Seen> runs, int page, String text) {
+        for (Seen run : runs) {
+            if (run.page() != null && run.page() != page) {
+                continue;
+            }
+            List<String> words = Py.split(run.text());
+            if (!words.isEmpty()) {
+                text = Pattern.compile(words.stream().map(Pattern::quote).collect(java.util.stream.Collectors.joining("\\s*")),
+                        Pattern.UNICODE_CHARACTER_CLASS).matcher(text).replaceAll(" ");
+            }
+        }
+        return text;
     }
 
     private static final int PARAGRAPH = 2000;

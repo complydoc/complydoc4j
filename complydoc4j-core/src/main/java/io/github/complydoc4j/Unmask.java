@@ -141,7 +141,13 @@ public final class Unmask {
 
         /** A page's masked text with each value shown as {@code [#n LABEL •••]}. */
         String marked(Integer page, String text) {
+            return marked(page, text, null);
+        }
+
+        /** As above; given {@code layers}, the edit is recorded there as a {@code number} layer. */
+        String marked(Integer page, String text, List<Offsets.Layer> layers) {
             StringBuilder out = new StringBuilder();
+            List<int[]> changes = new ArrayList<>();
             int position = 0;
             for (Map.Entry<Integer, Stretch> entry : stretches.entrySet()) {
                 Stretch stretch = entry.getValue();
@@ -149,8 +155,14 @@ public final class Unmask {
                     continue;
                 }
                 out.append(Py.slice(text, position, stretch.start()));
-                out.append(marker(entry.getKey(), stretch.labels().get(0), Py.slice(text, stretch.start(), stretch.end())));
+                String marker = marker(entry.getKey(), stretch.labels().get(0),
+                        Py.slice(text, stretch.start(), stretch.end()));
+                out.append(marker);
+                changes.add(new int[] {stretch.start(), stretch.end(), Py.len(marker)});
                 position = stretch.end();
+            }
+            if (layers != null) {
+                Offsets.record(layers, page, "number", changes);
             }
             out.append(Py.slice(text, position, Py.len(text)));
             return out.toString();

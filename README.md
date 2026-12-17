@@ -58,7 +58,14 @@ Gateway.Result file = gateway.read(Path.of("contract.pdf"));
 send(safe.text());                                        // safe.verdict(), safe.summary()
 
 gateway.blocking().filter(text);                          // throws Gateway.Blocked on a planted instruction
+gateway.unmasked().undetected().read(path);               // read and judge a file without changing its text
 ```
+
+A citation in the cleaned text can be found again in the original: `result.originalSpan(start, end, page)`
+gives the slice of the original page a slice of the cleaned text covers, and `result.removedSpans()` lists what
+was taken out, never with its text. `gateway.managedPolicy(policy)` blocks by an organisation's rules even when
+the gateway is not `blocking()`, and `gateway.auditLog(path)` appends one JSONL line per call without values or
+text (`COMPLYDOC_MANAGED_POLICY` and `COMPLYDOC_AUDIT_LOG` set both for every gateway).
 
 ## The Veil models
 
@@ -71,14 +78,15 @@ try (Veil veil = Veil.useInstalled()) {          // whichever Veil model is on t
 }
 ```
 
-The weights are not in the jar. Fetch them with `complydoc download-model veil-mini` and
-`complydoc download-model veil-instructions-mini`, then write the ONNX file beside each:
+The weights are not in the jar. Fetch the INT8 ONNX builds, which Java reads as they are:
 
 ```bash
-pip install torch transformers onnx
-python scripts/export_onnx.py ~/.cache/complydoc/models/veil-mini
-python scripts/export_onnx.py ~/.cache/complydoc/models/veil-instructions-mini
+complydoc download-model veil-mini --onnx
+complydoc download-model veil-instructions-mini --onnx
 ```
+
+To read a PyTorch download instead, write the ONNX file beside it (`scripts/export_onnx.py`, which needs
+`pip install torch transformers onnx`).
 
 Nothing is downloaded by Java and nothing reaches a network. Without a model, names are reported as not looked for.
 
@@ -120,7 +128,9 @@ The report has the same shape, and these sections are null or empty:
   not looked for, as Python does when its name model isn't installed.
 - **Part of routing.** The rules and the tiers are there, including the learned page model, but ruled tables and the
   share of invisible text are not measured, so the model reads them as absent on a PDF, and choosing a reader for each
-  page (`routing.readers`) is not done: it needs the page drawn as pdfium draws it.
+  page (`routing.readers`) is not done: its model takes a 224-pixel thumbnail as pdfium draws it, and a page drawn by
+  PDFBox would give different numbers, so it throws rather than answer differently from Python.
+- **Pictures on pages with text** (`ocr_pictures`), which need OCR.
 - **Images.** They need OCR, which complydoc4j doesn't run, so a folder audit lists them as
   skipped. It reads PDF, Word, Excel, PowerPoint, HTML, email, text and Markdown files. For
   each, it checks the ways that format hides text: in a PDF, white, tiny, off-page,

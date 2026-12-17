@@ -65,6 +65,28 @@ public record Smuggled(String kind, int start, int end, String text) {
         return INVISIBLE.matcher(text).replaceAll("");
     }
 
+    /**
+     * The text without invisible characters; each run taken out is added to {@code edits} as
+     * {@code {start, end, 0}} in code points of the text given.
+     */
+    public static String stripInvisible(String text, java.util.List<int[]> edits) {
+        java.util.regex.Matcher matcher = INVISIBLE.matcher(text);
+        StringBuilder out = new StringBuilder();
+        int position = 0;
+        while (matcher.find()) {
+            out.append(text, position, matcher.start());
+            position = matcher.end();
+            int start = cp(text, matcher.start());
+            int end = cp(text, matcher.end());
+            if (!edits.isEmpty() && edits.get(edits.size() - 1)[1] == start) {
+                edits.get(edits.size() - 1)[1] = end;
+            } else {
+                edits.add(new int[] {start, end, 0});
+            }
+        }
+        return out.append(text, position, text.length()).toString();
+    }
+
     private static int cp(String text, int utf16) {
         return text.codePointCount(0, utf16);
     }
