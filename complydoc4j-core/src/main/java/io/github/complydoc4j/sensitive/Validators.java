@@ -27,7 +27,7 @@ public final class Validators {
      * only these earns its tier from the label beside it, not {@code confirmed}.
      */
     public static final Set<String> FORMAT_ONLY = Set.of(
-            "sort_code", "uk_postcode", "uk_phone", "plausible_dob", "in_pan", "in_ifsc", "card_issuer",
+            "sort_code", "uk_postcode", "uk_phone", "plausible_dob", "in_pan", "in_ifsc", "pk_cnic", "card_issuer",
             "card_grouping", "dk_cpr", "e164_phone", "eu_vat", "nanp_phone", "ni_prefix",
             "us_ein", "us_ssn", "real_secret");
 
@@ -71,6 +71,7 @@ public final class Validators {
         v.put("in_pan", Validators::inPan);
         v.put("in_gstin", Validators::inGstin);
         v.put("in_ifsc", Validators::inIfsc);
+        v.put("pk_cnic", Validators::pkCnic);
         v.put("ca_sin", Validators::caSin);
         v.put("au_tfn", Validators::auTfn);
         v.put("jwt_header", Validators::jwtHeader);
@@ -882,6 +883,12 @@ public final class Validators {
                 && Py.allAlpha(Py.head(code, 4))
                 && "0".equals(Py.slice(code, 4, 5))
                 && Py.allAlnum(Py.slice(code, 5, 11));
+    }
+
+    /** Pakistani CNIC: thirteen digits, the first naming the province, 1 to 7. */
+    public static boolean pkCnic(String value) {
+        String digits = digits(value);
+        return digits.length() == 13 && "1234567".indexOf(digits.charAt(0)) >= 0;
     }
 
     public static boolean caSin(String value) {

@@ -2738,12 +2738,12 @@
       "readiness",
       "sensitive"
     ],
-    "config_digest": "fa1e44133c74dd4f",
+    "config_digest": "6d4977524a619395",
     "config_dir": "<complydoc>/src/complydoc/config",
     "content_sent_to": [],
     "context": {
-      "branch": "release/0.8.9",
-      "commit": "bd2ce0bc6e5b88e4a9fdd4df0f64a1ddc913232e",
+      "branch": "feat/pakistan-identifiers",
+      "commit": "74cf8f862328f496f58af21227e498ef34c06f07",
       "dirty": true,
       "repository": "github.com/complydoc/complydoc",
       "url": null,
@@ -2753,7 +2753,7 @@
     "duration_seconds": 0.0,
     "extracted_text_used": true,
     "extractor": "documents",
-    "finished_at": "2026-12-17T19:14:28+00:00",
+    "finished_at": "2026-12-18T11:18:59+00:00",
     "jobs": 1,
     "monthly_volume": null,
     "ner_available": false,
@@ -2769,7 +2769,7 @@
     "sample_size": null,
     "sampled_from": null,
     "schema_version": 28,
-    "started_at": "2026-12-17T19:14:28+00:00",
+    "started_at": "2026-12-18T11:18:59+00:00",
     "target": "documents",
     "timeout_seconds": null,
     "tool_version": "0.8.9",
@@ -2822,7 +2822,7 @@
       "pypdf": "6.21.4"
     },
     "name": "identifiers_eu",
-    "overhead_seconds": 0.11,
+    "overhead_seconds": 0.106,
     "scan": "patterns",
     "seconds": 0.0,
     "stages": [
@@ -3193,9 +3193,9 @@
           }
         ],
         "ids": [
-          "6b30d9dd-7c63-44b6-901b-ba05dcdda908",
-          "f12b47c6-e0d0-44fc-8731-09291f123af5",
-          "0d9ce2b8-d652-4b80-836b-84c9d599cffa"
+          "d43729ee-8edc-47ed-b12e-f0ce79210ea7",
+          "2a780ac4-3160-475a-9ef0-3161a2908afa",
+          "3d0650ab-1095-47e8-a31d-1302ae227f9d"
         ],
         "index": 1,
         "kind": "store",
