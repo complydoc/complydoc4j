@@ -8,6 +8,7 @@ import io.github.complydoc4j.sensitive.SensitiveMatch;
 import io.github.complydoc4j.sensitive.Validators;
 import java.util.Set;
 import java.util.stream.Collectors;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 /** The Pakistani rules, with the answers complydoc's own tests expect. */
@@ -22,6 +23,7 @@ class PakistaniIdentifiersTest {
     }
 
     @Test
+    @Tag("packaged-rules")
     void aContractHasItsIdentityTaxAndTravelNumbers() {
         assertTrue(found("SERVICE AGREEMENT\nCNIC: 35202-1234567-1\nPassport No: AB1234567\nNTN: 1234567-8\n"
                 + "Address: House No. 12, Street 5, Block C, Gulberg III, Lahore 54660, Pakistan\n")
