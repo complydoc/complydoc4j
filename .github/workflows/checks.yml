@@ -47,7 +47,10 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: maven
+      - name: Test the rules shipped in the Java package
+        run: mvn --batch-mode -pl complydoc4j-core -Dgroups=packaged-rules -DfailIfNoTests=true test
       - run: scripts/update-golden.sh complydoc
       - run: cp complydoc4j-conformance/src/test/resources/golden/config/* complydoc4j-core/src/main/resources/io/github/complydoc4j/config/
-      - run: mvn --batch-mode verify
+      - name: Check Java against the rules from Python development
+        run: mvn --batch-mode -DexcludedGroups=packaged-rules verify
       - run: git status --short

@@ -1,6 +1,6 @@
 {
   "aggregate": {
-    "analyse_seconds": 0.004,
+    "analyse_seconds": 0.005,
     "annual_text_usd": null,
     "annual_vision_usd": null,
     "categories_not_scanned": {
@@ -2234,7 +2234,7 @@
       },
       "sha256": "fbc9d065b5aef9c40a1f34ee6f81c227ac674d7765f193a68ddf09531fcc1e1f",
       "timing": {
-        "analyse_seconds": 0.004,
+        "analyse_seconds": 0.005,
         "read_seconds": 0.0,
         "scan_seconds": 0.004,
         "seconds_per_page": 0.008,
@@ -2634,22 +2634,22 @@
       "readiness",
       "sensitive"
     ],
-    "config_digest": "fa1e44133c74dd4f",
+    "config_digest": "6d4977524a619395",
     "config_dir": "<complydoc>/src/complydoc/config",
     "content_sent_to": [],
     "context": {
-      "branch": "release/0.8.9",
-      "commit": "bd2ce0bc6e5b88e4a9fdd4df0f64a1ddc913232e",
+      "branch": "feat/pakistan-identifiers",
+      "commit": "74cf8f862328f496f58af21227e498ef34c06f07",
       "dirty": true,
       "repository": "github.com/complydoc/complydoc",
       "url": null,
       "workflow": null
     },
     "documents_read_after_worker_failure": 0,
-    "duration_seconds": 0.019,
+    "duration_seconds": 0.009,
     "extracted_text_used": true,
     "extractor": "documents",
-    "finished_at": "2026-12-17T19:14:27+00:00",
+    "finished_at": "2026-12-18T11:18:58+00:00",
     "jobs": 1,
     "monthly_volume": null,
     "ner_available": false,
@@ -2665,7 +2665,7 @@
     "sample_size": null,
     "sampled_from": null,
     "schema_version": 28,
-    "started_at": "2026-12-17T19:14:27+00:00",
+    "started_at": "2026-12-18T11:18:58+00:00",
     "target": "documents",
     "timeout_seconds": null,
     "tool_version": "0.8.9",
@@ -2717,9 +2717,9 @@
       "langchain-text-splitters": "1.1.2"
     },
     "name": "hidden_unicode",
-    "overhead_seconds": 1.11,
+    "overhead_seconds": 0.956,
     "scan": "patterns",
-    "seconds": 0.019,
+    "seconds": 0.009,
     "stages": [
       {
         "characters_in": 324,
@@ -2862,11 +2862,11 @@
         "hosts": [],
         "identifiers": [],
         "ids": [
-          "36abc827-c4e9-4828-a508-2757483ffb96",
-          "23f90990-c713-4d4f-9e7b-27c2025089f3",
-          "b5cc8762-883e-406f-baef-d66e53872b3a",
-          "cf0ac5ae-372c-4735-920f-84df7bd50a50",
-          "0e538201-0fd7-43e7-915f-1884b6bbe065"
+          "d8c0f61c-75fa-421f-b29b-2619b7c877d8",
+          "4b02345c-cdcf-4b64-8b49-21f3758f5127",
+          "8a5789d4-8f72-46cc-83b4-69bfa169f226",
+          "5ecb2b18-06e8-4994-90e5-acade4209c85",
+          "affedb5f-771c-4ab3-a1af-100af1c5ffc8"
         ],
         "index": 1,
         "kind": "store",
@@ -2932,7 +2932,7 @@
           }
         ],
         "scanned": "patterns",
-        "seconds": 0.0189,
+        "seconds": 0.0091,
         "sources": [
           "hidden_unicode.txt"
         ],
@@ -3026,9 +3026,9 @@
           }
         ],
         "scanned": "patterns",
-        "seconds": 0.0189,
+        "seconds": 0.009,
         "sources": [],
-        "started": 0.0001,
+        "started": 0.0002,
         "tags": [
           "LangChain"
         ],

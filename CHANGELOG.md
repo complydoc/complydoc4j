@@ -8,6 +8,8 @@ follows complydoc's report schema, which is versioned separately, as `run.schema
 
 ### Added
 
+- Pakistani CNICs, NTNs, passport numbers and Pakistani or Indian street addresses are found,
+  as in complydoc, with `pk_cnic` checking a CNIC's thirteen digits and province.
 - Indian GSTIN and IFSC codes, and bank account numbers of nine to eighteen digits beside an
   account label, are found. Account numbers, IBANs, card numbers and addresses that OCR joins
   to the words before them are found too, and so are names in a drawing's title block and Thai
