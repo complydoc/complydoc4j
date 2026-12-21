@@ -8,6 +8,10 @@ follows complydoc's report schema, which is versioned separately, as `run.schema
 
 ### Added
 
+- Medical record numbers, IP addresses, account numbers beside an `Acct` or `account no.` label,
+  and US SSNs that show only their last four digits (`xxx-xx-1660`) are found, as in complydoc.
+  The new `ipv4` check backs the IP addresses. Dates of birth, card numbers and other values
+  that OCR glues to their label are found too.
 - Pakistani CNICs, NTNs, passport numbers and Pakistani or Indian street addresses are found,
   as in complydoc, with `pk_cnic` checking a CNIC's thirteen digits and province.
 - Indian GSTIN and IFSC codes, and bank account numbers of nine to eighteen digits beside an
@@ -38,6 +42,10 @@ follows complydoc's report schema, which is versioned separately, as `run.schema
 
 ### Fixed
 
+- `fr_nir` accepts only the ways a NIR is written, so an eleven-digit ID beside a ZIP code is no
+  longer one. `iban_mod97` accepts only countries that issue IBANs. A number beside an account
+  label is left to its own category, such as a card or an Indian bank account. These follow
+  complydoc#331.
 - Fewer wrong identifier flags in business documents, as in complydoc. A context label
   counts only on the value's own line, or the line above when that line has no words
   before the value, and only as whole words. A value after the label of another field

@@ -29,7 +29,7 @@ public final class Validators {
     public static final Set<String> FORMAT_ONLY = Set.of(
             "sort_code", "uk_postcode", "uk_phone", "plausible_dob", "in_pan", "in_ifsc", "pk_cnic", "card_issuer",
             "card_grouping", "dk_cpr", "e164_phone", "eu_vat", "nanp_phone", "ni_prefix",
-            "us_ein", "us_ssn", "real_secret");
+            "us_ein", "us_ssn", "ipv4", "real_secret");
 
     public static final Map<String, Predicate<String>> VALIDATORS;
 
@@ -46,6 +46,7 @@ public final class Validators {
         v.put("plausible_dob", Validators::plausibleDob);
         v.put("us_ssn", Validators::usSsn);
         v.put("us_ein", Validators::usEin);
+        v.put("ipv4", Validators::ipv4);
         v.put("aba_routing", Validators::abaRouting);
         v.put("nl_bsn", Validators::nlBsn);
         v.put("pt_nif", Validators::ptNif);
@@ -286,11 +287,26 @@ public final class Validators {
             Map.entry("PT", 25), Map.entry("RO", 24), Map.entry("SA", 24), Map.entry("SE", 24),
             Map.entry("SI", 19), Map.entry("SK", 24), Map.entry("SM", 27), Map.entry("TR", 26));
 
+    /** The SWIFT IBAN registry, and the countries of Africa that use IBANs outside it. */
+    private static final Set<String> IBAN_COUNTRIES = Set.of(
+            "AD", "AE", "AL", "AT", "AZ", "BA", "BE", "BG", "BH", "BI", "BR", "BY", "CH", "CR", "CY", "CZ",
+            "DE", "DJ", "DK", "DO", "EE", "EG", "ES", "FI", "FK", "FO", "FR", "GB", "GE", "GI", "GL", "GR",
+            "GT", "HN", "HR", "HU", "IE", "IL", "IQ", "IS", "IT", "JO", "KW", "KZ", "LB", "LC", "LI", "LT",
+            "LU", "LV", "LY", "MC", "MD", "ME", "MK", "MN", "MR", "MT", "MU", "NI", "NL", "NO", "OM", "PK",
+            "PL", "PS", "PT", "QA", "RO", "RS", "RU", "SA", "SC", "SD", "SE", "SI", "SK", "SM", "SO", "ST",
+            "SV", "TL", "TN", "TR", "UA", "VA", "VG", "XK", "YE", "AO", "BF", "BJ", "CF", "CG", "CI", "CM",
+            "CV", "DZ", "GA", "GQ", "GW", "IR", "KM", "MA", "MG", "ML", "MZ", "NE", "SN", "TD", "TG");
+
     public static boolean ibanMod97(String value) {
         String cleaned = Py.upper(noSpace(value));
         int length = Py.len(cleaned);
         if (length < 15 || length > 34 || !Py.allAlpha(Py.head(cleaned, 2))
                 || !Py.allDigits(Py.slice(cleaned, 2, 4))) {
+            return false;
+        }
+        // Only the countries that issue IBANs: a code in a US patient list passed mod-97 with a
+        // country that does not exist.
+        if (!IBAN_COUNTRIES.contains(Py.head(cleaned, 2))) {
             return false;
         }
         // Each country's IBAN has one length. Without it, a Portuguese CPE code and the word
@@ -410,8 +426,13 @@ public final class Validators {
     /** Overridable for tests: the day ages are measured from. */
     static java.util.function.Supplier<LocalDate> today = LocalDate::now;
 
+    /** Where a written date's spaces were: between a digit and a letter. */
+    private static final Pattern DIGIT_LETTER = Pattern.compile(
+            "(?<=\\d)(?=[^\\W\\d_])|(?<=[^\\W\\d_])(?=\\d)", Pattern.UNICODE_CHARACTER_CLASS);
+
     public static boolean plausibleDob(String value) {
-        String text = Py.collapse(value);
+        // OCR drops the spaces of a written date: 14March1981.
+        String text = DIGIT_LETTER.matcher(Py.collapse(value)).replaceAll(" ");
         for (DateFormat format : DATE_FORMATS) {
             Matcher m = format.pattern().matcher(text);
             if (!m.matches()) {
@@ -452,7 +473,15 @@ public final class Validators {
 
     // --- other jurisdictions ----------------------------------------------------------
 
+    /** An SSN that shows only its last four digits, which HIPAA still counts as an identifier. */
+    private static final Pattern MASKED_SSN =
+            Pattern.compile("[xX*•#]{3}-[xX*•#]{2}-(\\d{4})", Pattern.UNICODE_CHARACTER_CLASS);
+
     public static boolean usSsn(String value) {
+        Matcher masked = MASKED_SSN.matcher(Py.strip(value));
+        if (masked.matches()) {
+            return !masked.group(1).equals("0000");
+        }
         String digits = digits(value);
         if (digits.length() != 9) {
             return false;
@@ -464,6 +493,21 @@ public final class Validators {
             return false;
         }
         return !group.equals("00") && !serial.equals("0000");
+    }
+
+    /** Four numbers from 0 to 255, none written with a leading zero. */
+    public static boolean ipv4(String value) {
+        String[] parts = value.split("\\.", -1);
+        if (parts.length != 4) {
+            return false;
+        }
+        for (String part : parts) {
+            if (part.isEmpty() || !Py.allDigits(part) || !asciiDigits(part)
+                    || part.length() > 1 && part.startsWith("0") || integer(part).intValue() > 255) {
+                return false;
+            }
+        }
+        return true;
     }
 
     public static boolean usEin(String value) {
@@ -544,7 +588,18 @@ public final class Validators {
         return String.valueOf("WABCDEFGHIJKLMNOPQRSTUV".charAt(index)).equals(Py.slice(cleaned, 7, 8));
     }
 
+    /** How a NIR is written: unbroken, with its key apart, or in the groups of the carte Vitale. */
+    private static final Set<List<Integer>> NIR_GROUPS = Set.of(
+            List.of(15), List.of(13, 2), List.of(1, 2, 2, 2, 3, 3, 2), List.of(1, 2, 2, 5, 3, 2));
+
+    /**
+     * The key passes one number in 97, so an eleven-digit member ID and a ZIP code side by side
+     * in a table now and then pass it. A NIR is not broken up that way.
+     */
     public static boolean frNir(String value) {
+        if (!NIR_GROUPS.contains(Py.split(value).stream().map(Py::len).toList())) {
+            return false;
+        }
         String cleaned = Py.upper(noSpace(value));
         String body = Py.head(cleaned, 13).replace("2A", "19").replace("2B", "18");
         String check = Py.slice(cleaned, 13, 15);
