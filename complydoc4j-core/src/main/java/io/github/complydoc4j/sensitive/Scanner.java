@@ -242,6 +242,12 @@ public final class Scanner {
             "(?i)\\b(?:card|cart[ãa]o|tarjeta|carte|karte|visa|mastercard|amex|pan)"
             + "(?:\\b|(?=\\d|num|no\\b|no\\.?\\d))");
     /**
+     * OCR runs the word before into the label and the label into the number, {@code tocard4111...}:
+     * a card word right against the digits still names them.
+     */
+    private static final Pattern GLUED_CARD_WORD = PyRegex.compile(
+            "(?i)(?:card|cart[ãa]o|tarjeta|carte|karte)(?:[ ]?(?:number|no\\.?))?[ \\t]*[:#]?[ \\t]*$");
+    /**
      * On an Indian invoice "PAN" is the Permanent Account Number, a tax identifier, not a card's
      * primary account number: {@code PAN: AAPFU0939F} names no card.
      */
@@ -263,7 +269,8 @@ public final class Scanner {
         String line = text.substring(lineStart, lineEnd < 0 ? text.length() : lineEnd);
         String before = text.substring(lineStart, start);
         boolean digits = Py.allDigits(value);
-        boolean besideACardWord = CARD_WORDS.matcher(IN_PAN_LABEL.matcher(line).replaceAll(" ")).find();
+        boolean besideACardWord = CARD_WORDS.matcher(IN_PAN_LABEL.matcher(line).replaceAll(" ")).find()
+                || GLUED_CARD_WORD.matcher(before).find();
         if ("card_number".equals(categoryId) && digits && !besideACardWord) {
             // Thirteen to nineteen digits in a row pass Luhn one time in ten: an IMEI, an
             // EAN-13 barcode, a serial number. Unbroken, it is a card only beside a card word.
@@ -298,11 +305,20 @@ public final class Scanner {
         return at;
     }
 
+    /**
+     * Labelled catch-alls, taken only where no identifier of the exclusive group was found: an
+     * account number beside its label may already be reported in its own category.
+     */
+    private static final Set<String> FALLBACK_GROUP = Set.of("account_number");
+
     private static List<Candidate> resolveOverlaps(List<Candidate> candidates) {
         List<Candidate> exclusive = new ArrayList<>();
+        List<Candidate> fallback = new ArrayList<>();
         List<Candidate> independent = new ArrayList<>();
         for (Candidate candidate : candidates) {
-            (EXCLUSIVE_GROUP.contains(candidate.categoryId()) ? exclusive : independent).add(candidate);
+            String id = candidate.categoryId();
+            (EXCLUSIVE_GROUP.contains(id) ? exclusive : FALLBACK_GROUP.contains(id) ? fallback : independent)
+                    .add(candidate);
         }
         // Longest first; at equal length a match beside its own label wins. A stable sort, as
         // Python's, so ties keep the order the categories are configured in.
@@ -320,6 +336,13 @@ public final class Scanner {
             }
             taken.add(new int[] {start, end});
             accepted.add(candidate);
+        }
+        for (Candidate candidate : fallback) {
+            int start = candidate.finding().start();
+            int end = candidate.finding().end();
+            if (taken.stream().noneMatch(t -> start < t[1] && t[0] < end)) {
+                accepted.add(candidate);
+            }
         }
         accepted.addAll(independent);
         return accepted;
