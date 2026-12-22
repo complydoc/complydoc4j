@@ -75,6 +75,8 @@ public final class Validators {
         v.put("pk_cnic", Validators::pkCnic);
         v.put("ca_sin", Validators::caSin);
         v.put("au_tfn", Validators::auTfn);
+        v.put("au_abn", Validators::auAbn);
+        v.put("au_medicare", Validators::auMedicare);
         v.put("jwt_header", Validators::jwtHeader);
         v.put("real_secret", Validators::realSecret);
         VALIDATORS = java.util.Collections.unmodifiableMap(v);
@@ -954,6 +956,20 @@ public final class Validators {
     public static boolean auTfn(String value) {
         String digits = digits(value);
         return digits.length() == 9 && weightedMod(digits, new int[] {1, 4, 3, 7, 5, 8, 6, 9, 10}, 11) == 0;
+    }
+
+    public static boolean auAbn(String value) {
+        String digits = digits(value);
+        if (digits.length() != 11 || d(digits, 0) == 0) return false;
+        String adjusted = (d(digits, 0) - 1) + digits.substring(1);
+        return weightedMod(adjusted, new int[] {10, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19}, 89) == 0;
+    }
+
+    public static boolean auMedicare(String value) {
+        String digits = digits(value);
+        if (digits.length() != 10 && digits.length() != 11) return false;
+        if (d(digits, 0) < 2 || d(digits, 0) > 6 || digits.indexOf('0', 9) >= 0) return false;
+        return weightedMod(digits.substring(0, 8), new int[] {1, 3, 7, 9, 1, 3, 7, 9}, 10) == d(digits, 8);
     }
 
     // --- Credentials ----------------------------------------------------------------
