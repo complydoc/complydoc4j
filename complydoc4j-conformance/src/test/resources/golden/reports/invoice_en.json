@@ -2602,12 +2602,12 @@
       "readiness",
       "sensitive"
     ],
-    "config_digest": "7cc0003c3eb071e7",
+    "config_digest": "f331e9038891637c",
     "config_dir": "<complydoc>/src/complydoc/config",
     "content_sent_to": [],
     "context": {
-      "branch": "merge/326",
-      "commit": "009d82ec0fffa52f6b7f0e3fc0075ab0aeb6abcb",
+      "branch": "merge/327",
+      "commit": "2b6e7daba3f4575a0dea9555197c904adaa0d7b5",
       "dirty": false,
       "repository": "github.com/complydoc/complydoc",
       "url": null,
@@ -2617,7 +2617,7 @@
     "duration_seconds": 0.0,
     "extracted_text_used": true,
     "extractor": "documents",
-    "finished_at": "2026-12-23T22:53:19+00:00",
+    "finished_at": "2026-12-23T23:05:06+00:00",
     "jobs": 1,
     "monthly_volume": null,
     "ner_available": false,
@@ -2633,7 +2633,7 @@
     "sample_size": null,
     "sampled_from": null,
     "schema_version": 28,
-    "started_at": "2026-12-23T22:53:19+00:00",
+    "started_at": "2026-12-23T23:05:06+00:00",
     "target": "documents",
     "timeout_seconds": null,
     "tool_version": "0.8.10",
@@ -2686,7 +2686,7 @@
       "pypdf": "6.21.4"
     },
     "name": "invoice_en",
-    "overhead_seconds": 0.109,
+    "overhead_seconds": 0.097,
     "scan": "patterns",
     "seconds": 0.0,
     "stages": [
@@ -2881,9 +2881,9 @@
           }
         ],
         "ids": [
-          "f5092c56-783a-43d1-a125-531ffad4dfa8",
-          "99e074f3-e12e-44e1-aff9-6f7fb3379204",
-          "8492228e-6e4a-46c4-8d42-1ed70020d6f8"
+          "f3375332-5871-4bc0-a9fe-36f110630a7c",
+          "32a10e30-a884-4e45-bfb8-d62c0062a57d",
+          "8fc45864-7e7a-4d7b-97c6-7f14c97ae684"
         ],
         "index": 1,
         "kind": "store",
@@ -2929,7 +2929,7 @@
           }
         ],
         "scanned": "patterns",
-        "seconds": 0.0002,
+        "seconds": 0.0003,
         "sources": [
           "invoice_en.txt"
         ],
@@ -3039,7 +3039,7 @@
           }
         ],
         "scanned": "patterns",
-        "seconds": 0.0001,
+        "seconds": 0.0002,
         "sources": [],
         "started": 0.0001,
         "tags": [
