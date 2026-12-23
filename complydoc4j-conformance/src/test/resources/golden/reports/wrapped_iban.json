@@ -2535,12 +2535,12 @@
       "readiness",
       "sensitive"
     ],
-    "config_digest": "7cc0003c3eb071e7",
+    "config_digest": "f331e9038891637c",
     "config_dir": "<complydoc>/src/complydoc/config",
     "content_sent_to": [],
     "context": {
-      "branch": "merge/326",
-      "commit": "009d82ec0fffa52f6b7f0e3fc0075ab0aeb6abcb",
+      "branch": "merge/327",
+      "commit": "2b6e7daba3f4575a0dea9555197c904adaa0d7b5",
       "dirty": false,
       "repository": "github.com/complydoc/complydoc",
       "url": null,
@@ -2550,7 +2550,7 @@
     "duration_seconds": 0.0,
     "extracted_text_used": true,
     "extractor": "documents",
-    "finished_at": "2026-12-23T22:53:19+00:00",
+    "finished_at": "2026-12-23T23:05:06+00:00",
     "jobs": 1,
     "monthly_volume": null,
     "ner_available": false,
@@ -2566,7 +2566,7 @@
     "sample_size": null,
     "sampled_from": null,
     "schema_version": 28,
-    "started_at": "2026-12-23T22:53:19+00:00",
+    "started_at": "2026-12-23T23:05:06+00:00",
     "target": "documents",
     "timeout_seconds": null,
     "tool_version": "0.8.10",
@@ -2619,7 +2619,7 @@
       "pypdf": "6.21.4"
     },
     "name": "wrapped_iban",
-    "overhead_seconds": 0.105,
+    "overhead_seconds": 0.093,
     "scan": "patterns",
     "seconds": 0.0,
     "stages": [
@@ -2792,9 +2792,9 @@
           }
         ],
         "ids": [
-          "3469f245-8da8-4f50-9bd0-1efbe91cd7a1",
-          "3d64f890-725e-435c-830c-a04aa854d163",
-          "b16ca458-b550-4413-aecc-939b2b6c105f"
+          "749ea69d-1280-48e1-a326-f4b045a6da3c",
+          "ff0445cd-4614-46ff-977d-13c72a14556a",
+          "bd1356cb-83a9-42f0-a7ae-f55c67c02bbe"
         ],
         "index": 1,
         "kind": "store",

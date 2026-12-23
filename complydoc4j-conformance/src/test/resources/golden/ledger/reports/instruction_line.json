@@ -1,6 +1,6 @@
 {
   "aggregate": {
-    "analyse_seconds": 0.001,
+    "analyse_seconds": 0.0,
     "annual_text_usd": null,
     "annual_vision_usd": null,
     "categories_not_scanned": {
@@ -34,18 +34,18 @@
     "pages_total": 1,
     "pages_unreadable": 0,
     "projected_seconds": {
-      "100": 0.3,
-      "1000": 3.0,
-      "10000": 30.0,
-      "100000": 300.0
+      "100": 0.2,
+      "1000": 2.0,
+      "10000": 20.0,
+      "100000": 200.0
     },
     "read_seconds": 0.0,
     "readiness_bands": {
       "ready": 1
     },
     "scan_seconds": 0.002,
-    "seconds_per_document": 0.003,
-    "seconds_per_page": 0.003,
+    "seconds_per_document": 0.002,
+    "seconds_per_page": 0.002,
     "sensitive_by_category": {
       "email_address": 1
     },
@@ -216,7 +216,7 @@
         "poor": 0
       }
     },
-    "total_seconds": 0.003,
+    "total_seconds": 0.002,
     "total_text_path_usd": 5.4e-06,
     "total_vision_path_usd": null
   },
@@ -2162,12 +2162,12 @@
       },
       "sha256": "0834fe95732632a77efa05b6a31b3b30589c9852d115fb41505a145dfaad5c65",
       "timing": {
-        "analyse_seconds": 0.001,
+        "analyse_seconds": 0.0,
         "read_seconds": 0.0,
         "scan_seconds": 0.002,
-        "seconds_per_page": 0.003,
+        "seconds_per_page": 0.002,
         "started_at": null,
-        "total_seconds": 0.003
+        "total_seconds": 0.002
       },
       "verification": null,
       "visibility_checked": false,
@@ -2545,12 +2545,12 @@
       "readiness",
       "sensitive"
     ],
-    "config_digest": "7cc0003c3eb071e7",
+    "config_digest": "f331e9038891637c",
     "config_dir": "<complydoc>/src/complydoc/config",
     "content_sent_to": [],
     "context": {
-      "branch": "merge/326",
-      "commit": "009d82ec0fffa52f6b7f0e3fc0075ab0aeb6abcb",
+      "branch": "merge/327",
+      "commit": "2b6e7daba3f4575a0dea9555197c904adaa0d7b5",
       "dirty": false,
       "repository": "github.com/complydoc/complydoc",
       "url": null,
@@ -2560,7 +2560,7 @@
     "duration_seconds": 0.0,
     "extracted_text_used": true,
     "extractor": "documents",
-    "finished_at": "2026-12-23T22:53:19+00:00",
+    "finished_at": "2026-12-23T23:05:05+00:00",
     "jobs": 1,
     "monthly_volume": null,
     "ner_available": false,
@@ -2576,7 +2576,7 @@
     "sample_size": null,
     "sampled_from": null,
     "schema_version": 28,
-    "started_at": "2026-12-23T22:53:19+00:00",
+    "started_at": "2026-12-23T23:05:05+00:00",
     "target": "documents",
     "timeout_seconds": null,
     "tool_version": "0.8.10",
@@ -2629,7 +2629,7 @@
       "pypdf": "6.21.4"
     },
     "name": "instruction_line",
-    "overhead_seconds": 0.108,
+    "overhead_seconds": 0.095,
     "scan": "patterns",
     "seconds": 0.0,
     "stages": [
@@ -2770,8 +2770,8 @@
           }
         ],
         "ids": [
-          "ea43ba71-e839-41e5-a8fa-15a8f7df5b56",
-          "678dcb5b-9645-4138-8880-27c0186b2e5c"
+          "5dbf9429-38a1-4727-88fd-6ba82669fc2b",
+          "b1fa8eed-8992-467f-94e3-152cdd1e0f94"
         ],
         "index": 1,
         "kind": "store",
@@ -2807,7 +2807,7 @@
           }
         ],
         "scanned": "patterns",
-        "seconds": 0.0002,
+        "seconds": 0.0001,
         "sources": [
           "instruction_line.txt"
         ],

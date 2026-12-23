@@ -54,6 +54,8 @@ public final class Validators {
         v.put("es_dni", Validators::esDni);
         v.put("ie_pps", Validators::iePps);
         v.put("fr_nir", Validators::frNir);
+        v.put("fr_siren", Validators::frSiren);
+        v.put("fr_siret", Validators::frSiret);
         v.put("de_steuer_id", Validators::deSteuerId);
         v.put("eu_vat", Validators::euVat);
         v.put("card_grouping", Validators::cardGrouping);
@@ -612,6 +614,28 @@ public final class Validators {
         }
         java.math.BigInteger ninetySeven = java.math.BigInteger.valueOf(97);
         return integer(check).intValue() == 97 - integer(body).mod(ninetySeven).intValue();
+    }
+
+    /** French SIREN company number: nine digits with a Luhn check digit. */
+    public static boolean frSiren(String value) {
+        String digits = digits(value);
+        return digits.length() == 9 && !"000000000".equals(digits) && luhnValid(digits);
+    }
+
+    /** French SIRET: a SIREN and a 5-digit NIC. La Poste's other sites use a digit sum mod 5. */
+    public static boolean frSiret(String value) {
+        String digits = digits(value);
+        if (digits.length() != 14 || !frSiren(digits.substring(0, 9))) {
+            return false;
+        }
+        if (digits.startsWith("356000000") && !"35600000000048".equals(digits)) {
+            int total = 0;
+            for (int i = 0; i < digits.length(); i++) {
+                total += d(digits, i);
+            }
+            return total % 5 == 0;
+        }
+        return luhnValid(digits);
     }
 
     public static boolean deSteuerId(String value) {

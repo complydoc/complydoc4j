@@ -35,7 +35,8 @@ public final class Scanner {
             "ni_number", "sort_code", "bank_account_number", "in_bank_account", "iban", "card_number", "phone_number",
             "date_of_birth", "vat_number", "utr", "international_phone", "us_phone", "us_ssn",
             "us_ein", "us_routing_number", "nl_bsn", "pt_nif", "pt_niss", "pt_civil_id", "pt_phone", "de_steuer_id", "be_national_number",
-            "pl_pesel", "se_personnummer", "dk_cpr", "no_fnr", "fi_hetu", "fr_nir", "ch_ahv", "br_cpf", "br_cnpj",
+            "pl_pesel", "se_personnummer", "dk_cpr", "no_fnr", "fi_hetu", "fr_nir", "fr_siren", "fr_siret",
+            "ch_ahv", "br_cpf", "br_cnpj",
             "in_aadhaar", "pk_cnic", "pk_ntn", "ca_sin", "au_tfn", "au_abn", "au_medicare",
             "api_key", "access_token", "password");
 
