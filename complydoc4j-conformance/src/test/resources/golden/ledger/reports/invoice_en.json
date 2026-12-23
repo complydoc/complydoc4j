@@ -1,6 +1,6 @@
 {
   "aggregate": {
-    "analyse_seconds": 0.001,
+    "analyse_seconds": 0.0,
     "annual_text_usd": null,
     "annual_vision_usd": null,
     "categories_not_scanned": {
@@ -806,54 +806,6 @@
           }
         ],
         "batch_per_1000_usd": 0.178,
-        "display_name": "Gemini 4 Argon",
-        "input_per_mtok_usd": 4.0,
-        "max_input_tokens": 1048576,
-        "model_id": "gemini-4-argon",
-        "price_source": "imported",
-        "provider": "gemini",
-        "supports_vision": true,
-        "tokenizer": "o200k_basex1",
-        "vision_formula": "flat_then_tiled"
-      },
-      {
-        "accepts_pdf": true,
-        "architectures": [
-          {
-            "annual_usd": null,
-            "documents_served": 0,
-            "documents_total": 1,
-            "folder_usd": null,
-            "key": "text_layer",
-            "label": "Text layer",
-            "note": "Only documents that already carry a text layer.",
-            "per_1000_usd": null,
-            "per_document_usd": null
-          },
-          {
-            "annual_usd": null,
-            "documents_served": 1,
-            "documents_total": 1,
-            "folder_usd": 0.000356,
-            "key": "text_ocr",
-            "label": "Text + local OCR",
-            "note": "Every document. Scans are read locally first, which costs nothing to send.",
-            "per_1000_usd": 0.356,
-            "per_document_usd": 0.000356
-          },
-          {
-            "annual_usd": null,
-            "documents_served": 0,
-            "documents_total": 1,
-            "folder_usd": null,
-            "key": "vision",
-            "label": "Vision",
-            "note": "Every document, sent as page images.",
-            "per_1000_usd": null,
-            "per_document_usd": null
-          }
-        ],
-        "batch_per_1000_usd": 0.178,
         "display_name": "Gemini 4 Carbon",
         "input_per_mtok_usd": 4.0,
         "max_input_tokens": 1048576,
@@ -954,6 +906,54 @@
         "input_per_mtok_usd": 3.0,
         "max_input_tokens": 1048576,
         "model_id": "gemini-4-neon",
+        "price_source": "imported",
+        "provider": "gemini",
+        "supports_vision": true,
+        "tokenizer": "o200k_basex1",
+        "vision_formula": "flat_then_tiled"
+      },
+      {
+        "accepts_pdf": true,
+        "architectures": [
+          {
+            "annual_usd": null,
+            "documents_served": 0,
+            "documents_total": 1,
+            "folder_usd": null,
+            "key": "text_layer",
+            "label": "Text layer",
+            "note": "Only documents that already carry a text layer.",
+            "per_1000_usd": null,
+            "per_document_usd": null
+          },
+          {
+            "annual_usd": null,
+            "documents_served": 1,
+            "documents_total": 1,
+            "folder_usd": 0.0001335,
+            "key": "text_ocr",
+            "label": "Text + local OCR",
+            "note": "Every document. Scans are read locally first, which costs nothing to send.",
+            "per_1000_usd": 0.13349999999999998,
+            "per_document_usd": 0.0001335
+          },
+          {
+            "annual_usd": null,
+            "documents_served": 0,
+            "documents_total": 1,
+            "folder_usd": null,
+            "key": "vision",
+            "label": "Vision",
+            "note": "Every document, sent as page images.",
+            "per_1000_usd": null,
+            "per_document_usd": null
+          }
+        ],
+        "batch_per_1000_usd": 0.06674999999999999,
+        "display_name": "Gemini Helium",
+        "input_per_mtok_usd": 1.5,
+        "max_input_tokens": 1048576,
+        "model_id": "gemini-helium",
         "price_source": "imported",
         "provider": "gemini",
         "supports_vision": true,
@@ -1458,12 +1458,12 @@
             "annual_usd": null,
             "documents_served": 1,
             "documents_total": 1,
-            "folder_usd": 0.0001335,
+            "folder_usd": 1.869e-05,
             "key": "text_ocr",
             "label": "Text + local OCR",
             "note": "Every document. Scans are read locally first, which costs nothing to send.",
-            "per_1000_usd": 0.13349999999999998,
-            "per_document_usd": 0.0001335
+            "per_1000_usd": 0.01869,
+            "per_document_usd": 1.869e-05
           },
           {
             "annual_usd": null,
@@ -1478,10 +1478,58 @@
           }
         ],
         "batch_per_1000_usd": null,
-        "display_name": "Magistral Medium (latest)",
-        "input_per_mtok_usd": 1.5,
-        "max_input_tokens": 262144,
-        "model_id": "magistral-medium-latest",
+        "display_name": "Mistral 5 Flash",
+        "input_per_mtok_usd": 0.21,
+        "max_input_tokens": 1048576,
+        "model_id": "mistral-5-flash",
+        "price_source": "imported",
+        "provider": "mistral",
+        "supports_vision": true,
+        "tokenizer": "o200k_basex1",
+        "vision_formula": "tiled_512"
+      },
+      {
+        "accepts_pdf": true,
+        "architectures": [
+          {
+            "annual_usd": null,
+            "documents_served": 0,
+            "documents_total": 1,
+            "folder_usd": null,
+            "key": "text_layer",
+            "label": "Text layer",
+            "note": "Only documents that already carry a text layer.",
+            "per_1000_usd": null,
+            "per_document_usd": null
+          },
+          {
+            "annual_usd": null,
+            "documents_served": 1,
+            "documents_total": 1,
+            "folder_usd": 9.345e-06,
+            "key": "text_ocr",
+            "label": "Text + local OCR",
+            "note": "Every document. Scans are read locally first, which costs nothing to send.",
+            "per_1000_usd": 0.009345,
+            "per_document_usd": 9.345e-06
+          },
+          {
+            "annual_usd": null,
+            "documents_served": 0,
+            "documents_total": 1,
+            "folder_usd": null,
+            "key": "vision",
+            "label": "Vision",
+            "note": "Every document, sent as page images.",
+            "per_1000_usd": null,
+            "per_document_usd": null
+          }
+        ],
+        "batch_per_1000_usd": null,
+        "display_name": "Mistral 5 Nano",
+        "input_per_mtok_usd": 0.105,
+        "max_input_tokens": 1048576,
+        "model_id": "mistral-5-nano",
         "price_source": "imported",
         "provider": "mistral",
         "supports_vision": true,
@@ -1583,57 +1631,9 @@
         "supports_vision": true,
         "tokenizer": "o200k_basex1",
         "vision_formula": "tiled_512"
-      },
-      {
-        "accepts_pdf": true,
-        "architectures": [
-          {
-            "annual_usd": null,
-            "documents_served": 0,
-            "documents_total": 1,
-            "folder_usd": null,
-            "key": "text_layer",
-            "label": "Text layer",
-            "note": "Only documents that already carry a text layer.",
-            "per_1000_usd": null,
-            "per_document_usd": null
-          },
-          {
-            "annual_usd": null,
-            "documents_served": 1,
-            "documents_total": 1,
-            "folder_usd": 1.335e-05,
-            "key": "text_ocr",
-            "label": "Text + local OCR",
-            "note": "Every document. Scans are read locally first, which costs nothing to send.",
-            "per_1000_usd": 0.013349999999999999,
-            "per_document_usd": 1.335e-05
-          },
-          {
-            "annual_usd": null,
-            "documents_served": 0,
-            "documents_total": 1,
-            "folder_usd": null,
-            "key": "vision",
-            "label": "Vision",
-            "note": "Every document, sent as page images.",
-            "per_1000_usd": null,
-            "per_document_usd": null
-          }
-        ],
-        "batch_per_1000_usd": null,
-        "display_name": "Mistral Small 4",
-        "input_per_mtok_usd": 0.15,
-        "max_input_tokens": 262144,
-        "model_id": "mistral-small-2603",
-        "price_source": "imported",
-        "provider": "mistral",
-        "supports_vision": true,
-        "tokenizer": "o200k_basex1",
-        "vision_formula": "tiled_512"
       }
     ],
-    "prices_as_of": "2026-12-15",
+    "prices_as_of": "2026-12-21",
     "resolutions": [
       "low",
       "medium",
@@ -2207,7 +2207,7 @@
       },
       "sha256": "74321dca5f22bad9193162ed05a0e481bca2d0c2a00a045c01a848f78d499c33",
       "timing": {
-        "analyse_seconds": 0.001,
+        "analyse_seconds": 0.0,
         "read_seconds": 0.0,
         "scan_seconds": 0.002,
         "seconds_per_page": 0.002,
@@ -2254,7 +2254,7 @@
       "affected": [],
       "area": "Price provenance",
       "severity": "info",
-      "statement": "Prices are as of 2026-12-15, from the price table complydoc carries, refreshed each week from models.dev and litellm. A provider can change a price between refreshes."
+      "statement": "Prices are as of 2026-12-21, from the price table complydoc carries, refreshed each week from models.dev and litellm. A provider can change a price between refreshes."
     },
     {
       "affected": [
@@ -2305,6 +2305,7 @@
         "gemini-3.5-live-translate-preview",
         "gemini-3.6-flash",
         "gemini-3.8-flash",
+        "gemini-4-argon",
         "gemini-flash-latest",
         "gemini-flash-lite-latest",
         "gemini-pro-latest",
@@ -2367,6 +2368,7 @@
         "kimi-k2.6",
         "kimi-k2.7-code-highspeed",
         "kimi-k3.1-pro-highspeed",
+        "magistral-medium-latest",
         "ministral-14b-2512",
         "ministral-14b-latest",
         "ministral-3b-2512",
@@ -2377,6 +2379,7 @@
         "mistral-large-2512",
         "mistral-large-latest",
         "mistral-medium-latest",
+        "mistral-small-2603",
         "mistral-small-latest",
         "voxtral-small-2507",
         "voxtral-small-latest",
@@ -2386,7 +2389,7 @@
       ],
       "area": "Models not costed",
       "severity": "info",
-      "statement": "109 model entr(y/ies) in pricing.yaml carry no price and are switched off, so no cost was computed for them. complydoc does not invent prices; fill them in and set last_verified to include them."
+      "statement": "112 model entr(y/ies) in pricing.yaml carry no price and are switched off, so no cost was computed for them. complydoc does not invent prices; fill them in and set last_verified to include them."
     },
     {
       "affected": [
@@ -2441,10 +2444,10 @@
     },
     {
       "affected": [
-        "Gemini 4 Argon",
         "Gemini 4 Carbon",
         "Gemini 4 Hydrogen",
-        "Gemini 4 Neon"
+        "Gemini 4 Neon",
+        "Gemini Helium"
       ],
       "area": "Token counting",
       "severity": "info",
@@ -2479,10 +2482,10 @@
     },
     {
       "affected": [
-        "Magistral Medium (latest)",
+        "Mistral 5 Flash",
+        "Mistral 5 Nano",
         "Mistral Large 4",
-        "Mistral Medium 3.5",
-        "Mistral Small 4"
+        "Mistral Medium 3.5"
       ],
       "area": "Token counting",
       "severity": "info",
@@ -2567,7 +2570,7 @@
     }
   ],
   "routing": {
-    "basis": "Each page priced by the route it needs, for Mistral Small 4 at medium resolution, covering every document. Text and OCR pages are priced on the document's text tokens shared out by characters per page; vision pages are priced as rendered images.",
+    "basis": "Each page priced by the route it needs, for Mistral Medium 3.5 at medium resolution, covering every document. Text and OCR pages are priced on the document's text tokens shared out by characters per page; vision pages are priced as rendered images.",
     "documents": {
       "ocr": 0,
       "text": 1,
@@ -2575,17 +2578,17 @@
     },
     "documents_routed": 1,
     "documents_without_pages": 0,
-    "model_id": "mistral-small-2603",
-    "model_name": "Mistral Small 4",
+    "model_id": "mistral-medium-2604",
+    "model_name": "Mistral Medium 3.5",
     "pages": {
       "ocr": 0,
       "text": 1,
       "vision": 0
     },
     "resolution": "medium",
-    "routed_usd": 1.3e-05,
+    "routed_usd": 0.000133,
     "text_layer_usd": null,
-    "text_ocr_usd": 1.335e-05,
+    "text_ocr_usd": 0.0001335,
     "vision_usd": null
   },
   "run": {
@@ -2599,13 +2602,13 @@
       "readiness",
       "sensitive"
     ],
-    "config_digest": "6d4977524a619395",
+    "config_digest": "7cc0003c3eb071e7",
     "config_dir": "<complydoc>/src/complydoc/config",
     "content_sent_to": [],
     "context": {
-      "branch": "feat/pakistan-identifiers",
-      "commit": "74cf8f862328f496f58af21227e498ef34c06f07",
-      "dirty": true,
+      "branch": "merge/326",
+      "commit": "009d82ec0fffa52f6b7f0e3fc0075ab0aeb6abcb",
+      "dirty": false,
       "repository": "github.com/complydoc/complydoc",
       "url": null,
       "workflow": null
@@ -2614,11 +2617,11 @@
     "duration_seconds": 0.0,
     "extracted_text_used": true,
     "extractor": "documents",
-    "finished_at": "2026-12-18T11:18:59+00:00",
+    "finished_at": "2026-12-23T22:53:19+00:00",
     "jobs": 1,
     "monthly_volume": null,
     "ner_available": false,
-    "ocr_available": true,
+    "ocr_available": false,
     "ocr_compare_used": false,
     "ocr_requested": false,
     "offline_guard": "armed",
@@ -2630,10 +2633,10 @@
     "sample_size": null,
     "sampled_from": null,
     "schema_version": 28,
-    "started_at": "2026-12-18T11:18:59+00:00",
+    "started_at": "2026-12-23T22:53:19+00:00",
     "target": "documents",
     "timeout_seconds": null,
-    "tool_version": "0.8.9",
+    "tool_version": "0.8.10",
     "verify_model": null,
     "verify_scope": null
   },
@@ -2683,7 +2686,7 @@
       "pypdf": "6.21.4"
     },
     "name": "invoice_en",
-    "overhead_seconds": 0.101,
+    "overhead_seconds": 0.109,
     "scan": "patterns",
     "seconds": 0.0,
     "stages": [
@@ -2878,9 +2881,9 @@
           }
         ],
         "ids": [
-          "d5f19df6-511c-442a-8f1f-67f3e4fad0c8",
-          "8ae76ed5-6c0f-46a6-8fcc-7bc16d84fe95",
-          "0bf8a4a9-cb22-4333-a9df-01b122f4d944"
+          "f5092c56-783a-43d1-a125-531ffad4dfa8",
+          "99e074f3-e12e-44e1-aff9-6f7fb3379204",
+          "8492228e-6e4a-46c4-8d42-1ed70020d6f8"
         ],
         "index": 1,
         "kind": "store",

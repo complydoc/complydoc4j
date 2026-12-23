@@ -15,17 +15,32 @@
         ],
         "context_term": null,
         "fingerprint": "id-f73d75cef3ac01ed"
+      },
+      {
+        "category": "bic_swift",
+        "line": 6,
+        "column": 5,
+        "length": 11,
+        "masked": "•••••••••••",
+        "evidence": "corroborated",
+        "confidence": 0.8,
+        "validators_passed": [
+          "bic_swift"
+        ],
+        "context_term": "bic",
+        "fingerprint": "id-9ea9c6d849ae78bf"
       }
     ],
-    "masked": "Rechnung Nr. 2026-0417\n\nBitte überweisen Sie den Betrag auf folgendes Konto:\nIBAN: •••• •••• ••••\n•••• ••30 00\nBIC: COBADEFFXXX\n\nZahlbar innerhalb von 14 Tagen.\n",
+    "masked": "Rechnung Nr. 2026-0417\n\nBitte überweisen Sie den Betrag auf folgendes Konto:\nIBAN: •••• •••• ••••\n•••• ••30 00\nBIC: •••••••••••\n\nZahlbar innerhalb von 14 Tagen.\n",
     "hidden": [],
     "gateway": {
-      "text": "Rechnung Nr. 2026-0417\n\nBitte überweisen Sie den Betrag auf folgendes Konto:\nIBAN: •••• •••• ••••\n•••• ••30 00\nBIC: COBADEFFXXX\n\nZahlbar innerhalb von 14 Tagen.\n",
+      "text": "Rechnung Nr. 2026-0417\n\nBitte überweisen Sie den Betrag auf folgendes Konto:\nIBAN: •••• •••• ••••\n•••• ••30 00\nBIC: •••••••••••\n\nZahlbar innerhalb von 14 Tagen.\n",
       "verdict": "stop",
-      "masked": 1,
+      "masked": 2,
       "removed": 0,
       "invisible": 0,
       "identifiers": {
+        "BIC / SWIFT code": 1,
         "IBAN": 1
       },
       "sensitive": [
@@ -70,17 +85,32 @@
         ],
         "context_term": null,
         "fingerprint": "id-f73d75cef3ac01ed"
+      },
+      {
+        "category": "bic_swift",
+        "line": 4,
+        "column": 5,
+        "length": 11,
+        "masked": "•••••••••••",
+        "evidence": "corroborated",
+        "confidence": 0.8,
+        "validators_passed": [
+          "bic_swift"
+        ],
+        "context_term": "bic",
+        "fingerprint": "id-9ea9c6d849ae78bf"
       }
     ],
-    "masked": "Bitte überweisen Sie den Betrag auf folgendes Konto:\nIBAN: •••• •••• ••••\n•••• ••30 00\nBIC: COBADEFFXXX",
+    "masked": "Bitte überweisen Sie den Betrag auf folgendes Konto:\nIBAN: •••• •••• ••••\n•••• ••30 00\nBIC: •••••••••••",
     "hidden": [],
     "gateway": {
-      "text": "Bitte überweisen Sie den Betrag auf folgendes Konto:\nIBAN: •••• •••• ••••\n•••• ••30 00\nBIC: COBADEFFXXX",
+      "text": "Bitte überweisen Sie den Betrag auf folgendes Konto:\nIBAN: •••• •••• ••••\n•••• ••30 00\nBIC: •••••••••••",
       "verdict": "stop",
-      "masked": 1,
+      "masked": 2,
       "removed": 0,
       "invisible": 0,
       "identifiers": {
+        "BIC / SWIFT code": 1,
         "IBAN": 1
       },
       "sensitive": [
