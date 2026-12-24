@@ -8,6 +8,7 @@ follows complydoc's report schema, which is versioned separately, as `run.schema
 
 ### Added
 
+- Report Spanish NIE separately from DNI and validate CIF numbers beside tax labels.
 - Detect French SIREN and SIRET numbers beside their labels and validate their check digits, as complydoc does.
 - Detect BIC / SWIFT codes beside their label and check their country code, as complydoc does.
 - Detect Australian Business Numbers and Medicare numbers beside their labels and validate their check digits.

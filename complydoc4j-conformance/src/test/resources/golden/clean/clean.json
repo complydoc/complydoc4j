@@ -325,7 +325,7 @@
       },
       {
         "category": "es_dni",
-        "label": "Spanish DNI or NIE",
+        "label": "Spanish DNI",
         "masked": "•••••••••",
         "where": "line 6"
       },

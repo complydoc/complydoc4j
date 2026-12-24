@@ -52,6 +52,8 @@ public final class Validators {
         v.put("nl_bsn", Validators::nlBsn);
         v.put("pt_nif", Validators::ptNif);
         v.put("es_dni", Validators::esDni);
+        v.put("es_nie", Validators::esNie);
+        v.put("es_cif", Validators::esCif);
         v.put("ie_pps", Validators::iePps);
         v.put("fr_nir", Validators::frNir);
         v.put("fr_siren", Validators::frSiren);
@@ -574,6 +576,35 @@ public final class Validators {
         }
         int index = integer(body).mod(java.math.BigInteger.valueOf(23)).intValue();
         return String.valueOf("TRWAGMYFPDXBNJZSQVHLCKE".charAt(index)).equals(letter);
+    }
+
+    public static boolean esNie(String value) {
+        String cleaned = Py.upper(noSpace(value)).replace("-", "");
+        return !cleaned.isEmpty() && "XYZ".indexOf(cleaned.charAt(0)) >= 0 && esDni(cleaned);
+    }
+
+    public static boolean esCif(String value) {
+        String cleaned = Py.upper(noSpace(value)).replace("-", "");
+        if (cleaned.length() != 9 || !asciiDigits(cleaned.substring(1, 8))) {
+            return false;
+        }
+        int sum = 0;
+        for (int i = 1; i <= 7; i++) {
+            int product = d(cleaned, i) * (i % 2 == 1 ? 2 : 1);
+            sum += product / 10 + product % 10;
+        }
+        int check = (10 - sum % 10) % 10;
+        char prefix = cleaned.charAt(0);
+        char control = cleaned.charAt(8);
+        boolean digit = control == '0' + check;
+        boolean letter = control == "JABCDEFGHI".charAt(check);
+        if ("ABEH".indexOf(prefix) >= 0) {
+            return digit;
+        }
+        if ("NPQRSW".indexOf(prefix) >= 0) {
+            return letter;
+        }
+        return "CDFGJUV".indexOf(prefix) >= 0 && (letter || digit);
     }
 
     public static boolean iePps(String value) {
