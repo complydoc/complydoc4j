@@ -173,7 +173,7 @@
         "International phone number": 1,
         "Polish PESEL": 1,
         "Portuguese NIF": 1,
-        "Spanish DNI or NIE": 1,
+        "Spanish DNI": 1,
         "US Social Security number": 1
       },
       "sensitive": [
@@ -183,7 +183,7 @@
         "IBAN",
         "Polish PESEL",
         "Portuguese NIF",
-        "Spanish DNI or NIE",
+        "Spanish DNI",
         "US Social Security number"
       ],
       "hidden": 0,
@@ -383,7 +383,7 @@
         "International phone number": 1,
         "Polish PESEL": 1,
         "Portuguese NIF": 1,
-        "Spanish DNI or NIE": 1,
+        "Spanish DNI": 1,
         "US Social Security number": 1
       },
       "sensitive": [
@@ -393,7 +393,7 @@
         "IBAN",
         "Polish PESEL",
         "Portuguese NIF",
-        "Spanish DNI or NIE",
+        "Spanish DNI",
         "US Social Security number"
       ],
       "hidden": 0,

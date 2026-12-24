@@ -263,7 +263,7 @@
           "identifiers": [
             "Portuguese NIF: •••••6789",
             "IBAN: •••• •••• •••• •••• •••• •015 4",
-            "Spanish DNI or NIE: •••••••••",
+            "Spanish DNI: •••••••••",
             "German tax identification number: •••••••2719",
             "French social security number: • •• •• •• ••• •89 46",
             "Dutch BSN: •••••2333",
@@ -2153,7 +2153,7 @@
             "context_term": null,
             "evidence": "confirmed",
             "fingerprint": "id-896204319574a309",
-            "label": "Spanish DNI or NIE",
+            "label": "Spanish DNI",
             "length": 9,
             "line": 6,
             "masked": "•••••••••",
@@ -2922,7 +2922,7 @@
             "evidence": "confirmed",
             "fingerprint": "id-896204319574a309",
             "items": [],
-            "label": "Spanish DNI or NIE",
+            "label": "Spanish DNI",
             "masked": "•••••••••",
             "occurrences": 1,
             "severity": "high"
@@ -3145,7 +3145,7 @@
             "items": [
               1
             ],
-            "label": "Spanish DNI or NIE",
+            "label": "Spanish DNI",
             "masked": "•••••••••",
             "occurrences": 1,
             "severity": "high"
@@ -3353,7 +3353,7 @@
             "evidence": "confirmed",
             "fingerprint": "id-896204319574a309",
             "items": [],
-            "label": "Spanish DNI or NIE",
+            "label": "Spanish DNI",
             "masked": "•••••••••",
             "occurrences": 1,
             "severity": "high"
