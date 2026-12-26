@@ -149,29 +149,22 @@ public final class Masking {
                     free.add(position);
                 }
             }
+            if (placed != null && start < end) {
+                // A fully covered match can still forbid revealing the surrounding value.
+                place(placed, start, end, match);
+            }
             if (free.isEmpty()) {
                 // Wholly inside something already masked.
                 continue;
             }
             int[] masked = match.masked().codePoints().toArray();
-            if (masked.length == match.length()) {
-                for (int position : free) {
-                    if (chars[position] != '\r' && chars[position] != '\n') {
-                        chars[position] = masked[position - start];
-                    }
+            for (int position : free) {
+                if (chars[position] != '\r' && chars[position] != '\n') {
+                    chars[position] = masked.length == match.length() ? masked[position - start] : '•';
                 }
-            } else {
-                int[] joined = new int[chars.length - (end - start) + masked.length];
-                System.arraycopy(chars, 0, joined, 0, start);
-                System.arraycopy(masked, 0, joined, start, masked.length);
-                System.arraycopy(chars, end, joined, start + masked.length, chars.length - end);
-                chars = joined;
             }
             for (int position = start; position < end; position++) {
                 covered.add(position);
-            }
-            if (placed != null) {
-                place(placed, start, end, match);
             }
             replaced++;
             if ("confirmed".equals(match.evidence())) {

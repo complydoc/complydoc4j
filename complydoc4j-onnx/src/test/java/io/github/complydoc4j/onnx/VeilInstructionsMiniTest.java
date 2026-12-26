@@ -42,7 +42,14 @@ class VeilInstructionsMiniTest {
                 if (text.isBlank()) {
                     continue;
                 }
-                assertEquals(c.get("score").asDouble(), model.score(text), 2e-3, text.substring(0, Math.min(40, text.length())));
+                String where = text.substring(0, Math.min(40, text.length()));
+                double want = c.get("score").asDouble();
+                if (TestModels.isInt8(folder)) {
+                    // Its scores move with the processor: the verdict must not.
+                    assertEquals(want > 0.5, model.score(text) > 0.5, where);
+                } else {
+                    assertEquals(want, model.score(text), 2e-3, where);
+                }
             }
             // The classifier a caller registers answers like Python's combine(patterns, model).
             double with = model.classifier(ConfigLoader.shipped())
