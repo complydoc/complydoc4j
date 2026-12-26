@@ -6,6 +6,8 @@ follows complydoc's report schema, which is versioned separately, as `run.schema
 
 ## [Unreleased]
 
+## [0.1.2] — 2026-12-26
+
 ### Added
 
 - Mask ten-digit Indian mobile numbers without +91 beside a phone label, as complydoc does.
