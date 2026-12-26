@@ -47,6 +47,13 @@ follows complydoc's report schema, which is versioned separately, as `run.schema
 
 ### Fixed
 
+- Veil Mini keeps the names complydoc's PyTorch build keeps. Its scores were lowered by the
+  calibration value in `veil_card.json`, so some names and organisations fell under the
+  masking threshold.
+- Veil Mini reads a whole page of figures. A stretch that came to more than 512 tokens was
+  cut there, and names after the cut were not masked.
+- Veil Mini masks a whole name in a long paragraph. A paragraph over 1,200 characters was
+  cut mid-sentence, and a name on the cut stayed partly or fully visible.
 - Overlapping findings respect `never_reveal` in reports and numbered requests. A mask
   must be one Unicode code point so later values stay aligned with the original text.
 - `fr_nir` accepts only the ways a NIR is written, so an eleven-digit ID beside a ZIP code is no
@@ -88,9 +95,9 @@ Catching up with complydoc 0.8.7.
 - Word, Excel and PowerPoint files are refused before they are unpacked when they hold more
   than 10,000 parts, a part over 50 MB, or more than 512 MB in all (zip bombs).
 - The official INT8 ONNX builds of the Veil models (`complydoc download-model NAME --onnx`) are
-  read as they are, with no export step. They apply the temperature in `veil_card.json` and
-  batch their windows shortest first, as Python's ONNX reader does, so the scores equal
-  Python's. The ONNX Runtime used is 1.29.
+  read as they are, with no export step. Their windows are batched shortest first, as
+  Python's ONNX reader does. An INT8 build's scores still move a little with the processor
+  and the batch. The ONNX Runtime used is 1.29.
 
 ### Fixed
 

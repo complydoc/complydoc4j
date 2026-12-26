@@ -16,6 +16,14 @@ final class TestModels {
         return folder("COMPLYDOC_VM_DIR");
     }
 
+    /**
+     * Whether the folder holds an INT8 build, which ships an {@code export_info.json}. The reference scores in the
+     * test resources come from the full precision export; an INT8 build's differ by processor and by batch.
+     */
+    static boolean isInt8(Path folder) {
+        return Files.isRegularFile(folder.resolve("export_info.json"));
+    }
+
     private static Path folder(String variable) {
         String dir = System.getenv(variable);
         if (dir == null || dir.isBlank()) {
