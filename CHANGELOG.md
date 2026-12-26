@@ -8,6 +8,7 @@ follows complydoc's report schema, which is versioned separately, as `run.schema
 
 ### Added
 
+- Mask ten-digit Indian mobile numbers without +91 beside a phone label, as complydoc does.
 - Report Spanish NIE separately from DNI and validate CIF numbers beside tax labels.
 - Detect French SIREN and SIRET numbers beside their labels and validate their check digits, as complydoc does.
 - Detect BIC / SWIFT codes beside their label and check their country code, as complydoc does.

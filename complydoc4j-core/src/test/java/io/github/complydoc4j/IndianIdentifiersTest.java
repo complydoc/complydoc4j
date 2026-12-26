@@ -41,6 +41,21 @@ class IndianIdentifiersTest {
         assertEquals(Set.of("card_number"), found("Visa card account number 4111111111111111"));
     }
 
+    @Test
+    void aDomesticMobileNeedsALabelAndTenDigits() {
+        Gateway gateway = Gateway.create();
+        for (String value : new String[]{"9876543210", "61234 56789", "78901-23456"}) {
+            String input = "Mobile No. " + value;
+            assertEquals(Set.of("in_mobile"), found(input));
+            String output = gateway.filter(input).text();
+            assertTrue(output.startsWith("Mobile No. "));
+            assertFalse(output.contains(value));
+        }
+        for (String input : new String[]{"Order 9876543210", "Mobile No. 98765432101", "Mobile No. 5123456789"}) {
+            assertEquals(input, gateway.filter(input).text());
+        }
+    }
+
     private static Set<String> found(String text) {
         return Complydoc4j.scanText(text).stream().map(SensitiveMatch::category).collect(Collectors.toSet());
     }

@@ -33,7 +33,7 @@ public final class Scanner {
      */
     private static final Set<String> EXCLUSIVE_GROUP = Set.of(
             "ni_number", "sort_code", "bank_account_number", "in_bank_account", "iban", "card_number", "phone_number",
-            "date_of_birth", "vat_number", "utr", "international_phone", "us_phone", "us_ssn",
+            "date_of_birth", "vat_number", "utr", "international_phone", "us_phone", "in_mobile", "us_ssn",
             "us_ein", "us_routing_number", "nl_bsn", "pt_nif", "pt_niss", "pt_civil_id", "pt_phone",
             "es_nie", "es_cif", "de_steuer_id", "be_national_number",
             "pl_pesel", "se_personnummer", "dk_cpr", "no_fnr", "fi_hetu", "fr_nir", "fr_siren", "fr_siret",
@@ -258,7 +258,7 @@ public final class Scanner {
             "(?i)\\bpan\\b(?:[ \\t]*(?:no|number|#)\\.?)?[ \\t]*[:#-]?[ \\t]*"
             + "(?-i:[A-Z]{3}[ABCFGHJLPT][A-Z]\\d{4}[A-Z])\\b");
     private static final Pattern UNSPACED_UK = PyRegex.compile("0\\d{9,10}");
-    private static final Set<String> PHONES = Set.of("phone_number", "international_phone", "us_phone", "pt_phone");
+    private static final Set<String> PHONES = Set.of("phone_number", "international_phone", "us_phone", "in_mobile", "pt_phone");
 
     /**
      * Whether a pattern's match is better read as some other field's value. Values whose
