@@ -46,6 +46,8 @@ follows complydoc's report schema, which is versioned separately, as `run.schema
 
 ### Fixed
 
+- Overlapping findings respect `never_reveal` in reports and numbered requests. A mask
+  must be one Unicode code point so later values stay aligned with the original text.
 - `fr_nir` accepts only the ways a NIR is written, so an eleven-digit ID beside a ZIP code is no
   longer one. `iban_mod97` accepts only countries that issue IBANs. A number beside an account
   label is left to its own category, such as a card or an Indian bank account. These follow

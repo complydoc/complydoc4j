@@ -14,6 +14,9 @@ public record Config(Sensitive sensitive, Hidden hidden, String sourceDir, Strin
 
     public record Masking(int revealTailChars, String maskChar, List<String> neverReveal) {
         public Masking {
+            if (maskChar == null || maskChar.codePointCount(0, maskChar.length()) != 1) {
+                throw new IllegalArgumentException("mask_char must be one Unicode code point");
+            }
             neverReveal = List.copyOf(neverReveal);
         }
     }

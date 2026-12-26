@@ -354,10 +354,16 @@ public final class Scanner {
     private static List<SensitiveMatch> matches(List<Candidate> candidates, int page, String text, int[] starts,
             Config.Sensitive config, boolean reveal) {
         List<SensitiveMatch> out = new ArrayList<>();
+        // A second detector may label part of a protected value as an ordinary email.
+        List<RegexDetector.Finding> restricted = reveal ? candidates.stream()
+                .filter(c -> !Masking.revealAllowed(c.categoryId(), config.masking()))
+                .map(Candidate::finding).toList() : List.of();
         for (Candidate candidate : candidates) {
             RegexDetector.Finding finding = candidate.finding();
             String value = text.substring(finding.start(), finding.end());
-            String[] rendered = Masking.render(value, candidate.categoryId(), config.masking(), reveal);
+            boolean show = reveal && restricted.stream().noneMatch(other ->
+                    finding.start() < other.end() && other.start() < finding.end());
+            String[] rendered = Masking.render(value, candidate.categoryId(), config.masking(), show);
             int line = lineOf(starts, finding.start());
             int column = Py.len(text.substring(starts[line - 1], finding.start()));
             out.add(new SensitiveMatch(

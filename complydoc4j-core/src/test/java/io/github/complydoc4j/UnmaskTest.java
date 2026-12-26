@@ -2,13 +2,20 @@ package io.github.complydoc4j;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.complydoc4j.config.Config;
+import io.github.complydoc4j.config.ConfigLoader;
+import io.github.complydoc4j.sensitive.Masking;
+import io.github.complydoc4j.sensitive.Scanner;
+import io.github.complydoc4j.sensitive.SensitiveMatch;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -83,6 +90,49 @@ class UnmaskTest {
                 }));
         assertTrue(refused.getMessage().contains("never revealed"));
         assertTrue(log().get(0).contains("\"decision\": \"refused\""));
+    }
+
+    @Test
+    void nestedMatchesKeepTheirRevealPolicyWithoutCountingTwice() {
+        var config = new Config.Masking(0, "•", List.of("password"));
+        var outer = new SensitiveMatch("account", "Account", "high", 1, 1, 0, 8, "••••••••",
+                null, "confirmed", null, List.of(), null, null);
+        var inner = new SensitiveMatch("password", "Password", "high", 1, 1, 2, 4, "••••",
+                null, "pattern", null, List.of(), null, null);
+        List<Masking.Placed> placed = new ArrayList<>();
+        var masked = Masking.maskMatches("abcdefgh", List.of(inner, outer), placed);
+        assertEquals(new Masking.Masked("••••••••", 1, 1), masked);
+        var values = Unmask.Values.number(Unmask.stretches(null, "abcdefgh", placed),
+                Map.of(0, masked.text()), config);
+        assertEquals(1, values.spans().size());
+        assertFalse(values.spans().get(0).revealable());
+    }
+
+    @Test
+    void revealRespectsAProtectedMatchInsideAnEmail() {
+        String text = "Card: 4111111111111111@example.org and lee@example.org";
+        var found = Scanner.scanText(text, ConfigLoader.shipped().sensitive(), true, false).matches();
+        assertTrue(found.stream().anyMatch(m -> m.category().equals("card_number")));
+        var emails = found.stream().filter(m -> m.category().equals("email_address")).toList();
+        assertEquals(2, emails.size());
+        assertNull(emails.get(0).revealed());
+        assertEquals("lee@example.org", emails.get(1).revealed());
+    }
+
+    @Test
+    void malformedMaskCannotShiftTheNextMatch() {
+        var first = new SensitiveMatch("name", "Name", "high", 1, 1, 0, 3, "?",
+                null, "pattern", null, List.of(), null, null);
+        var second = new SensitiveMatch("password", "Password", "high", 1, 1, 4, 3, "•••",
+                null, "pattern", null, List.of(), null, null);
+        assertEquals("••• •••", Masking.maskMatches("abc def", List.of(first, second)).text());
+    }
+
+    @Test
+    void maskIsOneUnicodeCodePoint() {
+        assertThrows(IllegalArgumentException.class, () -> new Config.Masking(0, "", List.of()));
+        assertThrows(IllegalArgumentException.class, () -> new Config.Masking(0, "**", List.of()));
+        assertEquals("🔒🔒", Masking.maskValue("AB", new Config.Masking(0, "🔒", List.of())));
     }
 
     @Test
