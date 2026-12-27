@@ -2637,22 +2637,22 @@
       "readiness",
       "sensitive"
     ],
-    "config_digest": "f331e9038891637c",
+    "config_digest": "361c46c42660b15b",
     "config_dir": "<complydoc>/src/complydoc/config",
     "content_sent_to": [],
     "context": {
-      "branch": "merge/327",
-      "commit": "2b6e7daba3f4575a0dea9555197c904adaa0d7b5",
+      "branch": "chore/lean-pass",
+      "commit": "dfc4369e402392542b57f4d75950205f538c97a6",
       "dirty": false,
       "repository": "github.com/complydoc/complydoc",
       "url": null,
       "workflow": null
     },
     "documents_read_after_worker_failure": 0,
-    "duration_seconds": 0.008,
+    "duration_seconds": 0.017,
     "extracted_text_used": true,
     "extractor": "documents",
-    "finished_at": "2026-12-23T23:05:04+00:00",
+    "finished_at": "2026-12-27T00:51:33+00:00",
     "jobs": 1,
     "monthly_volume": null,
     "ner_available": false,
@@ -2668,10 +2668,10 @@
     "sample_size": null,
     "sampled_from": null,
     "schema_version": 28,
-    "started_at": "2026-12-23T23:05:04+00:00",
+    "started_at": "2026-12-27T00:51:33+00:00",
     "target": "documents",
     "timeout_seconds": null,
-    "tool_version": "0.8.10",
+    "tool_version": "0.8.11",
     "verify_model": null,
     "verify_scope": null
   },
@@ -2720,9 +2720,9 @@
       "langchain-text-splitters": "1.1.2"
     },
     "name": "hidden_unicode",
-    "overhead_seconds": 0.816,
+    "overhead_seconds": 0.984,
     "scan": "patterns",
-    "seconds": 0.008,
+    "seconds": 0.017,
     "stages": [
       {
         "characters_in": 324,
@@ -2865,11 +2865,11 @@
         "hosts": [],
         "identifiers": [],
         "ids": [
-          "9d70b596-1458-4893-8a46-8e63fcb75378",
-          "6f950341-66ea-4cd7-8f62-d2411e89e1bc",
-          "3fc9a4a3-d602-43f1-99b2-8e6f45418c0b",
-          "dc78f4cc-1779-4086-a05d-686ff85e40fd",
-          "804ddcb8-e605-4d83-a516-c9cb47e4ae0a"
+          "6c784dc8-03f4-4a71-98a5-897bdfd3301b",
+          "9eee209b-9938-4a96-a5ba-215a42d05739",
+          "f342e9f5-c6cb-4468-bd47-ffc0e8002fdc",
+          "1034b8ee-d3a5-4c30-b75b-76e3e287f168",
+          "c78df4c0-5148-4a97-8e64-87fe0a22d6c7"
         ],
         "index": 1,
         "kind": "store",
@@ -2935,11 +2935,11 @@
           }
         ],
         "scanned": "patterns",
-        "seconds": 0.008,
+        "seconds": 0.0163,
         "sources": [
           "hidden_unicode.txt"
         ],
-        "started": 0.0001,
+        "started": 0.0002,
         "tags": [
           "LangChain"
         ],
@@ -3029,9 +3029,9 @@
           }
         ],
         "scanned": "patterns",
-        "seconds": 0.0079,
+        "seconds": 0.0163,
         "sources": [],
-        "started": 0.0001,
+        "started": 0.0002,
         "tags": [
           "LangChain"
         ],

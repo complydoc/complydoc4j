@@ -3,7 +3,9 @@
     "format": "xlsx",
     "masked": 1,
     "masked_confirmed": 1,
-    "metadata_removed": [],
+    "metadata_removed": [
+      "docProps creator"
+    ],
     "unscanned_categories": {
       "person_name": "names need the ner extra and the spaCy model 'en_core_web_sm'. With pip: pip install \"complydoc[ner]\" && python -m spacy download en_core_web_sm. With uv: uv tool install --force \"complydoc[ner]\" --with https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl. Keep any extras you already use in the brackets",
       "organisation_name": "names need the ner extra and the spaCy model 'en_core_web_sm'. With pip: pip install \"complydoc[ner]\" && python -m spacy download en_core_web_sm. With uv: uv tool install --force \"complydoc[ner]\" --with https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl. Keep any extras you already use in the brackets"
@@ -127,7 +129,8 @@
     "metadata_removed": [
       "docProps author",
       "docProps comments",
-      "docProps thumbnail"
+      "docProps app.xml",
+      "docProps thumbnail.jpeg"
     ],
     "unscanned_categories": {
       "person_name": "names need the ner extra and the spaCy model 'en_core_web_sm'. With pip: pip install \"complydoc[ner]\" && python -m spacy download en_core_web_sm. With uv: uv tool install --force \"complydoc[ner]\" --with https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl. Keep any extras you already use in the brackets",
@@ -157,7 +160,7 @@
     "metadata_removed": [
       "docProps core.xml",
       "docProps app.xml",
-      "docProps thumbnail"
+      "docProps thumbnail.jpeg"
     ],
     "unscanned_categories": {
       "person_name": "names need the ner extra and the spaCy model 'en_core_web_sm'. With pip: pip install \"complydoc[ner]\" && python -m spacy download en_core_web_sm. With uv: uv tool install --force \"complydoc[ner]\" --with https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl. Keep any extras you already use in the brackets",
@@ -189,7 +192,8 @@
     "metadata_removed": [
       "docProps author",
       "docProps comments",
-      "docProps thumbnail"
+      "docProps app.xml",
+      "docProps thumbnail.jpeg"
     ],
     "unscanned_categories": {
       "person_name": "names need the ner extra and the spaCy model 'en_core_web_sm'. With pip: pip install \"complydoc[ner]\" && python -m spacy download en_core_web_sm. With uv: uv tool install --force \"complydoc[ner]\" --with https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl. Keep any extras you already use in the brackets",
@@ -216,7 +220,9 @@
     "format": "xlsx",
     "masked": 3,
     "masked_confirmed": 0,
-    "metadata_removed": [],
+    "metadata_removed": [
+      "docProps creator"
+    ],
     "unscanned_categories": {
       "person_name": "names need the ner extra and the spaCy model 'en_core_web_sm'. With pip: pip install \"complydoc[ner]\" && python -m spacy download en_core_web_sm. With uv: uv tool install --force \"complydoc[ner]\" --with https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl. Keep any extras you already use in the brackets",
       "organisation_name": "names need the ner extra and the spaCy model 'en_core_web_sm'. With pip: pip install \"complydoc[ner]\" && python -m spacy download en_core_web_sm. With uv: uv tool install --force \"complydoc[ner]\" --with https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl. Keep any extras you already use in the brackets"

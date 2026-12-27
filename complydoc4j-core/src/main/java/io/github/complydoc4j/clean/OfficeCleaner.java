@@ -44,15 +44,19 @@ final class OfficeCleaner {
     private static final String R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
     private static final String PKG_REL = "http://schemas.openxmlformats.org/package/2006/relationships";
     private static final String THUMBNAIL = "http://schemas.openxmlformats.org/package/2006/relationships/metadata/thumbnail";
+    private static final String EXTENDED_PROPERTIES = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties";
+    private static final String HYPERLINK = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink";
 
     /** The core properties python-docx names, in the order they are checked, with the element each lives in. */
-    private static final String[][] CORE = {{"author", "creator"}, {"category", "category"}, {"comments", "description"},
+    private static final String[][] DOCX_CORE = {{"author", "creator"}, {"category", "category"}, {"comments", "description"},
         {"content_status", "contentStatus"}, {"identifier", "identifier"}, {"keywords", "keywords"},
         {"language", "language"}, {"last_modified_by", "lastModifiedBy"}, {"subject", "subject"}, {"title", "title"},
         {"version", "version"}};
-    /** The ones a workbook's properties carry under the same name. */
-    private static final Set<String> WORKBOOK = Set.of("category", "identifier", "keywords", "language", "subject",
-            "title", "version");
+    /** The core properties openpyxl names, in the order they are checked, with the element each lives in. */
+    private static final String[][] XLSX_CORE = {{"creator", "creator"}, {"description", "description"},
+        {"contentStatus", "contentStatus"}, {"category", "category"}, {"identifier", "identifier"},
+        {"keywords", "keywords"}, {"language", "language"}, {"subject", "subject"}, {"title", "title"},
+        {"version", "version"}};
 
     private OfficeCleaner() {}
 
@@ -149,7 +153,7 @@ final class OfficeCleaner {
     // ---- core properties ----------------------------------------------------------------------------------
 
     /** Blank every core property that carries a value. */
-    private static void clearCore(Map<String, byte[]> parts, Set<String> only, List<String> removed)
+    private static void clearCore(Map<String, byte[]> parts, String[][] properties, List<String> removed)
             throws Exception {
         byte[] data = parts.get("docProps/core.xml");
         if (data == null) {
@@ -157,10 +161,7 @@ final class OfficeCleaner {
         }
         Document core = parse(data);
         boolean changed = false;
-        for (String[] property : CORE) {
-            if (only != null && !only.contains(property[0])) {
-                continue;
-            }
+        for (String[] property : properties) {
             Element element = null;
             NodeList all = core.getDocumentElement().getChildNodes();
             for (int i = 0; i < all.getLength(); i++) {
@@ -223,10 +224,8 @@ final class OfficeCleaner {
             }
         }
 
-        clearCore(parts, null, result.metadataRemoved);
-        if (dropThumbnails(parts)) {
-            result.metadataRemoved.add("docProps thumbnail");
-        }
+        clearCore(parts, DOCX_CORE, result.metadataRemoved);
+        stripWordMetadata(parts, result);
     }
 
     private static Map<String, String> relationships(Map<String, byte[]> parts, String name, String base)
@@ -243,33 +242,73 @@ final class OfficeCleaner {
         return out;
     }
 
-    /** The thumbnail's relationship and part go together; dropping the part alone leaves a dangling reference. */
-    private static boolean dropThumbnails(Map<String, byte[]> parts) throws Exception {
+    /** Remove thumbnail and extended-properties parts, plus external hyperlink targets in Word parts. */
+    private static void stripWordMetadata(Map<String, byte[]> parts, CleanResult result) throws Exception {
         byte[] data = parts.get("_rels/.rels");
-        if (data == null) {
-            return false;
-        }
-        Document rels = parse(data);
-        boolean dropped = false;
-        for (Element rel : descendants(rels.getDocumentElement(), PKG_REL, "Relationship")) {
-            if (THUMBNAIL.equals(rel.getAttribute("Type"))) {
-                String target = rel.getAttribute("Target");
-                parts.remove(target.startsWith("/") ? target.substring(1) : target);
-                rel.getParentNode().removeChild(rel);
-                dropped = true;
+        if (data != null) {
+            Document rels = parse(data);
+            boolean dropped = false;
+            for (Element rel : descendants(rels.getDocumentElement(), PKG_REL, "Relationship")) {
+                String type = rel.getAttribute("Type");
+                if (THUMBNAIL.equals(type) || EXTENDED_PROPERTIES.equals(type)) {
+                    String target = rel.getAttribute("Target");
+                    String normalised = target.startsWith("/") ? target.substring(1) : target;
+                    parts.remove(normalised);
+                    rel.getParentNode().removeChild(rel);
+                    String base = normalised.substring(normalised.lastIndexOf('/') + 1);
+                    result.metadataRemoved.add("docProps " + base);
+                    dropped = true;
+                }
+            }
+            if (dropped) {
+                parts.put("_rels/.rels", serialise(rels));
             }
         }
-        if (dropped) {
-            parts.put("_rels/.rels", serialise(rels));
+
+        int links = 0;
+        for (String relsPath : new ArrayList<>(parts.keySet())) {
+            if (!relsPath.startsWith("word/_rels/") || !relsPath.endsWith(".rels")) {
+                continue;
+            }
+            Document rels = parse(parts.get(relsPath));
+            Set<String> external = new LinkedHashSet<>();
+            for (Element rel : descendants(rels.getDocumentElement(), PKG_REL, "Relationship")) {
+                if (HYPERLINK.equals(rel.getAttribute("Type"))
+                        && "External".equalsIgnoreCase(rel.getAttribute("TargetMode"))) {
+                    external.add(rel.getAttribute("Id"));
+                    rel.getParentNode().removeChild(rel);
+                }
+            }
+            if (external.isEmpty()) {
+                continue;
+            }
+            parts.put(relsPath, serialise(rels));
+            String partName = "word/" + relsPath.substring("word/_rels/".length(), relsPath.length() - ".rels".length());
+            if (parts.containsKey(partName)) {
+                Document part = parse(parts.get(partName));
+                NodeList all = part.getElementsByTagName("*");
+                for (int i = 0; i < all.getLength(); i++) {
+                    if (all.item(i) instanceof Element element) {
+                        String rid = element.getAttributeNS(R, "id");
+                        if (!rid.isEmpty() && external.contains(rid)) {
+                            element.removeAttributeNS(R, "id");
+                        }
+                    }
+                }
+                parts.put(partName, serialise(part));
+            }
+            links += external.size();
         }
-        return dropped;
+        if (links > 0) {
+            result.notes.add("Removed " + links + " external hyperlink target(s).");
+        }
     }
 
     private static void maskParagraphs(List<Element> paragraphs, String area, Config config, CleanResult result) {
         int index = 0;
         for (Element paragraph : paragraphs) {
             index++;
-            for (Element run : children(paragraph, W, "r")) {
+            for (Element run : descendants(paragraph, W, "r")) {
                 String text = runText(run);
                 Cleaner.Masked masked = Cleaner.mask(text, config, area + " " + index, result.changes, false);
                 if (masked.replaced() > 0) {
@@ -401,7 +440,7 @@ final class OfficeCleaner {
                 parts.put(part, serialise(worksheet));
             }
         }
-        clearCore(parts, WORKBOOK, result.metadataRemoved);
+        clearCore(parts, XLSX_CORE, result.metadataRemoved);
     }
 
     /** The cell now holds its text in line, so the shared string it used to point at is left alone. */
@@ -460,11 +499,9 @@ final class OfficeCleaner {
         List<String> dropped = new ArrayList<>();
         for (String name : new ArrayList<>(parts.keySet())) {
             String base = name.substring(name.lastIndexOf('/') + 1);
-            if (name.equals("docProps/core.xml") || name.equals("docProps/app.xml")) {
+            if (name.equals("docProps/core.xml") || name.equals("docProps/app.xml")
+                    || base.toLowerCase(java.util.Locale.ROOT).contains("thumbnail")) {
                 dropped.add("docProps " + base);
-                parts.remove(name);
-            } else if (base.toLowerCase(java.util.Locale.ROOT).contains("thumbnail")) {
-                dropped.add("docProps thumbnail");
                 parts.remove(name);
             }
         }
