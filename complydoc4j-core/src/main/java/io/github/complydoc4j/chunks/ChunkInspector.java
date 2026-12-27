@@ -63,7 +63,7 @@ public final class ChunkInspector {
     public record ChunkStats(int count, int tokensTotal, int tokensMin, double tokensMedian, double tokensP95,
             int tokensMax) {}
 
-    /** {@code facts} and {@code retrieval} are always empty here: evals are not ported yet. */
+    /** {@code facts} and {@code retrieval} are always empty here: this method does not evaluate chunks. */
     public record ChunkReport(String chunker, List<InspectedChunk> chunks, ChunkStats stats, String tokenEncoding,
             String tokenFidelity, Map<String, Integer> flagCounts, Map<String, String> flagMeanings,
             Map<String, Integer> repeatedIdentifiers, List<Object> facts, List<Object> retrieval, int topK) {}

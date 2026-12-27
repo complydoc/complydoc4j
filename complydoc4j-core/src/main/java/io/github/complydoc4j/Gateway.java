@@ -509,7 +509,7 @@ public final class Gateway {
         } else if (policy != null) {
             reason = policy.blockReason(result);
         }
-        audit.record(action, result, null, reason != null, reason);
+        audit.record(action, result, reason != null, reason);
         if (reason != null) {
             throw new Blocked(result);
         }
@@ -523,13 +523,7 @@ public final class Gateway {
      * Take a hidden passage out of the text, however the reader broke its lines. An excerpt cut
      * short ends with "…": the rest of the passage, {@code length} characters in all with
      * whitespace collapsed, is taken out with it, to the end of its last word.
-     */
-    static Removal removePassage(String text, String excerpt, int length) {
-        return removePassage(text, excerpt, length, new ArrayList<>());
-    }
-
-    /**
-     * As above; each passage taken out is added to {@code edits} as {@code {start, end, length of REMOVED}} in
+     * Each passage is added to {@code edits} as {@code {start, end, length of REMOVED}} in
      * code points of {@code text} as given.
      */
     static Removal removePassage(String text, String excerpt, int length, List<int[]> edits) {
@@ -540,12 +534,12 @@ public final class Gateway {
         }
         StringBuilder pattern = new StringBuilder();
         for (int i = 0; i < words.size(); i++) {
-            pattern.append(i > 0 ? "\\s+" : "").append(Pattern.quote(words.get(i)));
+            pattern.append(i > 0 ? "[\\s\\x1c-\\x1f]+" : "").append(Pattern.quote(words.get(i)));
         }
         if (cut && length > 0) {
-            pattern.append("\\S*");
+            pattern.append("[^\\s\\x1c-\\x1f]*");
         }
-        Matcher matcher = Pattern.compile(pattern.toString()).matcher(text);
+        Matcher matcher = Pattern.compile(pattern.toString(), Pattern.UNICODE_CHARACTER_CLASS).matcher(text);
         StringBuilder out = new StringBuilder();
         int position = 0, count = 0;
         while (matcher.find()) {
@@ -556,15 +550,16 @@ public final class Gateway {
             int editStart = matcher.start();
             int end = matcher.end();
             if (cut && length > 0) {
-                int seen = Py.collapse(matcher.group()).length();
+                int seen = Py.len(Py.collapse(matcher.group()));
                 while (end < text.length() && seen < length) {
-                    if (!(Character.isWhitespace(text.charAt(end)) && Character.isWhitespace(text.charAt(end - 1)))) {
+                    int cp = text.codePointAt(end);
+                    if (!(Py.isSpace(cp) && Py.isSpace(text.codePointBefore(end)))) {
                         seen++;
                     }
-                    end++;
+                    end += Character.charCount(cp);
                 }
-                while (end < text.length() && !Character.isWhitespace(text.charAt(end))) {
-                    end++;
+                while (end < text.length() && !Py.isSpace(text.codePointAt(end))) {
+                    end += Character.charCount(text.codePointAt(end));
                 }
             }
             position = end;

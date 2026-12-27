@@ -59,12 +59,12 @@ public final class OfficeVisibility {
         try {
             file = OfficeXml.open(path);
         } catch (IOException e) {
-            return unreadable(e);
+            return HiddenRun.Found.unreadable(e);
         }
         try (file) {
             Element body = file.element("word/document.xml");
             if (body == null) {
-                return unreadable(new IOException("there is no word/document.xml"));
+                return HiddenRun.Found.unreadable(new IOException("there is no word/document.xml"));
             }
             Map<String, Map<String, Object>> styles = styles(file.element("word/styles.xml"), config);
             Element background = OfficeXml.child(body, "background");
@@ -114,7 +114,7 @@ public final class OfficeVisibility {
             }
             return new HiddenRun.Found(runs, List.of(), Set.of(), true);
         } catch (IOException | RuntimeException e) {
-            return unreadable(e);
+            return HiddenRun.Found.unreadable(e);
         }
     }
 
@@ -209,7 +209,7 @@ public final class OfficeVisibility {
         try {
             file = OfficeXml.open(path);
         } catch (IOException e) {
-            return unreadable(e);
+            return HiddenRun.Found.unreadable(e);
         }
         try (file) {
             OfficeXml.Workbook workbook = file.workbook();
@@ -221,7 +221,7 @@ public final class OfficeVisibility {
             }
             return new HiddenRun.Found(runs, List.of(), Set.of(), true);
         } catch (IOException | RuntimeException e) {
-            return unreadable(e);
+            return HiddenRun.Found.unreadable(e);
         }
     }
 
@@ -288,11 +288,5 @@ public final class OfficeVisibility {
             return "\"" + name + "\"";
         }
         return "'" + name.replace("\\", "\\\\").replace("'", "\\'") + "'";
-    }
-
-    private static HiddenRun.Found unreadable(Exception e) {
-        return new HiddenRun.Found(List.of(),
-                List.of("the file could not be opened to check for hidden text (" + e.getMessage() + ")"), Set.of(),
-                false);
     }
 }

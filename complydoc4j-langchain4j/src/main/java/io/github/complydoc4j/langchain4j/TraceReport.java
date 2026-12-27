@@ -1,5 +1,7 @@
 package io.github.complydoc4j.langchain4j;
 
+import static io.github.complydoc4j.text.Py.round;
+
 import static io.github.complydoc4j.langchain4j.StageWarnings.count;
 
 import io.github.complydoc4j.Complydoc4j;
@@ -116,15 +118,15 @@ final class TraceReport {
         stages.forEach(s -> sentTo.addAll(s.hosts()));
         List<Report.Limitation> limitations = new ArrayList<>(limitations(stages, unscanned));
         limitations.addAll(io.github.complydoc4j.report.Limitations.loader(loader, audited));
-        limitations.addAll(io.github.complydoc4j.report.Limitations.of(
-                scanning() ? List.of("cost", "readiness", "sensitive") : List.of("cost", "readiness"),
+        List<String> components = scanning() ? List.of("cost", "readiness", "sensitive") : List.of("cost", "readiness");
+        limitations.addAll(io.github.complydoc4j.report.Limitations.of(components,
                 observation.options.reveal(), audited, List.of()));
         limitations.add(Report.Limitation.java());
         Report.Run run = Report.Run.of(observation.startedAt.format(SECONDS),
                 observation.startedAt.plusNanos((long) (seconds * 1e9)).format(SECONDS), seconds, loader,
-                settings, observation.options.reveal(), observation.options.extractedText(), new ArrayList<>(sentTo));
+                settings, observation.options.reveal(), observation.options.extractedText(), new ArrayList<>(sentTo))
+                .withComponents(components);
         io.github.complydoc4j.cost.CostReport.Costed costed = io.github.complydoc4j.cost.CostReport.attach(audited);
-        run = run.withComponents(scanning() ? List.of("cost", "readiness", "sensitive") : List.of("cost", "readiness"));
         Config.Masking masking = settings.sensitive().masking();
         Report.Trace trace = new Report.Trace(observation.name, observation.options.scan(), round(seconds, 3),
                 round((System.nanoTime() - began) / 1e9, 3), stages, "pipeline", List.of(), libraries(), null,
@@ -251,7 +253,7 @@ final class TraceReport {
         passed.forEach(item -> keysOut.addAll(item.metadata().keySet()));
         Set<String> keysIn = new HashSet<>();
         given.forEach(item -> keysIn.addAll(item.metadata().keySet()));
-        List<String> connections = new ArrayList<>(new LinkedHashSet<>(recording.connections));
+        List<String> connections = new ArrayList<>(recording.connections);
         Object[] cost = measurer.cost(recording);
         String scanned = scanned(config);
         return new Report.Stage(
@@ -269,9 +271,9 @@ final class TraceReport {
                 recording.inputs != null ? measurer.tokens(given.stream().map(Item::text).toList()) : null,
                 sends || recording.outputs == null ? null : measurer.tokens(texts),
                 (Double) cost[0], (String) cost[1], config != null ? measurer.preview(passed) : List.of(),
-                recording.finished, recording.error,
+                true, recording.error,
                 recording.traceback != null ? traceback(recording.traceback) : null,
-                stageDocuments(items, scanned.equals("off") ? null : config, audited), warnings);
+                stageDocuments(items, config, audited), warnings);
     }
 
     /**
@@ -360,7 +362,11 @@ final class TraceReport {
     /** The kinds of identifier the run could not look for, by label, with why. */
     private Map<String, String> unscanned(List<Report.Document> audited) {
         Map<String, String> found = new LinkedHashMap<>();
-        audited.forEach(d -> d.sensitive().unscannedCategories().forEach(c -> found.put(c.category(), c.reason())));
+        for (Report.Document d : audited) {
+            if (d.sensitive() != null) {
+                d.sensitive().unscannedCategories().forEach(c -> found.put(c.category(), c.reason()));
+            }
+        }
         found.putAll(measurer.unscanned);
         found.putAll(scans.unavailable);
         Map<String, String> byLabel = new LinkedHashMap<>();
@@ -415,9 +421,5 @@ final class TraceReport {
                 d.pageCountKnown(), d.loadWarnings(), d.cost(), d.readiness(), null, d.routing(), d.timing(),
                 d.extractedText(), d.extractions(), List.of(), List.of(), d.conceptFindings(), d.conceptsUnjudged(),
                 d.verification(), false, "scan was off", d.ignored(), d.pathExposures());
-    }
-
-    private static double round(double value, int places) {
-        return Observation.round(value, places);
     }
 }

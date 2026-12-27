@@ -165,11 +165,6 @@ public final class Validators {
         return String.join("", Py.split(value));
     }
 
-    /** Digits as Python's {@code int()} reads them, ASCII or not. */
-    private static boolean asciiDigits(String s) {
-        return Py.allDigits(s);
-    }
-
     private static java.math.BigInteger integer(String s) {
         return new java.math.BigInteger(digits(s));
     }
@@ -431,9 +426,6 @@ public final class Validators {
         return new DateFormat(Pattern.compile("(?i)" + regex), order, shortYear, named);
     }
 
-    /** Overridable for tests: the day ages are measured from. */
-    static java.util.function.Supplier<LocalDate> today = LocalDate::now;
-
     /** Where a written date's spaces were: between a digit and a letter. */
     private static final Pattern DIGIT_LETTER = Pattern.compile(
             "(?<=\\d)(?=[^\\W\\d_])|(?<=[^\\W\\d_])(?=\\d)", Pattern.UNICODE_CHARACTER_CLASS);
@@ -463,7 +455,7 @@ public final class Validators {
             } catch (java.time.DateTimeException e) {
                 continue;
             }
-            double age = ChronoUnit.DAYS.between(parsed, today.get()) / 365.25;
+            double age = ChronoUnit.DAYS.between(parsed, LocalDate.now()) / 365.25;
             return 0 <= age && age <= 120;
         }
         return false;
@@ -510,7 +502,7 @@ public final class Validators {
             return false;
         }
         for (String part : parts) {
-            if (part.isEmpty() || !Py.allDigits(part) || !asciiDigits(part)
+            if (part.isEmpty() || !Py.allDigits(part)
                     || part.length() > 1 && part.startsWith("0") || integer(part).intValue() > 255) {
                 return false;
             }
@@ -534,12 +526,7 @@ public final class Validators {
         if (digits.length() != 9 || digits.equals("000000000")) {
             return false;
         }
-        int[] weights = {9, 8, 7, 6, 5, 4, 3, 2, -1};
-        int total = 0;
-        for (int i = 0; i < 9; i++) {
-            total += d(digits, i) * weights[i];
-        }
-        return Math.floorMod(total, 11) == 0;
+        return weightedMod(digits, new int[] {9, 8, 7, 6, 5, 4, 3, 2, -1}, 11) == 0;
     }
 
     private static final Set<String> PT_NIF_PREFIXES = Set.of("45", "70", "71", "72", "74", "75", "77", "78", "79");
@@ -571,7 +558,7 @@ public final class Validators {
         if (first.equals("X") || first.equals("Y") || first.equals("Z")) {
             body = ("XYZ".indexOf(first)) + body.substring(1);
         }
-        if (!asciiDigits(body) || !Py.allAlpha(letter)) {
+        if (!Py.allDigits(body) || !Py.allAlpha(letter)) {
             return false;
         }
         int index = integer(body).mod(java.math.BigInteger.valueOf(23)).intValue();
@@ -585,7 +572,7 @@ public final class Validators {
 
     public static boolean esCif(String value) {
         String cleaned = Py.upper(noSpace(value)).replace("-", "");
-        if (cleaned.length() != 9 || !asciiDigits(cleaned.substring(1, 8))) {
+        if (cleaned.length() != 9 || !Py.allDigits(cleaned.substring(1, 8))) {
             return false;
         }
         int sum = 0;
@@ -640,7 +627,7 @@ public final class Validators {
         String cleaned = Py.upper(noSpace(value));
         String body = Py.head(cleaned, 13).replace("2A", "19").replace("2B", "18");
         String check = Py.slice(cleaned, 13, 15);
-        if (!asciiDigits(body) || !asciiDigits(check)) {
+        if (!Py.allDigits(body) || !Py.allDigits(check)) {
             return false;
         }
         java.math.BigInteger ninetySeven = java.math.BigInteger.valueOf(97);
@@ -1103,7 +1090,7 @@ public final class Validators {
      * real key mixes letters and digits and does not repeat itself much.
      */
     public static boolean realSecret(String value) {
-        String secret = stripQuotes(value);
+        String secret = Py.strip(value, "'\"");
         int length = Py.len(secret);
         if (length < 8 || PLACEHOLDER.matcher(secret).find()) {
             return false;
@@ -1118,18 +1105,5 @@ public final class Validators {
         boolean hasDigit = secret.codePoints().anyMatch(Py::isDigit);
         boolean hasLetter = secret.codePoints().anyMatch(Py::isAlpha);
         return hasDigit && hasLetter && entropy >= 3.0;
-    }
-
-    /** {@code value.strip("'\"")}. */
-    private static String stripQuotes(String value) {
-        int start = 0;
-        int end = value.length();
-        while (start < end && (value.charAt(start) == '\'' || value.charAt(start) == '"')) {
-            start++;
-        }
-        while (end > start && (value.charAt(end - 1) == '\'' || value.charAt(end - 1) == '"')) {
-            end--;
-        }
-        return value.substring(start, end);
     }
 }

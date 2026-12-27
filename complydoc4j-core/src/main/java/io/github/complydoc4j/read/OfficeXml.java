@@ -323,14 +323,21 @@ public final class OfficeXml implements AutoCloseable {
         if (root == null) {
             return new Sheet(name, state, cells, hiddenRows, hiddenColumns);
         }
+        java.util.BitSet columns = new java.util.BitSet();
         Element cols = child(root, "cols");
         for (Element col : cols == null ? List.<Element>of() : children(cols, "col")) {
             if (truthy(attr(col, "hidden"))) {
-                for (int c = integer(attr(col, "min")); c <= integer(attr(col, "max")); c++) {
-                    hiddenColumns.add(c);
+                int first = Math.max(1, integer(attr(col, "min")));
+                int last = Math.min(16384, integer(attr(col, "max"))); // Excel ends at XFD.
+                if (first <= last) {
+                    columns.set(first, last + 1);
+                    if (first == 1 && last == 16384) {
+                        break;
+                    }
                 }
             }
         }
+        columns.stream().forEach(hiddenColumns::add);
         Element data = child(root, "sheetData");
         for (Element row : data == null ? List.<Element>of() : children(data, "row")) {
             int number = integer(attr(row, "r"));

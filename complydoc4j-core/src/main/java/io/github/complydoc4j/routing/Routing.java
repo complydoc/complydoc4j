@@ -43,26 +43,15 @@ public final class Routing {
 
         public static Settings of(Map<String, Object> raw) {
             String tier = raw.get("tier") instanceof String s && !s.isEmpty() ? s : null;
-            boolean vision = !Boolean.FALSE.equals(raw.get("vision"));
-            String textOrVision = raw.get("text_or_vision") instanceof String s ? s : "rules";
-            double modelPct = d(raw.get("model_vision_pct"), 30);
-            if (tier != null) {
-                // A tier fills in what it stands for; a value set beside it wins.
-                switch (tier) {
-                    case "free" -> vision = raw.get("vision") instanceof Boolean b ? b : false;
-                    case "economy" -> textOrVision = raw.get("text_or_vision") instanceof String s ? s : "rules";
-                    case "balanced" -> {
-                        textOrVision = raw.get("text_or_vision") instanceof String s ? s : "model";
-                        modelPct = d(raw.get("model_vision_pct"), 30);
-                    }
-                    case "quality" -> {
-                        textOrVision = raw.get("text_or_vision") instanceof String s ? s : "model";
-                        modelPct = d(raw.get("model_vision_pct"), 40);
-                    }
-                    case "vision" -> textOrVision = raw.get("text_or_vision") instanceof String s ? s : "vision";
-                    default -> throw new IllegalArgumentException("unknown routing tier '" + tier + "'");
-                }
-            }
+            boolean vision = raw.get("vision") instanceof Boolean b ? b : !"free".equals(tier);
+            String defaultMode = switch (tier == null ? "economy" : tier) {
+                case "free", "economy" -> "rules";
+                case "balanced", "quality" -> "model";
+                case "vision" -> "vision";
+                default -> throw new IllegalArgumentException("unknown routing tier '" + tier + "'");
+            };
+            String textOrVision = raw.get("text_or_vision") instanceof String s ? s : defaultMode;
+            double modelPct = d(raw.get("model_vision_pct"), "quality".equals(tier) ? 40 : 30);
             if (raw.get("readers") instanceof List<?> readers && !readers.isEmpty()) {
                 throw new UnsupportedOperationException(
                         "routing readers: choosing a reader per page needs a picture of the page drawn as pdfium"
@@ -143,11 +132,6 @@ public final class Routing {
         return page.area() <= 0 || page.textCoveragePct() == null ? 0.0 : page.textCoveragePct() / 100.0;
     }
 
-    /** {@code f"{share * 100:.0f}"}: the exact binary value, halves to even. */
-    private static String pct(double share) {
-        return new BigDecimal(share * 100).setScale(0, RoundingMode.HALF_EVEN).toPlainString();
-    }
-
     private static String g(double v) {
         return v == Math.rint(v) && Math.abs(v) < 1e16 ? Long.toString((long) v) : Double.toString(v);
     }
@@ -178,7 +162,7 @@ public final class Routing {
         int tokens = 0;
         int good = 0;
         for (String raw : text.split("(?U)\\s+")) {
-            String token = strip(raw);
+            String token = Py.strip(raw, EDGE);
             if (token.isEmpty()) {
                 continue;
             }
@@ -212,18 +196,6 @@ public final class Routing {
     private static boolean isNumber(int c) {
         int t = Character.getType(c);
         return t == Character.LETTER_NUMBER || t == Character.OTHER_NUMBER || t == Character.DECIMAL_DIGIT_NUMBER;
-    }
-
-    private static String strip(String token) {
-        int start = 0;
-        int end = token.length();
-        while (start < end && EDGE.indexOf(token.charAt(start)) >= 0) {
-            start++;
-        }
-        while (end > start && EDGE.indexOf(token.charAt(end - 1)) >= 0) {
-            end--;
-        }
-        return token.substring(start, end);
     }
 
     private static String notText(Readiness.Page page, Settings s) {
@@ -278,7 +250,7 @@ public final class Routing {
         double image = imageShare(page);
         boolean mostlyPicture = image * 100 >= s.pictureSharePct();
         double text = textShare(page);
-        String covering = "a text layer covering " + pct(text) + "% of the page";
+        String covering = "a text layer covering " + pct0(text * 100) + "% of the page";
 
         if (readable && !s.vision()) {
             return new String[] {"text", covering};
@@ -294,7 +266,7 @@ public final class Routing {
             // Ruled tables are not detected by complydoc4j, so the table rule has nothing to act on. A page that
             // does not say how its text is drawn leaves the picture rule standing.
             String[] layout = mostlyPicture && text * 100 < s.minTextCoveragePct()
-                    ? new String[] {"vision", "mostly picture (" + pct(image) + "% of the page) with " + pct(text)
+                    ? new String[] {"vision", "mostly picture (" + pct0(image * 100) + "% of the page) with " + pct0(text * 100)
                             + "% text, so the text layer is a caption"}
                     : new String[] {"text", covering};
             return "model".equals(s.textOrVision()) ? modelRoute(page, layout[0], s) : layout;

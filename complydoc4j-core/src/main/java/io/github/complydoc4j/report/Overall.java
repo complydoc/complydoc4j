@@ -1,9 +1,9 @@
 package io.github.complydoc4j.report;
 
+import static io.github.complydoc4j.text.Py.round;
+
 import io.github.complydoc4j.readiness.Readiness;
 import io.github.complydoc4j.readiness.ReadinessConfig;
-import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -133,9 +133,5 @@ public final class Overall {
             exposure += SEVERITY.getOrDefault(finding.severity(), 1) * EVIDENCE.getOrDefault(finding.evidence(), 0.5);
         }
         return round(Math.max(0.0, 100.0 - exposure * config.pointsPerExposure()), 1);
-    }
-
-    private static double round(double value, int digits) {
-        return new BigDecimal(value).setScale(digits, RoundingMode.HALF_EVEN).doubleValue();
     }
 }

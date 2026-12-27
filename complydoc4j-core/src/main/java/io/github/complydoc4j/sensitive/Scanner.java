@@ -136,7 +136,6 @@ public final class Scanner {
                 continue;
             }
             Detectors.Detector custom = "regex".equals(category.detector()) ? null : Detectors.get(category.detector());
-            boolean ran = custom != null || (!category.modelBacked() && "regex".equals(category.detector()));
             List<RegexDetector.Finding> findings = null;
             String failed = null;
             if (custom != null) {
@@ -149,7 +148,7 @@ public final class Scanner {
                     findings = null;
                     failed = e.getMessage();
                 }
-            } else if (ran) {
+            } else if (!category.modelBacked() && "regex".equals(category.detector())) {
                 findings = RegexDetector.find(text, category);
             }
 
@@ -204,9 +203,7 @@ public final class Scanner {
                         c.finding().start() < r.finding().end() && r.finding().start() < c.finding().end()))
                 .toList();
         int[] starts = lineStarts(text);
-        if (silent != null) {
-            silent.addAll(matches(quiet, page, text, starts, config, reveal));
-        }
+        silent.addAll(matches(quiet, page, text, starts, config, reveal));
         return matches(reported, page, text, starts, config, reveal);
     }
 
@@ -219,7 +216,7 @@ public final class Scanner {
      */
     static boolean inAConnectionString(String text, int start) {
         Matcher match = CONNECTION_USER.matcher(text);
-        match.region(backBy(text, start, 90), start);
+        match.region(RegexDetector.backBy(text, start, 90), start);
         return match.find();
     }
 
@@ -298,14 +295,6 @@ public final class Scanner {
         }
         // A phone number after a phone label is where it belongs.
         return !(PHONES.contains(categoryId) && PHONE_WORDS.matcher(label.group()).find());
-    }
-
-    private static int backBy(String text, int from, int codePoints) {
-        int at = from;
-        for (int i = 0; i < codePoints && at > 0; i++) {
-            at -= Character.charCount(text.codePointBefore(at));
-        }
-        return at;
     }
 
     /**

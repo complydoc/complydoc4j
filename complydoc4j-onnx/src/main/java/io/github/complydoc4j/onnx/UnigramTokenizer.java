@@ -391,8 +391,8 @@ public final class UnigramTokenizer {
                 int longest = 0;
                 for (int k = 0; k < reach.length; k++) {
                     String prefix = new String(c.cps(), i, k + 1);
-                    longest = Math.max(longest, Normalizer.normalize(prefix, form).codePointCount(0, Normalizer
-                            .normalize(prefix, form).length()));
+                    String normalized = Normalizer.normalize(prefix, form);
+                    longest = Math.max(longest, normalized.codePointCount(0, normalized.length()));
                     reach[k] = longest;
                 }
                 for (int o = 0; o < result.length; o++) {

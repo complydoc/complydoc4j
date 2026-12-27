@@ -132,7 +132,7 @@ public final class ReadinessConfig {
                         num(m.get("lt")), m.get("eq")));
             });
             signals.put(id, new SignalConfig(!Boolean.FALSE.equals(s.get("enabled")),
-                    num(s.get("weight")) == null ? 0.0 : num(s.get("weight")),
+                    d(s.get("weight"), 0.0),
                     s.get("direction") == null ? "higher_is_better" : s.get("direction").toString(), thresholds,
                     s.get("why") instanceof String why ? why : null));
         });

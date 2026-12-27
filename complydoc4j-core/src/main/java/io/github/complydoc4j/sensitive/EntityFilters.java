@@ -94,7 +94,7 @@ public final class EntityFilters {
         if (words.size() < 2) {
             return false;
         }
-        String last = stripDots(words.get(words.size() - 1));
+        String last = stripTrailingDots(words.get(words.size() - 1));
         if (last.isEmpty() || !Py.allDigits(last)) {
             return false;
         }
@@ -112,7 +112,7 @@ public final class EntityFilters {
 
     /** Whether a span a model read as a person's name cannot be one by its shape. */
     public static boolean notAName(String span, int minWords) {
-        String name = trim(span);
+        String name = Py.strip(span, " \t,.;:");
         List<String> words = Py.split(name);
         if (words.size() < Math.max(minWords, 1) || name.codePoints().anyMatch(Py::isDigit)) {
             return true;
@@ -121,7 +121,7 @@ public final class EntityFilters {
             return true;
         }
         for (String word : words) {
-            if (ORGANISATION_WORD.matcher(stripPunctuation(word)).find()) {
+            if (ORGANISATION_WORD.matcher(Py.strip(word, ".,")).find()) {
                 return true;
             }
         }
@@ -139,7 +139,7 @@ public final class EntityFilters {
 
     /** Whether a span a model read as an organisation cannot be one by its shape. */
     public static boolean notAnOrganisation(String span) {
-        String name = trim(span);
+        String name = Py.strip(span, " \t,.;:");
         List<String> words = Py.split(name);
         if (words.isEmpty() || !Character.isUpperCase(words.get(0).codePointAt(0)) || words.size() > 6) {
             return true;
@@ -153,27 +153,11 @@ public final class EntityFilters {
             return false;
         }
         for (String word : words) {
-            if (ORGANISATION_WORD.matcher(stripPunctuation(word)).find()) {
+            if (ORGANISATION_WORD.matcher(Py.strip(word, ".,")).find()) {
                 return false;
             }
         }
         return true;
-    }
-
-    private static String trim(String s) {
-        int start = 0;
-        int end = s.length();
-        while (start < end && " \t,.;:".indexOf(s.charAt(start)) >= 0) {
-            start++;
-        }
-        while (end > start && " \t,.;:".indexOf(s.charAt(end - 1)) >= 0) {
-            end--;
-        }
-        return s.substring(start, end);
-    }
-
-    private static String stripDots(String s) {
-        return stripTrailingDots(s);
     }
 
     private static String stripTrailingDots(String s) {
@@ -182,18 +166,5 @@ public final class EntityFilters {
             end--;
         }
         return s.substring(0, end);
-    }
-
-    /** {@code word.strip(".,")}. */
-    private static String stripPunctuation(String s) {
-        int start = 0;
-        int end = s.length();
-        while (start < end && ".,".indexOf(s.charAt(start)) >= 0) {
-            start++;
-        }
-        while (end > start && ".,".indexOf(s.charAt(end - 1)) >= 0) {
-            end--;
-        }
-        return s.substring(start, end);
     }
 }

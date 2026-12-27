@@ -146,12 +146,6 @@ final class OfficeCleaner {
         return all.isEmpty() ? null : all.get(0);
     }
 
-    private static void mergeTotals(CleanResult result, Cleaner.Masked masked) {
-        result.masked += masked.replaced();
-        result.maskedConfirmed += masked.confirmed();
-        result.unscannedCategories.putAll(masked.unscanned());
-    }
-
     // ---- core properties ----------------------------------------------------------------------------------
 
     /** Blank every core property that carries a value. */
@@ -281,7 +275,7 @@ final class OfficeCleaner {
                 if (masked.replaced() > 0) {
                     setRunText(run, masked.text());
                 }
-                mergeTotals(result, masked);
+                Cleaner.mergeTotals(result, masked);
             }
         }
     }
@@ -401,7 +395,7 @@ final class OfficeCleaner {
                         setCellString(cell, masked.text());
                     }
                 }
-                mergeTotals(result, masked);
+                Cleaner.mergeTotals(result, masked);
             }
             if (changed) {
                 parts.put(part, serialise(worksheet));
@@ -457,7 +451,7 @@ final class OfficeCleaner {
                     t.setTextContent(masked.text());
                     changed = true;
                 }
-                mergeTotals(result, masked);
+                Cleaner.mergeTotals(result, masked);
             }
             if (changed) {
                 parts.put(name, serialise(slide));

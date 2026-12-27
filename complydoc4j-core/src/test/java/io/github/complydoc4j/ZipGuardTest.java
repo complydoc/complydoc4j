@@ -1,5 +1,6 @@
 package io.github.complydoc4j;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -15,6 +16,24 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class ZipGuardTest {
+
+    @Test
+    void hiddenColumnRangesStopAtTheSheetBoundary(@TempDir Path dir) throws IOException {
+        Path file = dir.resolve("columns.xlsx");
+        try (ZipOutputStream zip = new ZipOutputStream(Files.newOutputStream(file))) {
+            var parts = Map.of(
+                    "xl/workbook.xml", "<workbook><sheets><sheet name='A' id='s'/></sheets></workbook>",
+                    "xl/_rels/workbook.xml.rels", "<Relationships><Relationship Id='s' Target='s.xml'/></Relationships>",
+                    "xl/s.xml", "<worksheet><cols><col hidden='1' min='16384' max='16386'/></cols></worksheet>");
+            for (var entry : parts.entrySet()) {
+                zip.putNextEntry(new ZipEntry(entry.getKey()));
+                zip.write(entry.getValue().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            }
+        }
+        try (OfficeXml xml = OfficeXml.open(file)) {
+            assertEquals(java.util.List.of(16384), xml.workbook().sheets().get(0).hiddenColumns());
+        }
+    }
 
     private static Path zip(Path path, Map<String, Integer> sizes) throws IOException {
         try (OutputStream out = Files.newOutputStream(path); ZipOutputStream zip = new ZipOutputStream(out)) {

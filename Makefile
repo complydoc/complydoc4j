@@ -1,6 +1,8 @@
 .DEFAULT_GOAL := help
 MVN ?= mvn --batch-mode
 COMPLYDOC ?= ../complydoc
+GOLDEN_CONFIG := complydoc4j-conformance/src/test/resources/golden/config
+RESOURCES := complydoc4j-core/src/main/resources
 
 .PHONY: help
 help: ## List every target
@@ -16,9 +18,9 @@ install: ## Install the modules in the local Maven repository, for the samples
 
 .PHONY: golden
 golden: ## Write complydoc's answers again, from the checkout at COMPLYDOC
-	scripts/update-golden.sh $(COMPLYDOC)
-	cp complydoc4j-conformance/src/test/resources/golden/config/*.yaml \
-		complydoc4j-core/src/main/resources/io/github/complydoc4j/config/
+	scripts/update-golden.sh "$(COMPLYDOC)"
+	cp $(GOLDEN_CONFIG)/*.yaml $(GOLDEN_CONFIG)/model_prices.json $(RESOURCES)/io/github/complydoc4j/config/
+	cp $(GOLDEN_CONFIG)/reader_router.json $(RESOURCES)/
 
 .PHONY: version
 version: ## Print the version the build publishes

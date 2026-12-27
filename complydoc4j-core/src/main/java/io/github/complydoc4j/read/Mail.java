@@ -40,10 +40,8 @@ public final class Mail {
     public static MimeMessage message(Path path) throws IOException {
         try (InputStream in = Files.newInputStream(path)) {
             MimeMessage message = new MimeMessage(Session.getInstance(new Properties()), in);
-            boolean any = false;
-            for (String name : concat(HEADERS, ENVELOPE)) {
-                any |= header(message, name) != null;
-            }
+            boolean any = java.util.stream.Stream.concat(HEADERS.stream(), ENVELOPE.stream())
+                    .anyMatch(name -> header(message, name) != null);
             if (!any) {
                 throw new IOException("the file has no email headers");
             }
@@ -68,7 +66,7 @@ public final class Mail {
             boolean fromHtml = false;
             if (part != null) {
                 body = content(part);
-                if (type(part).equals("text/html") && !Py.blank(body)) {
+                if (contentType(part).equals("text/html") && !Py.blank(body)) {
                     body = Html.text(Html.root(Html.parse(body)));
                     fromHtml = true;
                 }
@@ -104,7 +102,8 @@ public final class Mail {
         }
     }
 
-    private static String type(Part part) throws MessagingException {
+    /** The MIME type of an attachment, as the warning names it. */
+    public static String contentType(Part part) throws MessagingException {
         try {
             return new ContentType(part.getContentType()).getBaseType().toLowerCase(Locale.ROOT);
         } catch (MessagingException | RuntimeException e) {
@@ -139,7 +138,7 @@ public final class Mail {
         if (attachment(part)) {
             return found;
         }
-        String[] kind = type(part).split("/", 2);
+        String[] kind = contentType(part).split("/", 2);
         if (kind[0].equals("text")) {
             if (kind.length > 1 && preference.contains(kind[1])) {
                 found.add(new Object[] {preference.indexOf(kind[1]), part});
@@ -189,9 +188,7 @@ public final class Mail {
             return text;
         }
         try (InputStream in = part.getInputStream()) {
-            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-            in.transferTo(bytes);
-            return bytes.toString(StandardCharsets.UTF_8);
+            return new String(in.readAllBytes(), StandardCharsets.UTF_8);
         }
     }
 
@@ -211,16 +208,11 @@ public final class Mail {
             found.add(part);
             return;
         }
-        if (type(part).startsWith("multipart/") && part.getContent() instanceof Multipart multipart) {
+        if (contentType(part).startsWith("multipart/") && part.getContent() instanceof Multipart multipart) {
             for (int i = 0; i < multipart.getCount(); i++) {
                 collect(multipart.getBodyPart(i), found);
             }
         }
-    }
-
-    /** The MIME type of an attachment, as the warning names it. */
-    public static String contentType(Part part) throws MessagingException {
-        return type(part);
     }
 
     /** The file name the attachment is saved under, or {@code attachment_N.ext} when it has none. */
@@ -238,7 +230,7 @@ public final class Mail {
                 return name;
             }
         }
-        String[] kind = type(part).split("/", 2);
+        String[] kind = contentType(part).split("/", 2);
         String subtype = kind.length > 1 ? kind[1] : "bin";
         String ext = switch (subtype) {
             case "plain" -> ".txt";
@@ -253,15 +245,14 @@ public final class Mail {
     /** The decoded bytes of an attachment; a forwarded message is its own bytes. */
     public static byte[] bytes(Part part) throws IOException {
         try {
-            ByteArrayOutputStream out = new ByteArrayOutputStream();
-            if (type(part).equals("message/rfc822") && part.getContent() instanceof jakarta.mail.Message inner) {
+            if (contentType(part).equals("message/rfc822") && part.getContent() instanceof jakarta.mail.Message inner) {
+                ByteArrayOutputStream out = new ByteArrayOutputStream();
                 inner.writeTo(out);
-            } else {
-                try (InputStream in = part.getInputStream()) {
-                    in.transferTo(out);
-                }
+                return out.toByteArray();
             }
-            return out.toByteArray();
+            try (InputStream in = part.getInputStream()) {
+                return in.readAllBytes();
+            }
         } catch (MessagingException e) {
             throw new IOException("the attachment could not be read (" + e.getMessage() + ")", e);
         }
@@ -269,7 +260,11 @@ public final class Mail {
 
     private static List<String> warnings(MimeMessage message) throws MessagingException, IOException {
         List<String> types = new ArrayList<>();
-        attachments(message, types);
+        List<Part> parts = new ArrayList<>();
+        collect(message, parts);
+        for (Part part : parts) {
+            types.add(contentType(part));
+        }
         if (types.isEmpty()) {
             return List.of();
         }
@@ -277,23 +272,5 @@ public final class Mail {
         String verb = types.size() == 1 ? "was" : "were";
         return List.of(types.size() + " attachment" + (types.size() == 1 ? "" : "s") + " (" + kinds + ") " + verb
                 + " not read. Save attachments and audit them separately.");
-    }
-
-    private static void attachments(Part part, List<String> types) throws MessagingException, IOException {
-        if (attachment(part)) {
-            types.add(type(part));
-            return;
-        }
-        if (type(part).startsWith("multipart/") && part.getContent() instanceof Multipart multipart) {
-            for (int i = 0; i < multipart.getCount(); i++) {
-                attachments(multipart.getBodyPart(i), types);
-            }
-        }
-    }
-
-    private static List<String> concat(List<String> a, List<String> b) {
-        List<String> out = new ArrayList<>(a);
-        out.addAll(b);
-        return out;
     }
 }

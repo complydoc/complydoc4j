@@ -41,17 +41,15 @@ public final class RegexDetector {
                 findings.add(new Finding(start, end, 1.0, label != null ? Py.lower(Py.strip(label)) : null));
             }
         }
-        if (!config.contextPatterns().isEmpty()) {
-            for (String python : config.contextPatterns()) {
-                Matcher match = PyRegex.compile(python, PyRegex.IGNORECASE).matcher(text);
-                while (match.find()) {
-                    String term = nearbyTerm(text, match.start(), match.end(), config.contextTerms(),
-                            config.contextWindowChars());
-                    if (term == null || insideANumber(text, match.start(), match.end())) {
-                        continue;
-                    }
-                    findings.add(new Finding(match.start(), match.end(), CONTEXT_CONFIDENCE, term));
+        for (String python : config.contextPatterns()) {
+            Matcher match = PyRegex.compile(python, PyRegex.IGNORECASE).matcher(text);
+            while (match.find()) {
+                String term = nearbyTerm(text, match.start(), match.end(), config.contextTerms(),
+                        config.contextWindowChars());
+                if (term == null || insideANumber(text, match.start(), match.end())) {
+                    continue;
                 }
+                findings.add(new Finding(match.start(), match.end(), CONTEXT_CONFIDENCE, term));
             }
         }
         return findings;
@@ -104,7 +102,7 @@ public final class RegexDetector {
         });
     }
 
-    private static int backBy(String text, int from, int codePoints) {
+    static int backBy(String text, int from, int codePoints) {
         int at = from;
         for (int i = 0; i < codePoints && at > 0; i++) {
             at -= Character.charCount(text.codePointBefore(at));

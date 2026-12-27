@@ -1,8 +1,9 @@
 package io.github.complydoc4j.report;
 
+import static io.github.complydoc4j.text.Py.round;
+
 import io.github.complydoc4j.chunks.ChunkInspector;
 import io.github.complydoc4j.config.Config;
-import io.github.complydoc4j.hidden.ContentFinding;
 import io.github.complydoc4j.hidden.HiddenCheck;
 import io.github.complydoc4j.read.DocumentReader;
 import io.github.complydoc4j.sensitive.Scanner;
@@ -258,9 +259,6 @@ public final class DocumentAudit {
         if (value == null || value instanceof Boolean) {
             return "";
         }
-        if (value instanceof String || value instanceof Integer || value instanceof Long) {
-            return String.valueOf(value);
-        }
         if (value instanceof Double || value instanceof Float) {
             return Json.pyFloat(((Number) value).doubleValue());
         }
@@ -300,9 +298,5 @@ public final class DocumentAudit {
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException(e);
         }
-    }
-
-    static double round(double value, int places) {
-        return new java.math.BigDecimal(value).setScale(places, java.math.RoundingMode.HALF_EVEN).doubleValue();
     }
 }

@@ -11,8 +11,7 @@ import java.util.Map;
  * A complydoc report, in the shape of report schema 28: what {@code complydoc ui} opens and
  * {@code complydoc check} reads.
  *
- * <p>Sections the Java version does not produce yet (cost, readiness, routing, evals,
- * verification) are null, as the schema allows. {@code run.tool_version} starts with
+ * <p>{@code run.tool_version} starts with
  * {@code complydoc4j}, so a reader can tell which version wrote a report.
  */
 public record Report(

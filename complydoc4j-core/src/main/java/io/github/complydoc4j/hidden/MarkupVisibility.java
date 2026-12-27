@@ -202,7 +202,9 @@ public final class MarkupVisibility {
         return Math.min(channels[0], Math.min(channels[1], channels[2])) >= (int) (config.nearWhite() * 255);
     }
 
-    private static List<String>[] hiding(Element node, Map<String, String> d, boolean background,
+    private record Reasons(List<String> confirmed, List<String> suspected) {}
+
+    private static Reasons hiding(Element node, Map<String, String> d, boolean background,
             Config.Visibility config) {
         List<String> confirmed = new ArrayList<>();
         List<String> suspected = new ArrayList<>();
@@ -241,9 +243,7 @@ public final class MarkupVisibility {
                 break;
             }
         }
-        @SuppressWarnings("unchecked")
-        List<String>[] out = new List[] {confirmed, suspected};
-        return out;
+        return new Reasons(confirmed, suspected);
     }
 
     /** What the markup hides, element by element; everything inside a hidden element is reported with it. */
@@ -278,10 +278,10 @@ public final class MarkupVisibility {
         Map<String, String> d = computed(element, tag, rules);
         boolean shaded = background || element.hasAttr("bgcolor") || d.containsKey("background")
                 || d.containsKey("background-color") || d.containsKey("background-image");
-        List<String>[] hidden = hiding(element, d, shaded, config);
-        if (!hidden[0].isEmpty() || !hidden[1].isEmpty()) {
-            add(runs, Html.text(element), hidden[0].isEmpty() ? "suspected" : "confirmed",
-                    hidden[0].isEmpty() ? hidden[1] : hidden[0], config, null, true);
+        Reasons hidden = hiding(element, d, shaded, config);
+        if (!hidden.confirmed().isEmpty() || !hidden.suspected().isEmpty()) {
+            add(runs, Html.text(element), hidden.confirmed().isEmpty() ? "suspected" : "confirmed",
+                    hidden.confirmed().isEmpty() ? hidden.suspected() : hidden.confirmed(), config, null, true);
             return;
         }
         for (Node child : element.childNodes()) {
@@ -323,13 +323,7 @@ public final class MarkupVisibility {
     }
 
     private static String blank(Pattern pattern, String text) {
-        Matcher m = pattern.matcher(text);
-        StringBuilder out = new StringBuilder();
-        while (m.find()) {
-            m.appendReplacement(out, " ".repeat(Py.len(m.group())));
-        }
-        m.appendTail(out);
-        return out.toString();
+        return pattern.matcher(text).replaceAll(m -> " ".repeat(Py.len(m.group())));
     }
 
     // --- PowerPoint ---------------------------------------------------------------------------
@@ -339,7 +333,7 @@ public final class MarkupVisibility {
         try {
             slides = Pptx.read(path);
         } catch (IOException | RuntimeException e) {
-            return unreadable("the file could not be opened to check for hidden text", e);
+            return HiddenRun.Found.unreadable(e);
         }
         List<HiddenRun> runs = new ArrayList<>();
         double smallest = config.minFontSizePt() * 100;
@@ -372,7 +366,7 @@ public final class MarkupVisibility {
         try {
             markup = Mail.htmlBody(Mail.message(path));
         } catch (IOException | RuntimeException e) {
-            return unreadable("the file could not be opened to check for hidden text", e);
+            return HiddenRun.Found.unreadable(e);
         }
         if (markup == null) {
             return new HiddenRun.Found(List.of(), List.of(), Set.of(), true);

@@ -88,9 +88,7 @@ public final class PdfVisibility {
         try {
             document = Loader.loadPDF(path.toFile());
         } catch (IOException e) {
-            return new HiddenRun.Found(List.of(),
-                    List.of("the file could not be opened to check for hidden text (" + e.getMessage() + ")"),
-                    Set.of(), false);
+            return HiddenRun.Found.unreadable(e);
         }
         List<HiddenRun> runs = new ArrayList<>();
         List<String> notes = new ArrayList<>();

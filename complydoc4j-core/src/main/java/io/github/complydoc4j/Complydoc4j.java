@@ -41,14 +41,13 @@ import java.util.stream.Stream;
  */
 public final class Complydoc4j {
 
-    /** The version a report records, as {@code run.tool_version}: {@code complydoc4j 0.1.1}. */
+    /** The version included in {@code run.tool_version}. */
     public static final String VERSION = "0.1.2";
 
     public static final String TOOL = "complydoc4j " + VERSION;
 
     private Complydoc4j() {}
 
-    /** Personal and financial identifiers in {@code text}, masked. */
     /**
      * One call that gives a document's text safe to hand to a model, as {@code cd.load} does: identifiers
      * masked and hidden instructions taken out, read page by page. Same answer as
@@ -60,7 +59,7 @@ public final class Complydoc4j {
 
     /** As {@link #load(Path)}, read with {@code gateway}. */
     public static Gateway.Result load(Path path, Gateway gateway) throws IOException {
-        Path file = path.startsWith("~") ? Path.of(System.getProperty("user.home")).resolve(path.subpath(1, path.getNameCount())) : path;
+        Path file = expandHome(path);
         if (!Files.isRegularFile(file)) {
             throw new java.io.FileNotFoundException("no such file: " + file);
         }
@@ -83,12 +82,20 @@ public final class Complydoc4j {
         return gateway.filter(source);
     }
 
+    private static Path expandHome(Path path) {
+        if (!path.startsWith("~")) {
+            return path;
+        }
+        Path home = Path.of(System.getProperty("user.home"));
+        return path.getNameCount() == 1 ? home : home.resolve(path.subpath(1, path.getNameCount()));
+    }
+
     private static boolean namesAFile(String text) {
         if (text.length() > 1024 || text.contains("\n")) {
             return false;
         }
         try {
-            if (Files.isRegularFile(Path.of(text))) {
+            if (Files.isRegularFile(expandHome(Path.of(text)))) {
                 return true;
             }
         } catch (RuntimeException e) {
@@ -101,6 +108,7 @@ public final class Complydoc4j {
         return !io.github.complydoc4j.report.DocumentAudit.formatOf(text).equals("other");
     }
 
+    /** Personal and financial identifiers in {@code text}, masked. */
     public static List<SensitiveMatch> scanText(String text) {
         return Scanner.scanText(text, ConfigLoader.shipped().sensitive()).matches();
     }
@@ -129,22 +137,7 @@ public final class Complydoc4j {
         long began = System.nanoTime();
         List<Report.Document> audited = DocumentAudit.audit(documents, reader, config, false, true);
         double seconds = (System.nanoTime() - began) / 1e9;
-        DateTimeFormatter format = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ssxxx");
-        Config.Masking masking = config.sensitive().masking();
-        Report.Run run = Report.Run.of(started.format(format),
-                started.plusNanos((long) (seconds * 1e9)).format(format), seconds, reader, config, false, true,
-                List.of());
-        io.github.complydoc4j.cost.CostReport.Costed costed = io.github.complydoc4j.cost.CostReport.attach(audited);
-        run = run.withComponents(List.of("cost", "readiness", "sensitive"));
-        return new Report(run, costed.documents(), List.of(), costed.section(), Aggregates.of(audited),
-                limitations(List.of("cost", "readiness", "sensitive"), false, audited, List.of()),
-                Limitations.staleness(io.github.complydoc4j.cost.Pricing.shipped(), java.time.LocalDate.now()),
-                io.github.complydoc4j.readiness.Readiness.signalWeights(),
-                new Report.Masking(masking.revealTailChars(), masking.maskChar(),
-                        masking.neverReveal()),
-                io.github.complydoc4j.report.Overall.of(costed.documents()),
-                io.github.complydoc4j.report.QuickWins.of(costed.documents(), List.of(), costed.section()), null, null, costed.routing(), null, null, null, null, null, null,
-                null, Report.Thresholds.shipped());
+        return assemble(started, seconds, reader, config, false, audited, List.of(), Aggregates.of(audited), null);
     }
 
     /** Formats the Python package reads and complydoc4j does not yet: listed as skipped, never left out silently. */
@@ -191,31 +184,37 @@ public final class Complydoc4j {
             }
         }
         double seconds = (System.nanoTime() - began) / 1e9;
-        DateTimeFormatter format = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ssxxx");
-        Config.Masking masking = config.sensitive().masking();
-        Report.Run run = Report.Run.of(started.format(format), started.plusNanos((long) (seconds * 1e9)).format(format),
-                seconds, target.toString(), config, reveal, true, List.of());
         Map<String, Object> aggregate = new java.util.LinkedHashMap<>(Aggregates.of(documents));
         aggregate.put("documents_skipped", skipped.size());
         // The facts at the top of the folder, checked against the text each document kept.
         Path evalsFile = Evals.find(target);
         Evals.Summary evals = evalsFile == null ? null : Evals.score(evalsFile, DocumentReader.NAME, documents);
+        return assemble(started, seconds, target.toString(), config, reveal, documents, skipped, aggregate, evals);
+    }
+
+    private static Report assemble(OffsetDateTime started, double seconds, String reader, Config config,
+            boolean reveal, List<Report.Document> documents, List<Object> skipped, Map<String, Object> aggregate,
+            Evals.Summary evals) {
+        DateTimeFormatter format = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ssxxx");
+        Config.Masking masking = config.sensitive().masking();
+        List<String> components = List.of("cost", "readiness", "sensitive");
+        var skippedFiles = skips(skipped);
+        Report.Run run = Report.Run.of(started.format(format), started.plusNanos((long) (seconds * 1e9)).format(format),
+                seconds, reader, config, reveal, true, List.of()).withComponents(components);
         io.github.complydoc4j.cost.CostReport.Costed costed = io.github.complydoc4j.cost.CostReport.attach(documents);
-        run = run.withComponents(List.of("cost", "readiness", "sensitive"));
         return new Report(run, costed.documents(), skipped, costed.section(), aggregate,
-                limitations(List.of("cost", "readiness", "sensitive"), reveal, documents, skips(skipped)),
+                limitations(components, reveal, documents, skippedFiles),
                 Limitations.staleness(io.github.complydoc4j.cost.Pricing.shipped(), java.time.LocalDate.now()),
                 io.github.complydoc4j.readiness.Readiness.signalWeights(),
                 new Report.Masking(masking.revealTailChars(), masking.maskChar(), masking.neverReveal()),
                 io.github.complydoc4j.report.Overall.of(costed.documents()),
-                io.github.complydoc4j.report.QuickWins.of(costed.documents(), skips(skipped), costed.section()), null, null, costed.routing(), null, null, null, null, evals, null, null,
+                io.github.complydoc4j.report.QuickWins.of(costed.documents(), skippedFiles, costed.section()), null, null, costed.routing(), null, null, null, null, evals, null, null,
                 Report.Thresholds.shipped());
     }
 
     /** A file the audit did not read, and why. */
     public record Skip(String path, String reason, String detail) {}
 
-    /** Write a report where {@code complydoc ui} finds it, or anywhere else. */
     /**
      * Write a safe copy of {@code path} into {@code outDir} and say what was done to it: identifiers masked and
      * metadata removed. A PDF has its metadata stripped, and with {@code rasterise} each page is rendered to an
@@ -239,6 +238,7 @@ public final class Complydoc4j {
         return Ledger.findValue(value, io.github.complydoc4j.config.ConfigLoader.shipped(), sources);
     }
 
+    /** Write a report where {@code complydoc ui} finds it, or anywhere else. */
     public static Path write(Report report, Path path) {
         return Json.write(report, path);
     }

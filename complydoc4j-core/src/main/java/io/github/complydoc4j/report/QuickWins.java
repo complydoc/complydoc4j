@@ -1,8 +1,7 @@
 package io.github.complydoc4j.report;
 
-import io.github.complydoc4j.hidden.ContentFinding;
-import java.math.BigDecimal;
-import java.math.RoundingMode;
+import static io.github.complydoc4j.text.Py.round;
+
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -63,14 +62,7 @@ public final class QuickWins {
                         + " the Security page. Remove it from the file, or drop the flagged passages from the"
                         + " extracted text before it is sent.",
                 instructed, "you", "a model no longer receives instructions a reviewer cannot see", null);
-        List<String> hidden = new ArrayList<>();
-        for (Report.Document d : documents) {
-            if (!instructed.contains(d.relativePath()) && d.contentFindings().stream()
-                    .anyMatch((ContentFinding f) -> "suspected".equals(f.visibility())
-                            || "confirmed".equals(f.visibility()))) {
-                hidden.add(d.relativePath());
-            }
-        }
+        List<String> hidden = Limitations.hiddenOnly(documents, instructed);
         add(wins, "hidden_text", "Check the hidden text in these",
                 "These contain text a reader does not see, such as white or hidden-formatted text, that ends up in"
                         + " the extracted text. It may be harmless leftovers; it is still part of what a model is"
@@ -178,8 +170,7 @@ public final class QuickWins {
     private static void identifyingMetadata(List<Report.Document> documents, List<Map<String, Object>> wins) {
         List<String> exposed = new ArrayList<>();
         for (Report.Document d : documents) {
-            if (d.metadataFindings().stream().anyMatch(f -> !("low".equals(f.severity())
-                    && "model".equals(f.evidence()))) || !d.pathExposures().isEmpty()) {
+            if (d.metadataFindings().stream().anyMatch(Limitations::counted) || !d.pathExposures().isEmpty()) {
                 exposed.add(d.relativePath());
             }
         }
@@ -188,9 +179,5 @@ public final class QuickWins {
                         + " every document a loader returns and is usually stored beside each chunk, so it goes"
                         + " wherever the text goes. Drop or rewrite those keys before the documents are embedded.",
                 exposed, "you", "identifiers and account names are no longer stored with every chunk", null);
-    }
-
-    private static double round(double value, int digits) {
-        return new BigDecimal(value).setScale(digits, RoundingMode.HALF_EVEN).doubleValue();
     }
 }

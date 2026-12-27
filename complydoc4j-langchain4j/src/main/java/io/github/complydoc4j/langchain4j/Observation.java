@@ -1,5 +1,7 @@
 package io.github.complydoc4j.langchain4j;
 
+import static io.github.complydoc4j.text.Py.round;
+
 import dev.langchain4j.data.document.Document;
 import dev.langchain4j.data.document.DocumentSplitter;
 import dev.langchain4j.data.document.DocumentTransformer;
@@ -68,7 +70,6 @@ public final class Observation implements AutoCloseable {
     private Report report;
     private Path path;
     private String error;
-    private double seconds;
 
     Observation(String name, Options options) {
         this.name = name;
@@ -151,7 +152,7 @@ public final class Observation implements AutoCloseable {
             return;
         }
         open = false;
-        seconds = (System.nanoTime() - startedNanos) / 1e9;
+        double seconds = (System.nanoTime() - startedNanos) / 1e9;
         try {
             report = TraceReport.of(this, seconds);
             if (options.out() != null) {
@@ -199,9 +200,7 @@ public final class Observation implements AutoCloseable {
             recording.module = target.getClass().getPackageName();
             recording.inputs = inputs;
             if (kind.equals("embed") || kind.equals("store")) {
-                for (String endpoint : Settings.endpoints(target)) {
-                    recording.connections.add(endpoint);
-                }
+                recording.connections.addAll(Settings.endpoints(target));
             }
             recordings.add(recording);
         } catch (RuntimeException e) {
@@ -242,10 +241,6 @@ public final class Observation implements AutoCloseable {
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
-    }
-
-    static double round(double value, int places) {
-        return new java.math.BigDecimal(value).setScale(places, java.math.RoundingMode.HALF_EVEN).doubleValue();
     }
 
     static Item item(Document document) {

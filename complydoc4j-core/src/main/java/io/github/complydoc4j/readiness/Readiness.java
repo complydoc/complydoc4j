@@ -1,5 +1,8 @@
 package io.github.complydoc4j.readiness;
 
+import static io.github.complydoc4j.text.Py.round;
+
+import io.github.complydoc4j.text.Py;
 import com.optimaize.langdetect.LanguageDetector;
 import com.optimaize.langdetect.LanguageDetectorBuilder;
 import com.optimaize.langdetect.ngram.NgramExtractors;
@@ -59,27 +62,8 @@ public final class Readiness {
         }
     }
 
-    private interface Signal {
-        String id();
-
-        String name();
-
-        String unit();
-
-        String why();
-
-        Set<String> appliesTo();
-
-        Measurement measure(Subject subject);
-    }
-
     private record Def(String id, String name, String unit, String why, Set<String> appliesTo,
-            java.util.function.Function<Subject, Measurement> measure) implements Signal {
-        @Override
-        public Measurement measure(Subject subject) {
-            return measure.apply(subject);
-        }
-    }
+            java.util.function.Function<Subject, Measurement> measure) {}
 
     private static final Set<String> ALL = Set.of("pdf", "image", "docx", "xlsx", "pptx", "html", "markdown", "text",
             "email", "other");
@@ -89,7 +73,7 @@ public final class Readiness {
     private static final String NO_TABLES =
             "the extractor this run used does not read table structure, so nothing looked for tables on this document";
 
-    private static final List<Signal> SIGNALS = signals();
+    private static final List<Def> SIGNALS = signals();
 
     private Readiness() {}
 
@@ -100,7 +84,7 @@ public final class Readiness {
         ReadinessConfig config = ReadinessConfig.shipped();
         List<Result> results = new ArrayList<>();
         List<String> unconfigured = new ArrayList<>();
-        for (Signal signal : SIGNALS.stream().sorted(Comparator.comparing(Signal::id)).toList()) {
+        for (Def signal : SIGNALS.stream().sorted(Comparator.comparing(Def::id)).toList()) {
             ReadinessConfig.SignalConfig settings = config.signal(signal.id());
             if (settings == null) {
                 unconfigured.add(signal.id());
@@ -116,7 +100,7 @@ public final class Readiness {
             }
             Measurement measurement;
             try {
-                measurement = signal.measure(subject);
+                measurement = signal.measure().apply(subject);
             } catch (RuntimeException e) {
                 results.add(result(signal, settings, "error", new Measurement(null, "could not be measured", Map.of(),
                         null), e.getClass().getSimpleName() + ": " + e.getMessage()));
@@ -175,7 +159,7 @@ public final class Readiness {
         }
     }
 
-    private static Result result(Signal signal, ReadinessConfig.SignalConfig settings, String status,
+    private static Result result(Def signal, ReadinessConfig.SignalConfig settings, String status,
             Measurement measurement, String reason) {
         String rating = status.equals("measured") && settings != null ? settings.rate(measurement.value()) : null;
         return new Result(signal.id(), signal.name(), status, measurement.value(),
@@ -216,9 +200,6 @@ public final class Readiness {
             return null;
         }
         double total = counted.stream().mapToDouble(Result::weight).sum();
-        if (total <= 0) {
-            return null;
-        }
         List<Object> components = new ArrayList<>();
         double accumulated = 0.0;
         for (Result result : counted) {
@@ -237,8 +218,7 @@ public final class Readiness {
             components.add(c);
         }
         double value = round(accumulated * 100, 1);
-        int totalSignals = counted.size() + excluded;
-        boolean low = totalSignals > 0 && counted.size() < totalSignals / 2.0;
+        boolean low = counted.size() < results.size() / 2.0;
         StringBuilder points = new StringBuilder();
         boolean first = true;
         for (Map.Entry<String, Double> e : config.ratingPoints().entrySet()) {
@@ -255,7 +235,7 @@ public final class Readiness {
                 + "; weights renormalised across the " + count(counted.size(), "signal")
                 + " that produced a rating for this document, then expressed out of 100.");
         out.put("low_confidence", low);
-        out.put("confidence_note", low ? "Only " + counted.size() + " of " + totalSignals
+        out.put("confidence_note", low ? "Only " + counted.size() + " of " + results.size()
                 + " signals could be measured for this document, so this score rests on few signals. See the"
                 + " breakdown." : null);
         return out;
@@ -263,8 +243,8 @@ public final class Readiness {
 
     // ---- the signals --------------------------------------------------------------------------------------
 
-    private static List<Signal> signals() {
-        List<Signal> list = new ArrayList<>();
+    private static List<Def> signals() {
+        List<Def> list = new ArrayList<>();
         list.add(new Def("acroform_fields", "PDF form fields", "fields",
                 "Named form fields give labelled values, with no layout guesswork.", PDF, s -> {
                     if (s.pages().isEmpty() && s.encrypted()) {
@@ -478,10 +458,6 @@ public final class Readiness {
     private static final Pattern SPLIT = Pattern.compile("[a-z]{2,}-[ \\t]*\\n[ \\t]*[a-z]{2,}");
     private static final Pattern WORD = Pattern.compile("[\\p{L}\\p{N}_]+");
 
-    private static int len(String text) {
-        return text.codePointCount(0, text.length());
-    }
-
     private static int count(Pattern pattern, String text) {
         Matcher m = pattern.matcher(text);
         int n = 0;
@@ -493,16 +469,16 @@ public final class Readiness {
 
     private static Measurement unmapped(Subject s) {
         String text = s.fullText();
-        if (len(text) < 200) {
-            return Measurement.na("only " + len(text) + " characters of text were available, too few for a rate per"
+        if (Py.len(text) < 200) {
+            return Measurement.na("only " + Py.len(text) + " characters of text were available, too few for a rate per"
                     + " 1,000 characters");
         }
         int cid = count(CID, text);
         int pua = count(PRIVATE_USE, text);
         int control = count(CONTROL, text);
-        double rate = (double) (cid + pua + control) / len(text) * 1000;
+        double rate = (double) (cid + pua + control) / Py.len(text) * 1000;
         Map<String, Object> detail = new LinkedHashMap<>();
-        detail.put("characters_examined", len(text));
+        detail.put("characters_examined", Py.len(text));
         detail.put("cid_codes", cid);
         detail.put("private_use_characters", pua);
         detail.put("control_characters", control);
@@ -514,11 +490,11 @@ public final class Readiness {
         Matcher m = TOKEN.matcher(text);
         while (m.find()) {
             String token = m.group();
-            if (len(token) < 15 || token.codePoints().noneMatch(Character::isLetter)) {
+            if (Py.len(token) < 15 || token.codePoints().noneMatch(Character::isLetter)) {
                 continue;
             }
             boolean alpha = token.codePoints().allMatch(Character::isLetter);
-            if (count(CAMEL, token) >= 2 || (len(token) >= 25 && alpha)) {
+            if (count(CAMEL, token) >= 2 || (Py.len(token) >= 25 && alpha)) {
                 count++;
             }
         }
@@ -527,17 +503,17 @@ public final class Readiness {
 
     private static Measurement garbled(Subject s) {
         String text = s.fullText();
-        if (len(text) < 200) {
-            return Measurement.na("only " + len(text) + " characters of text were available, which is too few for a"
+        if (Py.len(text) < 200) {
+            return Measurement.na("only " + Py.len(text) + " characters of text were available, which is too few for a"
                     + " rate per 1,000 characters to mean anything");
         }
         int replacements = (int) text.chars().filter(c -> c == '�').count();
         int together = runTogether(text);
         int ligatures = (int) text.chars().filter(c -> LIGATURES.indexOf(c) >= 0).count();
         int total = replacements + ligatures + together;
-        double rate = (double) total / len(text) * 1000;
+        double rate = (double) total / Py.len(text) * 1000;
         Map<String, Object> detail = new LinkedHashMap<>();
-        detail.put("characters_examined", len(text));
+        detail.put("characters_examined", Py.len(text));
         detail.put("replacement_characters", replacements);
         detail.put("undecomposed_ligatures", ligatures);
         detail.put("ligature_source", "extracted text");
@@ -617,13 +593,13 @@ public final class Readiness {
         for (Page page : pages) {
             List<String> lines = new ArrayList<>();
             for (String line : page.text().split("\\R", -1)) {
-                if (len(line.trim()) >= 3) {
+                if (Py.len(line.trim()) >= 3) {
                     lines.add(line);
                 }
             }
             pageLines.add(lines);
         }
-        Map<String, Integer> occurrences = new HashMap2();
+        Map<String, Integer> occurrences = new java.util.HashMap<>();
         for (List<String> lines : pageLines) {
             Set<String> seen = new HashSet<>();
             lines.forEach(l -> seen.add(key(l)));
@@ -640,7 +616,7 @@ public final class Readiness {
         long repeatedChars = 0;
         for (List<String> lines : pageLines) {
             for (String line : lines) {
-                int size = len(String.join(" ", line.trim().split("\\s+")));
+                int size = Py.len(String.join(" ", line.trim().split("\\s+")));
                 total += size;
                 if (repeated.contains(key(line))) {
                     repeatedChars += size;
@@ -653,10 +629,6 @@ public final class Readiness {
         detail.put("repeated_lines", repeated.size());
         detail.put("pages_needed_to_count_as_repeated", threshold);
         return Measurement.of(round(share, 2), fmt(share, 1) + "% of text", detail);
-    }
-
-    private static final class HashMap2 extends java.util.HashMap<String, Integer> {
-        private static final long serialVersionUID = 1L;
     }
 
     private static volatile LanguageDetector detector;
@@ -686,7 +658,7 @@ public final class Readiness {
         for (Page page : s.pages()) {
             String text = page.text().strip();
             long letters = text.codePoints().filter(Character::isLetter).count();
-            if (letters < 60 || text.isEmpty() || (double) letters / len(text) < 0.5) {
+            if (letters < 60 || text.isEmpty() || (double) letters / Py.len(text) < 0.5) {
                 skipped++;
                 continue;
             }
@@ -725,20 +697,11 @@ public final class Readiness {
 
     // ---- numbers ------------------------------------------------------------------------------------------
 
-    static double round(double value, int digits) {
-        return new BigDecimal(value).setScale(digits, RoundingMode.HALF_EVEN).doubleValue();
-    }
-
     static String fmt(double value, int digits) {
         return new BigDecimal(value).setScale(digits, RoundingMode.HALF_EVEN).toPlainString();
     }
 
     private static String count(int quantity, String word) {
-        return String.format("%,d %s", quantity, quantity == 1 ? word : word + "s");
-    }
-
-    @SuppressWarnings("unused")
-    private static Map<String, Object> sorted(Map<String, Object> map) {
-        return new TreeMap<>(map);
+        return String.format(java.util.Locale.US, "%,d %s", quantity, quantity == 1 ? word : word + "s");
     }
 }
