@@ -9,6 +9,10 @@ It writes the same report as complydoc, so `complydoc ui` opens it and `complydo
 runs your policies on it. The rules come from the same files (`sensitive.yaml`,
 `hidden.yaml`), and CI checks the answers against the Python package's own.
 
+## Architecture
+
+![Complydoc4j  /  Java modules. Read each column from top to bottom. Module paths below omit the complydoc4j- prefix.](.github/images/architecture.svg)
+
 ## Modules
 
 | Module | What it is |
