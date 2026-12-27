@@ -40,16 +40,22 @@ public final class Ledger {
     /** Everywhere a value was found, newest run first, as the same map complydoc's {@code Trail.to_dict} gives. */
     public static Map<String, Object> findValue(String value, Config config, Path... sources) throws IOException {
         Set<String> wanted = candidateFingerprints(value, config);
-        List<Path> reports = findReports(sources);
+        List<Path> given = sources.length == 0 ? List.of(Path.of(".complydoc")) : List.of(sources);
+        int searched = 0;
         List<Map<String, Object>> runs = new ArrayList<>();
         Object label = null;
         Object masked = null;
         Set<String> matched = new TreeSet<>();
-        for (Path report : reports) {
+        for (Path report : candidates(given)) {
             Map<String, Object> found;
             try {
                 Object data = load(report);
-                found = data instanceof Map<?, ?> m ? inReport(cast(m), name(report, reports, sources), wanted) : null;
+                if (!(data instanceof Map<?, ?> m && m.get("run") instanceof Map<?, ?> run
+                        && run.containsKey("schema_version") && m.get("documents") instanceof List<?>)) {
+                    continue;
+                }
+                searched++;
+                found = inReport(cast(m), name(report, given), wanted);
             } catch (RuntimeException e) {
                 // A report this cannot make sense of is passed over: one of them must not hide the value in the others.
                 continue;
@@ -69,7 +75,7 @@ public final class Ledger {
         trail.put("masked", masked);
         trail.put("fingerprints", new ArrayList<>(matched));
         trail.put("runs", runs);
-        trail.put("reports_searched", reports.size());
+        trail.put("reports_searched", searched);
         trail.put("found", !runs.isEmpty());
         return trail;
     }
@@ -98,10 +104,9 @@ public final class Ledger {
         }
     }
 
-    /** Every audit report in {@code sources}, each a report file or a folder searched below, newest first. */
-    private static List<Path> findReports(Path... sources) throws IOException {
-        List<Path> given = sources.length == 0 ? List.of(Path.of(".complydoc")) : List.of(sources);
-        Map<Path, Path> found = new LinkedHashMap<>();
+    /** Candidate reports in the given files and folders, newest first. */
+    private static List<Path> candidates(List<Path> given) throws IOException {
+        Set<Path> found = new LinkedHashSet<>();
         for (Path source : given) {
             Path root = source.toAbsolutePath().normalize();
             List<Path> candidates = new ArrayList<>();
@@ -122,30 +127,14 @@ public final class Ledger {
                             }).sorted().forEach(candidates::add);
                 }
             }
-            for (Path path : candidates) {
-                if (!found.containsKey(path) && isReport(path)) {
-                    found.put(path, root);
-                }
-            }
+            found.addAll(candidates);
         }
-        List<Path> out = new ArrayList<>(found.keySet());
+        List<Path> out = new ArrayList<>(found);
         out.sort(Comparator.comparingLong((Path p) -> p.toFile().lastModified()).reversed());
         return out;
     }
 
-    /** Only an audit report has a {@code run} with a schema version and a list of documents. */
-    private static boolean isReport(Path path) {
-        try {
-            Object data = load(path);
-            return data instanceof Map<?, ?> m && m.get("run") instanceof Map<?, ?> run && run.containsKey("schema_version")
-                    && m.get("documents") instanceof List<?>;
-        } catch (RuntimeException e) {
-            return false;
-        }
-    }
-
-    private static String name(Path report, List<Path> reports, Path... sources) {
-        List<Path> given = sources.length == 0 ? List.of(Path.of(".complydoc")) : List.of(sources);
+    private static String name(Path report, List<Path> given) {
         for (Path source : given) {
             Path root = source.toAbsolutePath().normalize();
             Path base = Files.isRegularFile(root) ? root.getParent() : root;
@@ -263,9 +252,9 @@ public final class Ledger {
                 held += occurrences instanceof Number n && n.intValue() != 0 ? n.intValue() : 1;
             }
             List<Object> hosts = new ArrayList<>(list(stage.get("hosts")));
-            List<Object> stored = stored(stage, found);
-            List<Object> ids = cast(stored.get(0));
-            int withheld = (Integer) stored.get(1);
+            Stored stored = stored(stage, found);
+            List<Object> ids = stored.ids();
+            int withheld = stored.withheld();
             Map<String, Object> parameters = map(stage.get("parameters"));
             String store = null;
             if ("store".equals(stage.get("kind"))) {
@@ -311,7 +300,9 @@ public final class Ledger {
     }
 
     /** The IDs of the stored items holding the value, and how many more were withheld. */
-    private static List<Object> stored(Map<String, Object> stage, List<Map<String, Object>> found) {
+    private record Stored(List<Object> ids, int withheld) {}
+
+    private static Stored stored(Map<String, Object> stage, List<Map<String, Object>> found) {
         List<String> ids = new ArrayList<>();
         for (Object id : list(stage.get("ids"))) {
             ids.add(String.valueOf(id));
@@ -332,7 +323,7 @@ public final class Ledger {
             }
         }
         List<Object> unique = new ArrayList<>(new LinkedHashSet<>(named));
-        return List.of(unique, positions.size() - named.size());
+        return new Stored(unique, positions.size() - named.size());
     }
 
     /** The call that removes these items from the store, as the store's framework writes it. */
@@ -347,5 +338,4 @@ public final class Ledger {
         }
         return "vector_store.delete(ids=" + list + ")";
     }
-
 }

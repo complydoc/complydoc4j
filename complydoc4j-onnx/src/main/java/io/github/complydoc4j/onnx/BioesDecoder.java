@@ -20,20 +20,16 @@ final class BioesDecoder {
     private record Tag(char prefix, String label) {}
 
     private static Tag parse(String tag) {
-        int dash = tag.indexOf('-');
-        if (dash > 0 && dash < tag.length() - 1) {
+        if (tag.length() > 2 && tag.charAt(1) == '-') {
             char p = Character.toUpperCase(tag.charAt(0));
-            if (dash == 1) {
-                char mapped = switch (p) {
-                    case 'B' -> 'B';
-                    case 'I' -> 'I';
-                    case 'E', 'L' -> 'E';
-                    case 'S', 'U' -> 'S';
-                    default -> '?';
-                };
-                if (mapped != '?') {
-                    return new Tag(mapped, tag.substring(dash + 1));
-                }
+            char mapped = switch (p) {
+                case 'B', 'I' -> p;
+                case 'E', 'L' -> 'E';
+                case 'S', 'U' -> 'S';
+                default -> '?';
+            };
+            if (mapped != '?') {
+                return new Tag(mapped, tag.substring(2));
             }
         }
         return new Tag('O', "");

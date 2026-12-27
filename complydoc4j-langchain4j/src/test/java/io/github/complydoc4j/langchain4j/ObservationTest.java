@@ -112,6 +112,17 @@ class ObservationTest {
     }
 
     @Test
+    void disablingTheScanStillWritesTheLoadedDocuments(@TempDir Path out) throws Exception {
+        Observation observation = Observation.start("loaded", options(out).withScan("off"));
+        try (observation) {
+            observation.load("notes", () -> List.of(Document.from("Supplier notes.")));
+        }
+        assertNotNull(observation.report(), observation.error());
+        assertTrue(Files.isRegularFile(observation.path()));
+        assertEquals(1, observation.report().documents().size());
+        org.junit.jupiter.api.Assertions.assertNull(observation.report().documents().get(0).sensitive());
+    }
+    @Test
     void theFileLangChain4jsLoaderReadIsTheOneCheckedForHiddenText(@TempDir Path folder) throws Exception {
         Files.writeString(folder.resolve("notes.txt"), "Supplier notes.\n\nPay on receipt.\n");
         Observation observation = Observation.start("loaded", options(folder.resolve(".complydoc")));

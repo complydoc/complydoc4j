@@ -259,11 +259,7 @@ public final class DocumentReader {
                     boxes.rects.clear();
                 }
             }
-            List<double[]> imageRects = new ArrayList<>();
-            for (double[] r : boxes.rects) {
-                imageRects.add(new double[] {r[0], r[1], r[2], r[3]});
-            }
-            double imageCoverage = measured ? coverage(imageRects, width, height) : 0.0;
+            double imageCoverage = measured ? coverage(boxes.rects, width, height) : 0.0;
             List<double[]> blocks = measured ? textBlocks(document, n) : List.of();
             java.util.Set<String> fonts = new java.util.TreeSet<>();
             Boolean embedded = null;
@@ -297,15 +293,11 @@ public final class DocumentReader {
         if (numbers.isEmpty()) {
             return List.of();
         }
-        StringBuilder listed = new StringBuilder();
-        for (int i = 0; i < numbers.size(); i++) {
-            listed.append(i > 0 ? ", " : "").append(numbers.get(i));
-        }
-        return List.of(String.format("%,d %s hold pictures covering at least %d%% of the page, and a chart, table or "
+        String listed = numbers.stream().map(String::valueOf).collect(java.util.stream.Collectors.joining(", "));
+        return List.of(String.format(java.util.Locale.US, "%,d %s hold pictures covering at least %d%% of the page, and a chart, table or "
                 + "text drawn in a picture is not in the text layer, so their content was not read: %s.",
                 numbers.size(), numbers.size() == 1 ? "page" : "pages", (int) Math.round(PICTURE_SHARE * 100), listed));
     }
-
 
     /** Effective scan resolution, from the largest picture on the page. */
     private static Double dpiOf(List<double[]> rects) {

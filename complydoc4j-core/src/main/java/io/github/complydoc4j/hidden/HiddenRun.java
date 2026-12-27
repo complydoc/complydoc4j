@@ -19,5 +19,11 @@ public record HiddenRun(Integer page, String text, String visibility, List<Strin
     }
 
     /** What a check of a file found, what it could not check, and whether it could read it. */
-    public record Found(List<HiddenRun> runs, List<String> notes, java.util.Set<Integer> unchecked, boolean checked) {}
+    public record Found(List<HiddenRun> runs, List<String> notes, java.util.Set<Integer> unchecked, boolean checked) {
+        static Found unreadable(Exception e) {
+            return new Found(List.of(),
+                    List.of("the file could not be opened to check for hidden text (" + e.getMessage() + ")"),
+                    java.util.Set.of(), false);
+        }
+    }
 }

@@ -35,6 +35,8 @@ class TextConformanceTest {
             assertEquals(Golden.text(Golden.ROOT.resolve("config").resolve(name)), shipped,
                     name + " differs from the Python package's: copy it from the golden folder");
         }
+        assertEquals(Golden.text(Golden.ROOT.resolve("config/reader_router.json")),
+                Golden.text(Path.of("../complydoc4j-core/src/main/resources/reader_router.json")));
     }
 
     @TestFactory

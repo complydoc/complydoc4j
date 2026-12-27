@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.function.Supplier;
+import java.util.ArrayList;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -81,8 +82,18 @@ class GatewayTest {
 
     @Test
     void aHiddenPassageCutShortIsTakenOutToItsEnd() {
-        Gateway.Removal taken = Gateway.removePassage("Before. secret words go\n here and on. After.", "secret words…", 30);
+        var edits = new ArrayList<int[]>();
+        Gateway.Removal taken = Gateway.removePassage("Before. secret words go\n here and on. After.",
+                "secret words…", "secret words go here and on.".length(), edits);
         assertEquals(1, taken.count());
-        assertTrue(taken.text().startsWith("Before. " + Gateway.REMOVED));
+        assertEquals("Before. " + Gateway.REMOVED + " After.", taken.text());
+    }
+
+    @Test
+    void hiddenPassagesUseUnicodeSpacesAndCodePointOffsets() {
+        var edits = new ArrayList<int[]>();
+        Gateway.Removal taken = Gateway.removePassage("😀 a\u00a0😀 b😀   c ok", "a 😀…", 8, edits);
+        assertEquals("😀 " + Gateway.REMOVED + " ok", taken.text());
+        org.junit.jupiter.api.Assertions.assertArrayEquals(new int[] {2, 12, Gateway.REMOVED.length()}, edits.get(0));
     }
 }

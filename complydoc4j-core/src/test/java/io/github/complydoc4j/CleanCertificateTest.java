@@ -14,6 +14,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
@@ -73,7 +74,9 @@ class CleanCertificateTest {
         Path json = Certificate.write(List.of(result), dir.resolve("cert.json"), "mask", true, "0.1.1");
         String body = Files.readString(json);
         assertTrue(body.contains("\"source_sha256\": \""));
-        assertTrue(body.contains("\"IBAN\": 1") || body.contains("\"categories\": {"));
+        var data = (Map<?, ?>) new org.yaml.snakeyaml.Yaml().load(body);
+        var document = (Map<?, ?>) ((List<?>) data.get("documents")).get(0);
+        assertEquals(Map.of("iban", 1), document.get("categories"));
         assertFalse(body.contains("6016"));
         Path html = Certificate.write(List.of(result), dir.resolve("cert.html"), "mask", true, "0.1.1");
         assertTrue(Files.readString(html).contains("ComplyDoc Sanitization Certificate"));

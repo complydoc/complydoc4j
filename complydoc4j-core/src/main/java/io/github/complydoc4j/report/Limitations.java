@@ -21,22 +21,32 @@ public final class Limitations {
     private Limitations() {}
 
     private static String count(int n, String singular) {
-        return String.format("%,d", n) + " " + (n == 1 ? singular : singular + "s");
+        return String.format(java.util.Locale.US, "%,d", n) + " " + (n == 1 ? singular : singular + "s");
     }
 
     private static Report.Limitation of(String area, String statement, List<String> affected, String severity) {
         return new Report.Limitation(area, statement, affected, severity);
     }
 
+    static boolean counted(Report.MetadataFinding f) {
+        return !("low".equals(f.severity()) && "model".equals(f.evidence()));
+    }
+
+    static List<String> hiddenOnly(List<Report.Document> documents, List<String> high) {
+        return documents.stream().filter(d -> !high.contains(d.relativePath())
+                && d.contentFindings().stream().anyMatch(f -> "suspected".equals(f.visibility())
+                        || "confirmed".equals(f.visibility()))).map(Report.Document::relativePath).toList();
+    }
+
     /** The loader's own limitations: where the text came from, and what its metadata gave away. */
     public static List<Report.Limitation> loader(String name, List<Report.Document> documents) {
         List<Report.Limitation> out = new ArrayList<>();
         List<String> hits = documents.stream().filter(d -> d.metadataFindings().stream()
-                .anyMatch(f -> !("low".equals(f.severity()) && "model".equals(f.evidence()))))
+                .anyMatch(Limitations::counted))
                 .map(Report.Document::relativePath).toList();
         if (!hits.isEmpty()) {
             long total = documents.stream().flatMap(d -> d.metadataFindings().stream())
-                    .filter(f -> !("low".equals(f.severity()) && "model".equals(f.evidence()))).count();
+                    .filter(Limitations::counted).count();
             out.add(of("Metadata", total + " identifier(s) were found in metadata " + name
                     + " returned. Metadata is usually stored beside each chunk.", hits, "important"));
         }
@@ -109,9 +119,7 @@ public final class Limitations {
                     + " read as instructions to a model and are hidden from a person reading the document. A model"
                     + " given this text reads them.", high, "important"));
         }
-        List<String> hiddenOnly = documents.stream().filter(d -> !high.contains(d.relativePath())
-                && d.contentFindings().stream().anyMatch(f -> "suspected".equals(f.visibility())
-                        || "confirmed".equals(f.visibility()))).map(Report.Document::relativePath).toList();
+        List<String> hiddenOnly = hiddenOnly(documents, high);
         if (!hiddenOnly.isEmpty()) {
             out.add(of("Hidden content", count(hiddenOnly.size(), "document") + " contain text a reader does not see"
                     + " and a model given the extracted text does.", hiddenOnly, "important"));
@@ -319,5 +327,4 @@ public final class Limitations {
                     "info"));
         }
     }
-
 }

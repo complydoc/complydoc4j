@@ -1,8 +1,8 @@
 package io.github.complydoc4j.cost;
 
+import static io.github.complydoc4j.text.Py.round;
+
 import io.github.complydoc4j.report.Report;
-import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -77,7 +77,7 @@ final class RoutingReport {
             Map<String, Object> headline = (Map<String, Object>) models.get(models.size() - 1);
             for (Object m : models) {
                 String id = (String) ((Map<String, Object>) m).get("model_id");
-                if (id.substring(id.lastIndexOf('/') + 1).equals(Pricing.HEADLINE_MODEL)) {
+                if (Pricing.bare(id).equals(Pricing.HEADLINE_MODEL)) {
                     headline = (Map<String, Object>) m;
                     break;
                 }
@@ -138,7 +138,7 @@ final class RoutingReport {
         Estimator.ModelEstimate model = estimate.models().get(estimate.models().size() - 1);
         for (Estimator.ModelEstimate m : estimate.models()) {
             String id = m.modelId();
-            if (id.substring(id.lastIndexOf('/') + 1).equals(Pricing.HEADLINE_MODEL)) {
+            if (Pricing.bare(id).equals(Pricing.HEADLINE_MODEL)) {
                 model = m;
                 break;
             }
@@ -165,9 +165,5 @@ final class RoutingReport {
             }
         }
         return total;
-    }
-
-    private static double round(double value, int digits) {
-        return new BigDecimal(value).setScale(digits, RoundingMode.HALF_EVEN).doubleValue();
     }
 }

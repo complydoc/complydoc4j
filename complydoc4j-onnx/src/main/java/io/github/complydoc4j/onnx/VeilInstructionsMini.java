@@ -89,19 +89,26 @@ public final class VeilInstructionsMini implements AutoCloseable {
         return path.startsWith("~") ? Path.of(System.getProperty("user.home") + path.substring(1)) : Path.of(path);
     }
 
+    private static boolean ready(Path folder) {
+        return Files.isRegularFile(folder.resolve("model.onnx"))
+                && Files.isRegularFile(folder.resolve("tokenizer.json"));
+    }
+
     /** The folder of the exported model on this machine, or empty when it is not there. */
     public static Optional<Path> installed() {
-        Path folder = home().resolve(NAME);
-        boolean ready = Files.isRegularFile(folder.resolve("model.onnx"))
-                && Files.isRegularFile(folder.resolve("tokenizer.json"));
-        if (ready) {
+        return installed(home());
+    }
+
+    static Optional<Path> installed(Path models) {
+        Path folder = models.resolve(NAME);
+        if (ready(folder)) {
             return Optional.of(folder);
         }
         // The tarball unpacks into a versioned folder; use it when it was exported in place.
-        try (var children = Files.list(home())) {
+        try (var children = Files.list(models)) {
             return children.filter(Files::isDirectory)
                     .filter(p -> p.getFileName().toString().startsWith(NAME))
-                    .filter(p -> Files.isRegularFile(p.resolve("model.onnx")))
+                    .filter(VeilInstructionsMini::ready)
                     .sorted().reduce((a, b) -> b);
         } catch (IOException e) {
             return Optional.empty();

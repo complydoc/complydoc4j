@@ -1,5 +1,7 @@
 package io.github.complydoc4j.report;
 
+import static io.github.complydoc4j.text.Py.round;
+
 import io.github.complydoc4j.hidden.ContentFinding;
 import io.github.complydoc4j.sensitive.Scanner;
 import io.github.complydoc4j.sensitive.SensitiveMatch;
@@ -8,11 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
-/**
- * The report's {@code aggregate}: what a decision maker reads first. The security figures
- * are counted as Python counts them; the cost and readiness figures are null, as those are
- * not produced by the Java version.
- */
+/** The report's summary of security, cost and readiness across documents. */
 public final class Aggregates {
 
     private Aggregates() {}
@@ -85,10 +83,8 @@ public final class Aggregates {
                         return b;
                     });
                     String status = (String) signal.get("status");
-                    if ("error".equals(status)) {
-                        bucket.merge("error", 1, Integer::sum);
-                    } else if ("not_applicable".equals(status)) {
-                        bucket.merge("not_applicable", 1, Integer::sum);
+                    if ("error".equals(status) || "not_applicable".equals(status)) {
+                        bucket.merge(status, 1, Integer::sum);
                     } else if (signal.get("rating") != null) {
                         bucket.merge((String) signal.get("rating"), 1, Integer::sum);
                     }
@@ -112,10 +108,10 @@ public final class Aggregates {
             }
         }
         int count = documents.size();
-        double perDocument = count == 0 ? 0.0 : DocumentAudit.round(total / count, 3);
+        double perDocument = count == 0 ? 0.0 : round(total / count, 3);
         Map<String, Object> projected = new LinkedHashMap<>();
         for (int n : new int[] {100, 1000, 10000, 100000}) {
-            projected.put(String.valueOf(n), DocumentAudit.round(perDocument * n, 1));
+            projected.put(String.valueOf(n), round(perDocument * n, 1));
         }
 
         Map<String, Object> aggregate = new LinkedHashMap<>();
@@ -134,7 +130,7 @@ public final class Aggregates {
         aggregate.put("signal_distribution", distribution);
         aggregate.put("readiness_bands", bands);
         aggregate.put("mean_readiness_score", scores.isEmpty() ? null
-                : DocumentAudit.round(scores.stream().mapToDouble(Double::doubleValue).sum() / scores.size(), 1));
+                : round(scores.stream().mapToDouble(Double::doubleValue).sum() / scores.size(), 1));
         aggregate.put("sensitive_by_category", byCategory);
         aggregate.put("sensitive_by_severity", bySeverity);
         aggregate.put("sensitive_total", sensitiveTotal);
@@ -146,16 +142,16 @@ public final class Aggregates {
         aggregate.put("documents_with_content_findings", withContent);
         aggregate.put("documents_visibility_unchecked", unchecked);
         aggregate.put("ignored_total", 0);
-        aggregate.put("total_seconds", DocumentAudit.round(total, 3));
+        aggregate.put("total_seconds", round(total, 3));
         aggregate.put("seconds_per_document", perDocument);
-        aggregate.put("seconds_per_page", pages == 0 ? 0.0 : DocumentAudit.round(total / pages, 3));
+        aggregate.put("seconds_per_page", pages == 0 ? 0.0 : round(total / pages, 3));
         aggregate.put("ocr_pages", 0);
         aggregate.put("ocr_seconds", 0.0);
         aggregate.put("ocr_pages_per_second", null);
-        aggregate.put("hours_per_1000_documents", DocumentAudit.round(perDocument * 1000 / 3600, 2));
-        aggregate.put("read_seconds", DocumentAudit.round(read, 3));
-        aggregate.put("analyse_seconds", DocumentAudit.round(analyse, 3));
-        aggregate.put("scan_seconds", DocumentAudit.round(scan, 3));
+        aggregate.put("hours_per_1000_documents", round(perDocument * 1000 / 3600, 2));
+        aggregate.put("read_seconds", round(read, 3));
+        aggregate.put("analyse_seconds", round(analyse, 3));
+        aggregate.put("scan_seconds", round(scan, 3));
         aggregate.put("projected_seconds", projected);
         return aggregate;
     }

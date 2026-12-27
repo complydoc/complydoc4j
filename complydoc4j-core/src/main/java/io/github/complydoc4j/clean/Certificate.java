@@ -144,11 +144,8 @@ public final class Certificate {
 
     private static String sha256(Path file) {
         try {
-            StringBuilder hex = new StringBuilder();
-            for (byte b : MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(file))) {
-                hex.append(String.format("%02x", b));
-            }
-            return hex.toString();
+            byte[] hash = MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(file));
+            return java.util.HexFormat.of().formatHex(hash);
         } catch (IOException | java.security.NoSuchAlgorithmException e) {
             throw new IllegalStateException(e);
         }

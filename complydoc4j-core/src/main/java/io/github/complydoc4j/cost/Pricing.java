@@ -1,5 +1,6 @@
 package io.github.complydoc4j.cost;
 
+import io.github.complydoc4j.text.Py;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
@@ -301,9 +302,6 @@ public final class Pricing {
     }
 
     private static List<Model> currentLineup(List<Model> models, int wanted, Table table) {
-        if (models.isEmpty()) {
-            return List.of();
-        }
         List<Model> byLine = new ArrayList<>(models);
         // Newest cut first, then the shortest name, then a verified price: sorted in reverse, ties in order.
         byLine.sort((a, b) -> {
@@ -361,15 +359,7 @@ public final class Pricing {
         stem = QUALIFIER.matcher(stem).replaceAll("");
         stem = VERSION.matcher(stem).replaceAll("-");
         stem = stem.replaceAll("-+", "-");
-        int start = 0;
-        int end = stem.length();
-        while (start < end && stem.charAt(start) == '-') {
-            start++;
-        }
-        while (end > start && stem.charAt(end - 1) == '-') {
-            end--;
-        }
-        return stem.substring(start, end);
+        return Py.strip(stem, "-");
     }
 
     static String bare(String id) {

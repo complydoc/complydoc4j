@@ -118,7 +118,7 @@ public final class Governance {
             return path;
         }
 
-        synchronized void record(String action, Gateway.Result result, String engine, boolean blocked,
+        synchronized void record(String action, Gateway.Result result, boolean blocked,
                 String blockReason) {
             if (path == null) {
                 return;
@@ -145,7 +145,7 @@ public final class Governance {
             entry.put("instruction", result.instruction());
             entry.put("identifiers", new TreeMap<>(result.identifiers()));
             entry.put("sensitive", result.sensitive());
-            entry.put("engine", engine == null ? "complydoc" : engine);
+            entry.put("engine", "complydoc");
             try {
                 Path parent = path.toAbsolutePath().getParent();
                 if (parent != null) {
@@ -179,11 +179,7 @@ public final class Governance {
     private static String sha256(Path file) {
         try {
             byte[] hash = MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(file));
-            StringBuilder hex = new StringBuilder();
-            for (byte b : hash) {
-                hex.append(String.format("%02x", b));
-            }
-            return hex.toString();
+            return java.util.HexFormat.of().formatHex(hash);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         } catch (java.security.NoSuchAlgorithmException e) {

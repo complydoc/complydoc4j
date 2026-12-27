@@ -11,8 +11,19 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 class VeilInstructionsMiniTest {
+
+    @Test
+    void incompleteVersionDoesNotHideTheInstalledModel(@TempDir Path home) throws Exception {
+        Path first = Files.createDirectory(home.resolve(VeilInstructionsMini.NAME + "-1"));
+        Path second = Files.createDirectory(home.resolve(VeilInstructionsMini.NAME + "-2"));
+        Files.createFile(first.resolve("model.onnx"));
+        Files.createFile(first.resolve("tokenizer.json"));
+        Files.createFile(second.resolve("model.onnx"));
+        assertEquals(first, VeilInstructionsMini.installed(home).orElseThrow());
+    }
 
     @Test
     void aPatternMatchNeverScoresBelowThePatternScore() {

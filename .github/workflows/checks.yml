@@ -25,7 +25,7 @@ jobs:
           distribution: temurin
           java-version: ${{ matrix.java }}
           cache: maven
-      - run: mvn --batch-mode verify
+      - run: mvn --batch-mode -T 2 verify
 
   python-moved:
     # The golden data is the Python package's answers at one moment. This writes it again
@@ -49,8 +49,7 @@ jobs:
           cache: maven
       - name: Test the rules shipped in the Java package
         run: mvn --batch-mode -pl complydoc4j-core -Dgroups=packaged-rules -DfailIfNoTests=true test
-      - run: scripts/update-golden.sh complydoc
-      - run: cp complydoc4j-conformance/src/test/resources/golden/config/* complydoc4j-core/src/main/resources/io/github/complydoc4j/config/
+      - run: make golden COMPLYDOC=complydoc
       - name: Check Java against the rules from Python development
-        run: mvn --batch-mode -DexcludedGroups=packaged-rules verify
+        run: mvn --batch-mode -T 2 -DexcludedGroups=packaged-rules verify
       - run: git status --short

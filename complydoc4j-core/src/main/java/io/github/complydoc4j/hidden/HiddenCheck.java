@@ -28,10 +28,6 @@ import java.util.regex.Pattern;
  *   <tr><td>visible or not measured</td><td>confirmed</td><td>medium</td></tr>
  *   <tr><td>visible or not measured</td><td>pattern</td><td>low</td></tr>
  * </table>
- *
- * <p>This version checks the text itself: invisible characters and instruction patterns.
- * What a file's own formatting hides (white text in a PDF, hidden runs in Office files) is
- * not checked yet, and a report says so for each file it could not check.
  */
 public final class HiddenCheck {
 
@@ -356,14 +352,11 @@ public final class HiddenCheck {
 
     /** Where the line holding {@code position} (in code points) ends, before its line break. */
     static int lineEnd(String text, int position) {
-        int length = Py.len(text);
-        for (int i = position; i < length; i++) {
-            int c = Py.slice(text, i, i + 1).codePointAt(0);
-            if (c == '\r' || c == '\n') {
-                return i;
-            }
+        int end = Py.utf16(text, position);
+        while (end < text.length() && text.charAt(end) != '\r' && text.charAt(end) != '\n') {
+            end++;
         }
-        return length;
+        return Py.cp(text, end);
     }
 
     private record Group(int start, int end, List<String> labels, List<String> parts) {}

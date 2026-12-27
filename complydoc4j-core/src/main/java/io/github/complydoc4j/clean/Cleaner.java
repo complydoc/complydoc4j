@@ -146,12 +146,15 @@ public final class Cleaner {
         Masked masked = mask(file.text(), config, "", result.changes, true);
         Files.writeString(target, masked.text(), StandardCharsets.UTF_8);
         result.output = target;
-        result.masked = masked.replaced();
-        result.maskedConfirmed = masked.confirmed();
-        result.unscannedCategories = new LinkedHashMap<>(masked.unscanned());
+        mergeTotals(result, masked);
         return result;
     }
 
+    static void mergeTotals(CleanResult result, Masked masked) {
+        result.masked += masked.replaced();
+        result.maskedConfirmed += masked.confirmed();
+        result.unscannedCategories.putAll(masked.unscanned());
+    }
     // ---- html ---------------------------------------------------------------------------------------------
 
     /** An HTML copy with the identifiers in its text nodes masked. Comments are removed: loaders read them. */
@@ -169,13 +172,9 @@ public final class Cleaner {
             return result;
         }
         org.jsoup.nodes.Document document = Jsoup.parse(new String(data, StandardCharsets.UTF_8));
-        int comments = 0;
-        int replaced = 0;
-        int confirmed = 0;
-        Map<String, String> unavailable = new LinkedHashMap<>();
         // Elements in document order, each with the text before its first child and the text after it, as the
         // copy is read by anything that walks the tree.
-        List<Element> elements = new ArrayList<>(document.getAllElements());
+        List<Element> elements = document.getAllElements();
         List<Comment> found = new ArrayList<>();
         for (Element element : elements) {
             for (Node child : element.childNodes()) {
@@ -204,23 +203,17 @@ public final class Cleaner {
                 if (masked.replaced() > 0) {
                     node.text(masked.text());
                 }
-                replaced += masked.replaced();
-                confirmed += masked.confirmed();
-                unavailable.putAll(masked.unscanned());
+                mergeTotals(result, masked);
             }
         }
         for (Comment comment : found) {
             comment.remove();
-            comments++;
         }
         Files.write(target, document.outerHtml().getBytes(StandardCharsets.UTF_8));
         result.output = target;
-        result.masked = replaced;
-        result.maskedConfirmed = confirmed;
-        result.unscannedCategories = unavailable;
         result.notes.add(SPLIT_NOTE);
-        if (comments > 0) {
-            result.metadataRemoved.add(comments + " HTML comment(s)");
+        if (!found.isEmpty()) {
+            result.metadataRemoved.add(found.size() + " HTML comment(s)");
         }
         return result;
     }
@@ -346,18 +339,12 @@ public final class Cleaner {
                 keys.add(key.getName());
             }
             keys.sort(null);
-            if (redact) {
-                if (!rasterise(document, target, config, result)) {
+            if (redact || rasterise) {
+                if (!rasterise(document, target, redact ? config : null, result)) {
                     result.skipped = "the file has no pages to render";
                     return result;
                 }
-                result.notes.add(REDACT_NOTE);
-            } else if (rasterise) {
-                if (!rasterise(document, target, null, result)) {
-                    result.skipped = "the file has no pages to render";
-                    return result;
-                }
-                result.notes.add(RASTER_NOTE);
+                result.notes.add(redact ? REDACT_NOTE : RASTER_NOTE);
             } else {
                 document.setDocumentInformation(new PDDocumentInformation());
                 document.getDocumentCatalog().setMetadata(null);
@@ -435,13 +422,16 @@ public final class Cleaner {
     private static void redact(BufferedImage image, List<Word> words, Config config, int page, CleanResult result) {
         StringBuilder stream = new StringBuilder();
         List<int[]> spans = new ArrayList<>();
+        int offset = 0;
         for (Word word : words) {
             if (stream.length() > 0) {
                 stream.append(' ');
+                offset++;
             }
-            int start = Py.len(stream.toString());
+            int start = offset;
             stream.append(word.text());
-            spans.add(new int[] {start, Py.len(stream.toString())});
+            offset += Py.len(word.text());
+            spans.add(new int[] {start, offset});
         }
         if (stream.length() == 0) {
             return;
@@ -507,5 +497,4 @@ public final class Cleaner {
         }
         return true;
     }
-
 }

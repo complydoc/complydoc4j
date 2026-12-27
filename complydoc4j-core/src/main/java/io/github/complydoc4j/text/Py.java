@@ -166,6 +166,24 @@ public final class Py {
         return String.join(" ", split(s));
     }
 
+    /** Round the exact binary value, with ties to even. */
+    public static double round(double value, int digits) {
+        return new java.math.BigDecimal(value).setScale(digits, java.math.RoundingMode.HALF_EVEN).doubleValue();
+    }
+
+    /** Strip characters in a given set from both ends. */
+    public static String strip(String s, String chars) {
+        int start = 0;
+        int end = s.length();
+        while (start < end && chars.indexOf(s.codePointAt(start)) >= 0) {
+            start += Character.charCount(s.codePointAt(start));
+        }
+        while (end > start && chars.indexOf(s.codePointBefore(end)) >= 0) {
+            end -= Character.charCount(s.codePointBefore(end));
+        }
+        return s.substring(start, end);
+    }
+
     /** {@code s.strip()}. */
     public static String strip(String s) {
         return rstrip(lstrip(s));

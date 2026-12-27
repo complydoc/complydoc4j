@@ -37,9 +37,4 @@ public record SensitiveMatch(
     public String key() {
         return fingerprint == null || fingerprint.isEmpty() ? category + ":" + masked : fingerprint;
     }
-
-    SensitiveMatch at(int newLine, int newColumn, int newLength) {
-        return new SensitiveMatch(category, label, severity, page, newLine, newColumn, newLength, masked,
-                revealed, evidence, confidence, validatorsPassed, contextTerm, fingerprint);
-    }
 }

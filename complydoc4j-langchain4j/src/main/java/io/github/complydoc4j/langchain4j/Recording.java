@@ -30,7 +30,6 @@ final class Recording {
     double seconds;
     /** Where the component sends what it is given, read off its settings. */
     final List<String> connections = new ArrayList<>();
-    boolean finished = true;
     String error;
     String traceback;
 
@@ -39,8 +38,7 @@ final class Recording {
         this.index = index;
         this.kind = kind;
         this.owner = owner;
-        this.component = component != null ? component : nameOf(owner.getClass());
-        this.module = owner.getClass().getPackageName();
+        this.component = component;
         this.method = method;
         this.parameters = parameters;
         this.parent = parent;
