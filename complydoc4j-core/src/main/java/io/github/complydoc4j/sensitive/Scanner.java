@@ -25,7 +25,7 @@ public final class Scanner {
 
     /** Why a category a model reads was not looked for. */
     public static final String NO_NAME_MODEL =
-            "names need a name model, which the Java version does not have; run complydoc in Python to look for them";
+            "names need a name model (add complydoc4j-onnx and call Veil.register(), or run complydoc in Python)";
 
     /**
      * Categories where one run of characters can only be one identifier: overlapping matches

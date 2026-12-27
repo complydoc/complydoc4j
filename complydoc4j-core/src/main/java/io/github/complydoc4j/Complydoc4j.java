@@ -6,11 +6,13 @@ import io.github.complydoc4j.evals.Evals;
 import io.github.complydoc4j.hidden.ContentFinding;
 import io.github.complydoc4j.hidden.HiddenCheck;
 import io.github.complydoc4j.read.DocumentReader;
+import io.github.complydoc4j.read.Ocr;
 import io.github.complydoc4j.report.Aggregates;
 import io.github.complydoc4j.report.DocumentAudit;
 import io.github.complydoc4j.report.Item;
 import io.github.complydoc4j.report.Json;
 import io.github.complydoc4j.report.Limitations;
+import io.github.complydoc4j.report.ReaderCompare;
 import io.github.complydoc4j.report.Report;
 import io.github.complydoc4j.sensitive.Scanner;
 import io.github.complydoc4j.sensitive.SensitiveMatch;
@@ -143,16 +145,56 @@ public final class Complydoc4j {
     /** Formats the Python package reads and complydoc4j does not yet: listed as skipped, never left out silently. */
     private static final List<String> NOT_YET = List.of("image");
 
+    /** Options for {@link #audit(Path, AuditOptions)}. OCR stays opt-in so default audits stay fast and native-free. */
+    public record AuditOptions(Config config, boolean reveal, boolean ocr, Ocr ocrEngine) {
+
+        public static AuditOptions defaults() {
+            return new AuditOptions(ConfigLoader.shipped(), false, false, null);
+        }
+
+        public AuditOptions withConfig(Config value) {
+            return new AuditOptions(value, reveal, ocr, ocrEngine);
+        }
+
+        public AuditOptions withReveal(boolean value) {
+            return new AuditOptions(config, value, ocr, ocrEngine);
+        }
+
+        public AuditOptions withOcr(boolean value) {
+            return new AuditOptions(config, reveal, value, ocrEngine);
+        }
+
+        public AuditOptions withOcrEngine(Ocr value) {
+            return new AuditOptions(config, reveal, true, value);
+        }
+
+        Config effectiveConfig() {
+            return config != null ? config : ConfigLoader.shipped();
+        }
+    }
+
     /**
      * Audit a folder, or one file, as {@code complydoc audit} does with {@code --security}:
      * every PDF, Word, Excel, PowerPoint, HTML, email, text and Markdown file in it, its subfolders included, read by
      * complydoc4j's own readers and checked for identifiers and hidden text.
      */
     public static Report audit(Path target) throws IOException {
-        return audit(target, ConfigLoader.shipped(), false);
+        return audit(target, AuditOptions.defaults());
     }
 
     public static Report audit(Path target, Config config, boolean reveal) throws IOException {
+        return audit(target, new AuditOptions(config, reveal, false, null));
+    }
+
+    public static Report audit(Path target, AuditOptions options) throws IOException {
+        AuditOptions opts = options != null ? options : AuditOptions.defaults();
+        Config config = opts.effectiveConfig();
+        boolean reveal = opts.reveal();
+        boolean ocrRequested = opts.ocr();
+        Ocr ocrEngine = ocrRequested ? (opts.ocrEngine() != null ? opts.ocrEngine() : Ocr.tesseract()) : null;
+        boolean ocrAvailable = ocrEngine != null && ocrEngine.available();
+        Ocr activeOcr = ocrAvailable ? ocrEngine : null;
+
         OffsetDateTime started = OffsetDateTime.now(ZoneOffset.UTC);
         long began = System.nanoTime();
         Path root = Files.isDirectory(target) ? target : target.toAbsolutePath().getParent();
@@ -170,15 +212,18 @@ public final class Complydoc4j {
         for (Path file : files) {
             String relative = root.relativize(file).toString().replace('\\', '/');
             String format = DocumentAudit.formatOf(file.toString());
-            if (!DocumentReader.supported(file)) {
+            if (!DocumentReader.supported(file, ocrAvailable)) {
                 if (NOT_YET.contains(format)) {
-                    skipped.add(new Skip(relative, "unsupported", "complydoc4j does not read " + format
-                            + " files yet: they need OCR, which complydoc in Python runs"));
+                    String detail = ocrRequested
+                            ? "OCR was requested, but " + ocrEngine.engineName() + " is not available on PATH"
+                            : "complydoc4j does not read " + format
+                                    + " files unless OCR is enabled (AuditOptions.withOcr(true))";
+                    skipped.add(new Skip(relative, "unsupported", detail));
                 }
                 continue;
             }
             try {
-                documents.add(DocumentAudit.auditFile(file, root, config, reveal, true));
+                documents.add(DocumentAudit.auditFile(file, root, config, reveal, true, activeOcr));
             } catch (IOException | RuntimeException e) {
                 skipped.add(new Skip(relative, "unreadable", e.getClass().getSimpleName() + ": " + e.getMessage()));
             }
@@ -186,29 +231,78 @@ public final class Complydoc4j {
         double seconds = (System.nanoTime() - began) / 1e9;
         Map<String, Object> aggregate = new java.util.LinkedHashMap<>(Aggregates.of(documents));
         aggregate.put("documents_skipped", skipped.size());
-        // The facts at the top of the folder, checked against the text each document kept.
         Path evalsFile = Evals.find(target);
         Evals.Summary evals = evalsFile == null ? null : Evals.score(evalsFile, DocumentReader.NAME, documents);
-        return assemble(started, seconds, target.toString(), config, reveal, documents, skipped, aggregate, evals);
+        return assemble(started, seconds, target.toString(), config, reveal, documents, skipped, aggregate, evals,
+                ocrRequested, ocrAvailable, List.of());
+    }
+
+    /**
+     * Compare two or more readers' extractions of the same documents (for example two Java parsers,
+     * or a Java reader and a Python report loaded via {@link #readingsFromReport(Path)}) so
+     * {@code complydoc ui} opens every shared page in its side-by-side diff view.
+     */
+    public static Report compare(Map<String, List<Item>> readings) {
+        return compare(readings, ConfigLoader.shipped(), false);
+    }
+
+    public static Report compare(Map<String, List<Item>> readings, Config config, boolean reveal) {
+        if (readings == null || readings.isEmpty()) {
+            throw new IllegalArgumentException("readings must contain at least one reader");
+        }
+        OffsetDateTime started = OffsetDateTime.now(ZoneOffset.UTC);
+        long began = System.nanoTime();
+        Map.Entry<String, List<Item>> first = readings.entrySet().iterator().next();
+        String baseline = first.getKey();
+        List<Report.Document> baseDocs = DocumentAudit.audit(first.getValue(), baseline, config, reveal, true);
+        List<Report.Document> compared = ReaderCompare.attachReadings(baseline, baseDocs, readings, config, reveal);
+        double seconds = (System.nanoTime() - began) / 1e9;
+        List<String> names = new ArrayList<>(readings.keySet());
+        return assemble(started, seconds, baseline, config, reveal, compared, List.of(),
+                Aggregates.of(compared), null, false, false, names);
+    }
+
+    /** Extract per-page {@link Item}s from an existing complydoc (Python) or complydoc4j report JSON. */
+    public static Map<String, List<Item>> readingsFromReport(Path reportJson) throws IOException {
+        return ReaderCompare.readingsFromReport(reportJson);
     }
 
     private static Report assemble(OffsetDateTime started, double seconds, String reader, Config config,
             boolean reveal, List<Report.Document> documents, List<Object> skipped, Map<String, Object> aggregate,
             Evals.Summary evals) {
+        return assemble(started, seconds, reader, config, reveal, documents, skipped, aggregate, evals,
+                false, false, List.of());
+    }
+
+    private static Report assemble(OffsetDateTime started, double seconds, String reader, Config config,
+            boolean reveal, List<Report.Document> documents, List<Object> skipped, Map<String, Object> aggregate,
+            Evals.Summary evals, boolean ocrRequested, boolean ocrAvailable, List<String> compareExtractors) {
         DateTimeFormatter format = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ssxxx");
         Config.Masking masking = config.sensitive().masking();
         List<String> components = List.of("cost", "readiness", "sensitive");
         var skippedFiles = skips(skipped);
         Report.Run run = Report.Run.of(started.format(format), started.plusNanos((long) (seconds * 1e9)).format(format),
-                seconds, reader, config, reveal, true, List.of()).withComponents(components);
+                seconds, reader, config, reveal, true, List.of())
+                .withComponents(components)
+                .withOcr(ocrRequested, ocrAvailable);
+        if (!compareExtractors.isEmpty()) {
+            run = run.withCompareExtractors(reader, compareExtractors);
+        }
         io.github.complydoc4j.cost.CostReport.Costed costed = io.github.complydoc4j.cost.CostReport.attach(documents);
-        return new Report(run, costed.documents(), skipped, costed.section(), aggregate,
-                limitations(components, reveal, documents, skippedFiles),
+        List<Report.Limitation> lims = new ArrayList<>(Limitations.of(components, reveal, documents, skippedFiles));
+        if (ocrRequested && !ocrAvailable) {
+            lims.add(new Report.Limitation("OCR",
+                    "OCR was requested, but tesseract is not installed on PATH; images and scanned PDF pages were not read.",
+                    List.of(), "important"));
+        }
+        lims.add(Report.Limitation.java(ocrRequested && ocrAvailable));
+        return new Report(run, costed.documents(), skipped, costed.section(), aggregate, lims,
                 Limitations.staleness(io.github.complydoc4j.cost.Pricing.shipped(), java.time.LocalDate.now()),
                 io.github.complydoc4j.readiness.Readiness.signalWeights(),
                 new Report.Masking(masking.revealTailChars(), masking.maskChar(), masking.neverReveal()),
                 io.github.complydoc4j.report.Overall.of(costed.documents()),
-                io.github.complydoc4j.report.QuickWins.of(costed.documents(), skippedFiles, costed.section()), null, null, costed.routing(), null, null, null, null, evals, null, null,
+                io.github.complydoc4j.report.QuickWins.of(costed.documents(), skippedFiles, costed.section()),
+                null, null, costed.routing(), null, null, null, null, evals, null, null,
                 Report.Thresholds.shipped());
     }
 
@@ -250,13 +344,6 @@ public final class Complydoc4j {
                 out.add(new io.github.complydoc4j.report.QuickWins.Skipped(s.path(), s.reason(), s.detail()));
             }
         }
-        return out;
-    }
-
-    private static List<Report.Limitation> limitations(List<String> components, boolean reveal,
-            List<Report.Document> documents, List<io.github.complydoc4j.report.QuickWins.Skipped> skipped) {
-        List<Report.Limitation> out = new ArrayList<>(Limitations.of(components, reveal, documents, skipped));
-        out.add(Report.Limitation.java());
         return out;
     }
 }

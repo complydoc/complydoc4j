@@ -79,11 +79,11 @@ jobs:
           cache: maven
       # The jars Maven Central gets, sources and javadoc included; signed at publish time.
       - name: build the jars
-        run: mvn --batch-mode -P release -Dgpg.skip -DskipTests package -pl complydoc4j-core,complydoc4j-langchain4j -am
+        run: mvn --batch-mode -P release -Dgpg.skip -DskipTests package -pl complydoc4j-core,complydoc4j-langchain4j,complydoc4j-onnx -am
       - name: gather them
         run: |
           mkdir -p dist
-          cp complydoc4j-core/target/complydoc4j-core-*.jar complydoc4j-langchain4j/target/complydoc4j-langchain4j-*.jar dist/
+          cp complydoc4j-core/target/complydoc4j-core-*.jar complydoc4j-langchain4j/target/complydoc4j-langchain4j-*.jar complydoc4j-onnx/target/complydoc4j-onnx-*.jar dist/
           cd dist && sha256sum * > SHA256SUMS && cat SHA256SUMS
       # Signed, verifiable provenance for the jars, tying each to this commit and workflow.
       - id: attest

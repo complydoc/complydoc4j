@@ -12,7 +12,7 @@
 
   <artifactId>complydoc4j-onnx</artifactId>
   <name>complydoc4j onnx</name>
-  <description>The Veil models read with ONNX Runtime: a pure-Java tokenizer and the instruction classifier. The model files are not in the jar.</description>
+  <description>The Veil models read with ONNX Runtime: a pure-Java tokenizer, Veil 1 Mini for names and organisations, and Veil Instructions Mini. The model files are not in the jar.</description>
 
   <dependencies>
     <dependency>

@@ -98,6 +98,26 @@ public record Report(
                     reportDetail, documentsReadAfterWorkerFailure, context, contentSentTo, classifierMissedWorkers,
                     classifierCalls, verifyModel, verifyScope, classifierFailures);
         }
+
+        /** This run, with OCR availability and request flags updated. */
+        public Run withOcr(boolean requested, boolean available) {
+            return new Run(toolVersion, schemaVersion, startedAt, finishedAt, durationSeconds, target, componentsRun,
+                    configDir, configDigest, offlineGuard, revealUsed, pageImagesUsed, extractedTextUsed,
+                    ocrCompareUsed, requested, available, nerAvailable, pythonVersion, monthlyVolume, extractor,
+                    compareExtractors, compareEngines, jobs, timeoutSeconds, sampledFrom, sampleSize, passwordUsed,
+                    reportDetail, documentsReadAfterWorkerFailure, context, contentSentTo, classifierMissedWorkers,
+                    classifierCalls, verifyModel, verifyScope, classifierFailures);
+        }
+
+        /** This run, comparing {@code extractors} with {@code primary} as the baseline extractor. */
+        public Run withCompareExtractors(String primary, List<String> extractors) {
+            return new Run(toolVersion, schemaVersion, startedAt, finishedAt, durationSeconds, target, componentsRun,
+                    configDir, configDigest, offlineGuard, revealUsed, pageImagesUsed, extractedTextUsed,
+                    ocrCompareUsed, ocrRequested, ocrAvailable, nerAvailable, pythonVersion, monthlyVolume, primary,
+                    extractors, compareEngines, jobs, timeoutSeconds, sampledFrom, sampleSize, passwordUsed,
+                    reportDetail, documentsReadAfterWorkerFailure, context, contentSentTo, classifierMissedWorkers,
+                    classifierCalls, verifyModel, verifyScope, classifierFailures);
+        }
     }
 
     public record Masking(int revealTailChars, String maskChar, List<String> neverReveal) {}
@@ -113,13 +133,21 @@ public record Report(
 
         /** What a complydoc4j report leaves out, said once in every report it writes. */
         public static Limitation java() {
+            return java(false);
+        }
+
+        public static Limitation java(boolean ocrEnabled) {
             boolean names = io.github.complydoc4j.sensitive.Detectors.isRegistered("token_classifier");
+            String nameNote = names
+                    ? "names are read with Veil 1 Mini in 32-bit precision, where the Python package reads in the precision the model was saved in, so scores can differ in the second decimal"
+                    : "names are not looked for (add complydoc4j-onnx and call Veil.register() to enable Veil 1 Mini)";
+            String ocrNote = ocrEnabled
+                    ? "images and scanned PDF pages were read through OCR"
+                    : "images are not read unless OCR is enabled via AuditOptions.withOcr(true)";
             return new Limitation("Pipeline", "Written by " + io.github.complydoc4j.Complydoc4j.TOOL
-                    + (names ? ": names are read with Veil 1 Mini in 32-bit precision, where the Python package"
-                            + " reads in the precision the model was saved in, so scores can differ in the second"
-                            + " decimal; images" : ": names are not looked for; images")
-                    + " are not read as they need OCR, and the"
-                    + " routing is the rules alone, with no ruled-table detection or learned page model.", List.of(), "info");
+                    + ": " + nameNote + "; " + ocrNote
+                    + "; routing uses the shipped rules and learned page model (without ruled-table detection).",
+                    List.of(), "info");
         }
     }
 
