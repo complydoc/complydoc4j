@@ -67,6 +67,7 @@ public final class Observation implements AutoCloseable {
     final List<Recording> recordings = Collections.synchronizedList(new ArrayList<>());
     private volatile boolean open = true;
 
+    private final NetworkObserver.Scope networkScope;
     private Report report;
     private Path path;
     private String error;
@@ -74,6 +75,7 @@ public final class Observation implements AutoCloseable {
     Observation(String name, Options options) {
         this.name = name;
         this.options = options;
+        this.networkScope = NetworkObserver.open();
     }
 
     /** Observe the ingestion run inside the block, with the default options. */
@@ -152,6 +154,7 @@ public final class Observation implements AutoCloseable {
             return;
         }
         open = false;
+        networkScope.close();
         double seconds = (System.nanoTime() - startedNanos) / 1e9;
         try {
             report = TraceReport.of(this, seconds);
@@ -208,6 +211,11 @@ public final class Observation implements AutoCloseable {
             return unchecked(call);
         }
         INSIDE.set(recording);
+        java.util.function.Consumer<String> priorSink = NetworkObserver.push(uri -> {
+            if (!recording.connections.contains(uri)) {
+                recording.connections.add(uri);
+            }
+        });
         long began = System.nanoTime();
         try {
             T result = call.call();
@@ -229,6 +237,7 @@ public final class Observation implements AutoCloseable {
             recording.traceback = trace.toString();
             throw e instanceof RuntimeException r ? r : new RuntimeException(e);
         } finally {
+            NetworkObserver.pop(priorSink);
             INSIDE.set(inside);
         }
     }

@@ -6,6 +6,7 @@ import io.github.complydoc4j.chunks.ChunkInspector;
 import io.github.complydoc4j.config.Config;
 import io.github.complydoc4j.hidden.HiddenCheck;
 import io.github.complydoc4j.read.DocumentReader;
+import io.github.complydoc4j.read.Ocr;
 import io.github.complydoc4j.sensitive.Scanner;
 import io.github.complydoc4j.sensitive.SensitiveMatch;
 import io.github.complydoc4j.text.Py;
@@ -94,7 +95,8 @@ public final class DocumentAudit {
         pages.values().forEach(parts -> texts.add(String.join("\n\n", parts)));
         Path path = located(key, members);
         Source source = new Source(key, key, path, digest(path, members), formatOf(key), numbered, loaderName, "loader",
-                true, List.of(), metadataFindings(members, config, reveal, scannedValues), pathKeys(members), List.of(), 0);
+                true, List.of(), metadataFindings(members, config, reveal, scannedValues), pathKeys(members), List.of(),
+                0, List.of(), List.of());
         return fromPages(source, new ArrayList<>(pages.keySet()), texts, config, reveal, keepText, started, 0);
     }
 
@@ -119,8 +121,14 @@ public final class DocumentAudit {
     /** A file read by complydoc4j's own readers, audited as {@code complydoc audit} audits it. */
     public static Report.Document auditFile(Path file, Path root, Config config, boolean reveal, boolean keepText)
             throws IOException {
+        return auditFile(file, root, config, reveal, keepText, null);
+    }
+
+    /** A file read by complydoc4j's own readers, optionally running OCR on images and scanned PDF pages. */
+    public static Report.Document auditFile(Path file, Path root, Config config, boolean reveal, boolean keepText,
+            Ocr ocr) throws IOException {
         long started = System.nanoTime();
-        DocumentReader.Read read = DocumentReader.read(file);
+        DocumentReader.Read read = DocumentReader.read(file, ocr);
         double readSeconds = (System.nanoTime() - started) / 1e9;
         List<Integer> numbers = new ArrayList<>();
         for (int n = 1; n <= read.pages().size(); n++) {
@@ -128,7 +136,8 @@ public final class DocumentAudit {
         }
         String relative = root.relativize(file).toString().replace('\\', '/');
         Source source = new Source(file.toString(), relative, file, digest(file, List.of()), read.format(),
-                read.pageCountKnown(), DocumentReader.NAME, "native", false, read.warnings(), List.of(), List.of(), read.geometry(), read.acroformFields());
+                read.pageCountKnown(), DocumentReader.NAME, "native", false, read.warnings(), List.of(), List.of(),
+                read.geometry(), read.acroformFields(), read.pageSources(), read.ocrTexts());
         return fromPages(source, numbers, read.pages(), config, reveal, keepText, started, readSeconds);
     }
 
@@ -136,7 +145,8 @@ public final class DocumentAudit {
     private record Source(String path, String relative, Path file, String sha256, String format, boolean pageCountKnown,
             String reader, String origin, boolean loaderText, List<String> warnings,
             List<Report.MetadataFinding> metadataFindings, List<String> pathExposures,
-            List<DocumentReader.Geometry> geometry, int acroformFields) {}
+            List<DocumentReader.Geometry> geometry, int acroformFields,
+            List<String> pageSources, List<String> ocrTexts) {}
 
     private static Report.Document fromPages(Source source, List<Integer> numbers, List<String> texts, Config config,
             boolean reveal, boolean keepText, long started, double readSeconds) {
@@ -154,11 +164,18 @@ public final class DocumentAudit {
         for (int i = 0; i < texts.size(); i++) {
             String text = texts.get(i);
             characters += Py.len(Py.strip(text));
-            String shown = reveal ? text : Scanner.maskText(text, config).text();
+            String masked = Scanner.maskText(text, config).text();
+            String shown = reveal ? text : masked;
+            String pageOrigin = i < source.pageSources().size() ? source.pageSources().get(i) : source.origin();
+            String rawOcr = i < source.ocrTexts().size() ? source.ocrTexts().get(i) : "";
+            String maskedOcr = rawOcr.isEmpty() ? "" : Scanner.maskText(rawOcr, config).text();
+            String shownOcr = reveal ? rawOcr : maskedOcr;
             Map<String, Map<String, Integer>> tokens = new TreeMap<>();
             tokens.put(source.reader(), Map.of(Tokens.ENCODING, Tokens.count(text)));
-            extracted.add(new Report.PageText(numbers.get(i), source.origin(), Py.len(text), keepText ? shown : "", "",
-                    false, Map.of(), source.reader(), Map.of(), Map.of(), tokens, Map.of(), null, null, null, null));
+            extracted.add(new Report.PageText(numbers.get(i), pageOrigin, Py.len(text), keepText ? shown : "",
+                    keepText ? shownOcr : "", false, Map.of(), source.reader(), Map.of(), Map.of(), tokens, Map.of(),
+                    null, reveal && keepText ? masked : null,
+                    reveal && keepText && !rawOcr.isEmpty() ? maskedOcr : null, null));
         }
         List<Report.Extraction> extractions = List.of(
                 new Report.Extraction(source.reader(), characters, null, round(readSeconds, 3), "none", false, 1.0,
@@ -167,13 +184,14 @@ public final class DocumentAudit {
         List<io.github.complydoc4j.cost.Estimator.Page> costPages = new ArrayList<>();
         for (int i = 0; i < texts.size(); i++) {
             boolean hasText = !Py.blank(texts.get(i));
+            String pageOrigin = i < source.pageSources().size() ? source.pageSources().get(i) : source.origin();
             if (i < source.geometry().size()) {
                 DocumentReader.Geometry g = source.geometry().get(i);
                 costPages.add(new io.github.complydoc4j.cost.Estimator.Page(numbers.get(i), g.widthPt(),
-                        g.heightPt(), g.dpi(), hasText ? "native" : "none", g.textCoveragePct(), hasText));
+                        g.heightPt(), g.dpi(), hasText ? pageOrigin : "none", g.textCoveragePct(), hasText));
             } else {
                 costPages.add(new io.github.complydoc4j.cost.Estimator.Page(numbers.get(i), 0.0, 0.0, null,
-                        source.origin(), 0.0, hasText));
+                        pageOrigin, 0.0, hasText));
             }
         }
         io.github.complydoc4j.cost.Pricing.Config pricing = io.github.complydoc4j.cost.Pricing.shipped();

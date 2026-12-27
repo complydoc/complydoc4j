@@ -69,4 +69,4 @@ jobs:
         env:
           # Where maven-gpg-plugin 3.2 takes the passphrase from.
           MAVEN_GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
-        run: mvn --batch-mode -P release -DskipTests deploy -pl complydoc4j-core,complydoc4j-langchain4j -am
+        run: mvn --batch-mode -P release -DskipTests deploy -pl complydoc4j-core,complydoc4j-langchain4j,complydoc4j-onnx -am

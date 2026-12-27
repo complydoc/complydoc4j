@@ -6,6 +6,21 @@ follows complydoc's report schema, which is versioned separately, as `run.schema
 
 ## [Unreleased]
 
+### Added
+
+- Opt-in OCR through `Complydoc4j.AuditOptions.defaults().withOcr(true)` (backed by the system
+  `tesseract` binary via `Ocr.tesseract()`, or a custom `Ocr` implementation) for image files and
+  scanned PDF pages with sparse text layers.
+- Live outbound host observation in `Observation` via a scoped `ProxySelector` wrapper
+  (compatible with Java 17, 21 and 25), merged with endpoints found in component settings.
+- Multi-reader comparison (`Complydoc4j.compare` and `Complydoc4j.readingsFromReport`) so
+  `complydoc ui` diffs two Java readers or a Java reader against a Python report side by side.
+
+### Fixed
+
+- Include `complydoc4j-onnx` alongside `complydoc4j-core` and `complydoc4j-langchain4j` in the
+  GitHub release and Maven Central publishing workflows.
+
 ## [0.1.2] — 2026-12-26
 
 ### Added

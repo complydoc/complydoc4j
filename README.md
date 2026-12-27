@@ -37,7 +37,10 @@ Complydoc4j.findHidden(retrievedChunk);                     // invisible text, p
 
 Report report = Complydoc4j.audit(Path.of("contracts"));  // a folder of documents, checked
                                                           // against its .complydoc-evals.yaml
+Report withOcr = Complydoc4j.audit(Path.of("contracts"),
+        Complydoc4j.AuditOptions.defaults().withOcr(true)); // opt-in Tesseract OCR for images & scanned PDFs
 Report read = Complydoc4j.audit(items, "my-reader");      // documents you have already read
+Report diff = Complydoc4j.compare(Map.of("pdfbox", a, "tika", b)); // side-by-side readings for complydoc ui
 Complydoc4j.write(report, Path.of(".complydoc/contracts.json"));
 ```
 
@@ -134,15 +137,13 @@ The report has the same shape, and these sections are null or empty:
   share of invisible text are not measured, so the model reads them as absent on a PDF, and choosing a reader for each
   page (`routing.readers`) is not done: its model takes a 224-pixel thumbnail as pdfium draws it, and a page drawn by
   PDFBox would give different numbers, so it throws rather than answer differently from Python.
-- **Pictures on pages with text** (`ocr_pictures`), which need OCR.
-- **Images.** They need OCR, which complydoc4j doesn't run, so a folder audit lists them as
-  skipped. It reads PDF, Word, Excel, PowerPoint, HTML, email, text and Markdown files. For
-  each, it checks the ways that format hides text: in a PDF, white, tiny, off-page,
-  invisible or covered text; hidden runs in Word; hidden sheets, rows and columns in Excel;
-  hidden slides and shapes off the slide in PowerPoint; and in HTML, email and Markdown,
-  hidden styles, comments and the like.
-- **Where an embedding call went.** Python sees this from inside its network guard. Here it
-  is read from the endpoint in the model's settings, and the report says so.
+- **Pictures on pages with text** (`ocr_pictures`), which need OCR alongside an existing text layer.
+- **Images and scanned PDFs (opt-in).** By default, images are listed under `skipped` so audits keep zero native
+  dependencies. Pass `Complydoc4j.AuditOptions.defaults().withOcr(true)` (with `tesseract` on `PATH`, or a custom
+  `Ocr` implementation) to read image files and scanned PDF pages.
+- **Outbound network hosts.** `Observation` observes live outbound URIs through a scoped `ProxySelector` wrapper
+  (compatible with Java 17, 21 and 25) and merges them with endpoints found in component settings. Calls that bypass
+  Java's default `ProxySelector` are not intercepted.
 
 `run.tool_version` starts with `complydoc4j`, so a reader can tell which version wrote a
 report.

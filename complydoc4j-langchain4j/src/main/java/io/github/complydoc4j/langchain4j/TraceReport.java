@@ -390,8 +390,8 @@ final class TraceReport {
                 String held = stage.identifiers().isEmpty() ? ""
                         : ", holding " + count(stage.identifiers().size(), "identifier") + ",";
                 out.add(new Report.Limitation("Pipeline", what + ", sent " + subject + held + " to "
-                        + String.join(", ", stage.hosts()) + " (the endpoint in its settings).", stage.connections(),
-                        "important"));
+                        + String.join(", ", stage.hosts()) + " (observed outbound traffic or configured endpoint).",
+                        stage.connections(), "important"));
             }
             if (stage.error() != null) {
                 out.add(new Report.Limitation("Pipeline", what + ", raised " + stage.error() + ".", List.of(),

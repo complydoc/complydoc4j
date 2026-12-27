@@ -1,6 +1,7 @@
 package io.github.complydoc4j.read;
 
 import io.github.complydoc4j.report.DocumentAudit;
+import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.charset.CharacterCodingException;
@@ -21,6 +22,8 @@ import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.common.PDRectangle;
 import org.apache.pdfbox.pdmodel.graphics.PDXObject;
 import org.apache.pdfbox.pdmodel.graphics.image.PDImageXObject;
+import org.apache.pdfbox.rendering.ImageType;
+import org.apache.pdfbox.rendering.PDFRenderer;
 import org.apache.pdfbox.text.PDFTextStripper;
 import org.apache.pdfbox.util.Matrix;
 import io.github.complydoc4j.text.Py;
@@ -42,9 +45,14 @@ public final class DocumentReader {
      *     logical pages complydoc4j made up
      */
     public record Read(String format, List<String> pages, boolean pageCountKnown, List<String> warnings,
-            List<Geometry> geometry, int acroformFields) {
+            List<Geometry> geometry, int acroformFields, List<String> pageSources, List<String> ocrTexts) {
         public Read(String format, List<String> pages, boolean pageCountKnown, List<String> warnings) {
-            this(format, pages, pageCountKnown, warnings, List.of(), 0);
+            this(format, pages, pageCountKnown, warnings, List.of(), 0, List.of(), List.of());
+        }
+
+        public Read(String format, List<String> pages, boolean pageCountKnown, List<String> warnings,
+                List<Geometry> geometry, int acroformFields) {
+            this(format, pages, pageCountKnown, warnings, geometry, acroformFields, List.of(), List.of());
         }
     }
 
@@ -63,24 +71,44 @@ public final class DocumentReader {
     private DocumentReader() {}
 
     public static boolean supported(Path path) {
-        return List.of("pdf", "docx", "xlsx", "pptx", "html", "email", "text", "markdown")
-                .contains(DocumentAudit.formatOf(path.toString()));
+        return supported(path, false);
+    }
+
+    public static boolean supported(Path path, boolean withOcr) {
+        String format = DocumentAudit.formatOf(path.toString());
+        if (withOcr && format.equals("image")) {
+            return true;
+        }
+        return List.of("pdf", "docx", "xlsx", "pptx", "html", "email", "text", "markdown").contains(format);
     }
 
     /** An attachment above this size is not read. */
     private static final long MAX_ATTACHMENT_BYTES = 50L * 1024 * 1024;
     /** Emails inside emails are read to this depth. */
     private static final int MAX_ATTACHMENT_DEPTH = 3;
+    private static final float OCR_RENDER_DPI = 200f;
 
     public static Read read(Path path) throws IOException {
-        return read(path, 0);
+        return read(path, 0, null);
     }
 
-    private static Read read(Path path, int depth) throws IOException {
+    public static Read read(Path path, Ocr ocr) throws IOException {
+        return read(path, 0, ocr);
+    }
+
+    private static Read read(Path path, int depth, Ocr ocr) throws IOException {
         String format = DocumentAudit.formatOf(path.toString());
         switch (format) {
             case "pdf" -> {
-                return pdf(path);
+                return pdf(path, ocr);
+            }
+            case "image" -> {
+                if (ocr == null || !ocr.available()) {
+                    throw new Unsupported("complydoc4j needs OCR to read image files");
+                }
+                String text = ocr.readImage(path);
+                return new Read(format, List.of(text), true, List.of(), List.of(), 0,
+                        List.of("ocr"), List.of(text));
             }
             case "docx" -> {
                 try (OfficeXml file = OfficeXml.open(path)) {
@@ -103,7 +131,7 @@ public final class DocumentReader {
                 return html(path);
             }
             case "email" -> {
-                return email(path, depth);
+                return email(path, depth, ocr);
             }
             case "text", "markdown" -> {
                 return text(path, format);
@@ -116,7 +144,8 @@ public final class DocumentReader {
      * An email: page 1 is the message, then the pages of each attachment that has a reader (PDF, Office, HTML, text,
      * a forwarded email), read recursively. Attachments without a reader or over 50 MB are reported in the warnings.
      */
-    private static Read email(Path path, int depth) throws IOException {
+    private static Read email(Path path, int depth, Ocr ocr) throws IOException {
+        boolean withOcr = ocr != null && ocr.available();
         Mail.Read mail = Mail.read(path);
         List<String> pages = new ArrayList<>(List.of(mail.text()));
         List<String> warnings = new ArrayList<>();
@@ -138,7 +167,7 @@ public final class DocumentReader {
                     }
                     Path file = temp.resolve((i + 1) + "_" + name);
                     String kind = DocumentAudit.formatOf(file.toString());
-                    if (!supported(file) || (kind.equals("email") && depth >= MAX_ATTACHMENT_DEPTH)) {
+                    if (!supported(file, withOcr) || (kind.equals("email") && depth >= MAX_ATTACHMENT_DEPTH)) {
                         unread++;
                         unreadTypes.add(type);
                         continue;
@@ -152,7 +181,7 @@ public final class DocumentReader {
                     Files.write(file, raw);
                     Read inner;
                     try {
-                        inner = read(file, depth + 1);
+                        inner = read(file, depth + 1, ocr);
                     } catch (IOException | RuntimeException e) {
                         unread++;
                         unreadTypes.add(type);
@@ -214,22 +243,44 @@ public final class DocumentReader {
         return new Read("html", List.of(text), false, warnings);
     }
 
-    private static Read pdf(Path path) throws IOException {
+    private static Read pdf(Path path, Ocr ocr) throws IOException {
         try (PDDocument document = Loader.loadPDF(path.toFile())) {
             PDFTextStripper stripper = new PDFTextStripper();
             stripper.setSortByPosition(true);
             stripper.setLineSeparator("\n");
             List<String> pages = new ArrayList<>();
+            List<String> sources = new ArrayList<>();
+            List<String> ocrTexts = new ArrayList<>();
+            PDFRenderer renderer = (ocr != null && ocr.available()) ? new PDFRenderer(document) : null;
+            List<String> ocrWarnings = new ArrayList<>();
             for (int n = 1; n <= document.getNumberOfPages(); n++) {
                 stripper.setStartPage(n);
                 stripper.setEndPage(n);
-                pages.add(io.github.complydoc4j.text.Py.rstrip(stripper.getText(document)));
+                String nativeText = io.github.complydoc4j.text.Py.rstrip(stripper.getText(document));
+                if (renderer != null && Py.len(Py.strip(nativeText)) < OCR_MIN_CHARS) {
+                    try {
+                        BufferedImage rendered = renderer.renderImageWithDPI(n - 1, OCR_RENDER_DPI, ImageType.RGB);
+                        String recognised = ocr.readImage(rendered);
+                        if (!Py.blank(recognised)) {
+                            pages.add(recognised);
+                            sources.add("ocr");
+                            ocrTexts.add(recognised);
+                            continue;
+                        }
+                    } catch (IOException | RuntimeException e) {
+                        ocrWarnings.add("OCR failed on page " + n + " (" + e.getMessage() + ").");
+                    }
+                }
+                pages.add(nativeText);
+                sources.add("native");
+                ocrTexts.add("");
             }
             List<Geometry> geometry = new ArrayList<>();
-            List<String> warnings = pictureWarnings(document, pages, geometry);
+            List<String> warnings = new ArrayList<>(pictureWarnings(document, pages, geometry));
+            warnings.addAll(ocrWarnings);
             int fields = document.getDocumentCatalog().getAcroForm() == null ? 0
                     : document.getDocumentCatalog().getAcroForm().getFields().size();
-            return new Read("pdf", pages, true, warnings, geometry, fields);
+            return new Read("pdf", pages, true, warnings, geometry, fields, sources, ocrTexts);
         }
     }
 
