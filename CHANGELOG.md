@@ -8,6 +8,7 @@ follows complydoc's report schema, which is versioned separately, as `run.schema
 
 ### Added
 
+- Detect Turkish citizen numbers, with or without a label, and tax numbers beside a tax label, and validate their check digits, as complydoc does.
 - Opt-in OCR through `Complydoc4j.AuditOptions.defaults().withOcr(true)` (backed by the system
   `tesseract` binary via `Ocr.tesseract()`, or a custom `Ocr` implementation) for image files and
   scanned PDF pages with sparse text layers.
@@ -18,6 +19,7 @@ follows complydoc's report schema, which is versioned separately, as `run.schema
 
 ### Fixed
 
+- Find a label in Turkish capitals (`VERGİ KİMLİK`), and one in capitals that runs into the next word (`NIFdo cliente`), as complydoc does.
 - Include `complydoc4j-onnx` alongside `complydoc4j-core` and `complydoc4j-langchain4j` in the
   GitHub release and Maven Central publishing workflows.
 

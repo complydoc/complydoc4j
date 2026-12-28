@@ -83,6 +83,8 @@ public final class Validators {
         v.put("au_tfn", Validators::auTfn);
         v.put("au_abn", Validators::auAbn);
         v.put("au_medicare", Validators::auMedicare);
+        v.put("tr_tckn", Validators::trTckn);
+        v.put("tr_vkn", Validators::trVkn);
         v.put("jwt_header", Validators::jwtHeader);
         v.put("real_secret", Validators::realSecret);
         VALIDATORS = java.util.Collections.unmodifiableMap(v);
@@ -1054,6 +1056,39 @@ public final class Validators {
         if (digits.length() != 10 && digits.length() != 11) return false;
         if (d(digits, 0) < 2 || d(digits, 0) > 6 || digits.indexOf('0', 9) >= 0) return false;
         return weightedMod(digits.substring(0, 8), new int[] {1, 3, 7, 9, 1, 3, 7, 9}, 10) == d(digits, 8);
+    }
+
+    /** Turkish citizen number (T.C. Kimlik No): eleven digits, the last two check digits. */
+    public static boolean trTckn(String value) {
+        String digits = digits(value);
+        if (digits.length() != 11 || digits.charAt(0) == '0') {
+            return false;
+        }
+        int odd = 0;
+        int even = 0;
+        for (int i = 0; i < 9; i++) {
+            if (i % 2 == 0) {
+                odd += d(digits, i);
+            } else {
+                even += d(digits, i);
+            }
+        }
+        int tenth = Math.floorMod(7 * odd - even, 10);
+        return d(digits, 9) == tenth && d(digits, 10) == (odd + even + tenth) % 10;
+    }
+
+    /** Turkish tax number (Vergi Kimlik No): ten digits, the last a check digit. */
+    public static boolean trVkn(String value) {
+        String digits = digits(value);
+        if (digits.length() != 10 || digits.equals("0000000000")) {
+            return false;
+        }
+        int total = 0;
+        for (int i = 0; i < 9; i++) {
+            int shifted = (d(digits, i) + 9 - i) % 10;
+            total += shifted == 9 ? 9 : (shifted << (9 - i)) % 9;
+        }
+        return d(digits, 9) == Math.floorMod(-total, 10);
     }
 
     // --- Credentials ----------------------------------------------------------------

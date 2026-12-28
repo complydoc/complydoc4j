@@ -77,10 +77,9 @@ public final class RegexDetector {
             int above = lineStart - 1 > 0 ? text.lastIndexOf('\n', lineStart - 2) + 1 : 0;
             before = text.substring(Math.max(above, backBy(text, start, window)), lineStart - 1) + " " + before;
         }
-        String haystack = Py.lower(before) + " "
-                + Py.lower(text.substring(end, Math.min(lineEnd, forwardBy(text, end, window))));
+        String haystack = before + " " + text.substring(end, Math.min(lineEnd, forwardBy(text, end, window)));
         for (String term : terms) {
-            if (termPattern(Py.lower(term)).matcher(haystack).find()) {
+            if (hasTerm(term, haystack)) {
                 return term;
             }
         }
@@ -91,14 +90,40 @@ public final class RegexDetector {
 
     private static final java.util.Map<String, Pattern> TERMS = new java.util.concurrent.ConcurrentHashMap<>();
 
-    /** A context term as whole words. A term that ends in punctuation, {@code zip:}, ends there. */
-    private static Pattern termPattern(String term) {
-        return TERMS.computeIfAbsent(term, key -> {
-            String core = Py.strip(key);
-            boolean alnumTail = !core.isEmpty() && Py.isAlnum(core.codePointBefore(core.length()));
-            boolean alnumHead = !core.isEmpty() && Py.isAlnum(core.codePointAt(0));
-            String regex = (alnumHead ? "(?<![^\\W_])" : "") + Pattern.quote(core) + (alnumTail ? "(?![^\\W_])" : "");
-            return Pattern.compile(regex, Pattern.UNICODE_CHARACTER_CLASS | Pattern.UNIX_LINES);
+    /**
+     * Whether {@code term} is in {@code haystack} as whole words, any case.
+     *
+     * <p>OCR often drops the space after a label written in capitals, {@code NIFdo cliente:}:
+     * a capitalised label running into a lower-case letter still ends there.
+     */
+    private static boolean hasTerm(String term, String haystack) {
+        String core = Py.strip(term);
+        boolean alnumTail = !core.isEmpty() && Py.isAlnum(core.codePointBefore(core.length()));
+        Matcher found = termPattern(core).matcher(haystack);
+        while (found.find()) {
+            if (!alnumTail || found.end() == haystack.length()) {
+                return true;
+            }
+            int after = haystack.codePointAt(found.end());
+            if (!Py.isAlnum(after)) {
+                return true;
+            }
+            String label = found.group();
+            boolean capitals = label.codePoints().anyMatch(Character::isUpperCase)
+                    && label.codePoints().noneMatch(Character::isLowerCase);
+            if (capitals && Py.len(label) > 1 && Character.isLowerCase(after)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** A context term starting at a word's start, any case; {@code hasTerm} checks its end. */
+    private static Pattern termPattern(String core) {
+        return TERMS.computeIfAbsent(core, key -> {
+            boolean alnumHead = !key.isEmpty() && Py.isAlnum(key.codePointAt(0));
+            return Pattern.compile((alnumHead ? "(?<![^\\W_])" : "") + Pattern.quote(Py.lower(key)),
+                    PyRegex.IGNORECASE | Pattern.UNICODE_CHARACTER_CLASS | Pattern.UNIX_LINES);
         });
     }
 
