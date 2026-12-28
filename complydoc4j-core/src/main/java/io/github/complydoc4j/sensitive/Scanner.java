@@ -39,6 +39,7 @@ public final class Scanner {
             "pl_pesel", "se_personnummer", "dk_cpr", "no_fnr", "fi_hetu", "fr_nir", "fr_siren", "fr_siret",
             "ch_ahv", "br_cpf", "br_cnpj",
             "in_aadhaar", "pk_cnic", "pk_ntn", "ca_sin", "au_tfn", "au_abn", "au_medicare",
+            "tr_tckn", "tr_vkn",
             "api_key", "access_token", "password");
 
     public record UnscannedCategory(String category, String label, String reason) {}
