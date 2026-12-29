@@ -10,8 +10,8 @@
         "report": "identifiers_eu.json",
         "name": "identifiers_eu",
         "kind": "pipeline",
-        "started_at": "2026-12-28T17:49:39+00:00",
-        "commit": "48a59a9b0e74569de9d50ceaf48a255bac3f4b2d",
+        "started_at": "2026-12-29T15:05:39+00:00",
+        "commit": "9eb378e3b3b9e8f48f4622c67f855d474a12958b",
         "documents": [
           {
             "path": "identifiers_eu.txt",
@@ -42,11 +42,11 @@
             "occurrences": 1,
             "hosts": [],
             "ids": [
-              "08a11a3c-e125-466a-8e5d-de586a6f59a2"
+              "65af1f93-7cc2-40b4-b059-9350972f77c8"
             ],
             "withheld": 0,
             "store": null,
-            "delete": "vector_store.delete(ids=['08a11a3c-e125-466a-8e5d-de586a6f59a2'])"
+            "delete": "vector_store.delete(ids=['65af1f93-7cc2-40b4-b059-9350972f77c8'])"
           }
         ],
         "reached": 2,
@@ -111,8 +111,8 @@
         "report": "invoice_en.json",
         "name": "invoice_en",
         "kind": "pipeline",
-        "started_at": "2026-12-28T17:49:39+00:00",
-        "commit": "48a59a9b0e74569de9d50ceaf48a255bac3f4b2d",
+        "started_at": "2026-12-29T15:05:40+00:00",
+        "commit": "9eb378e3b3b9e8f48f4622c67f855d474a12958b",
         "documents": [
           {
             "path": "invoice_en.txt",
@@ -143,11 +143,11 @@
             "occurrences": 1,
             "hosts": [],
             "ids": [
-              "3c76ef82-6503-416f-a210-d42d3c0ac783"
+              "605ba00c-ae70-46d3-bf89-443c4e90e915"
             ],
             "withheld": 0,
             "store": null,
-            "delete": "vector_store.delete(ids=['3c76ef82-6503-416f-a210-d42d3c0ac783'])"
+            "delete": "vector_store.delete(ids=['605ba00c-ae70-46d3-bf89-443c4e90e915'])"
           }
         ],
         "reached": 2,
@@ -176,8 +176,8 @@
         "report": "identifiers_eu.json",
         "name": "identifiers_eu",
         "kind": "pipeline",
-        "started_at": "2026-12-28T17:49:39+00:00",
-        "commit": "48a59a9b0e74569de9d50ceaf48a255bac3f4b2d",
+        "started_at": "2026-12-29T15:05:39+00:00",
+        "commit": "9eb378e3b3b9e8f48f4622c67f855d474a12958b",
         "documents": [
           {
             "path": "identifiers_eu.txt",
@@ -208,11 +208,11 @@
             "occurrences": 1,
             "hosts": [],
             "ids": [
-              "08a11a3c-e125-466a-8e5d-de586a6f59a2"
+              "65af1f93-7cc2-40b4-b059-9350972f77c8"
             ],
             "withheld": 0,
             "store": null,
-            "delete": "vector_store.delete(ids=['08a11a3c-e125-466a-8e5d-de586a6f59a2'])"
+            "delete": "vector_store.delete(ids=['65af1f93-7cc2-40b4-b059-9350972f77c8'])"
           }
         ],
         "reached": 2,

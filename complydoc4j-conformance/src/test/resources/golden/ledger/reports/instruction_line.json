@@ -2545,12 +2545,12 @@
       "readiness",
       "sensitive"
     ],
-    "config_digest": "5e8c4869fe502af2",
+    "config_digest": "1efc0cf3bdafe1ca",
     "config_dir": "<complydoc>/src/complydoc/config",
     "content_sent_to": [],
     "context": {
-      "branch": "feat-tr",
-      "commit": "48a59a9b0e74569de9d50ceaf48a255bac3f4b2d",
+      "branch": "feat/ai-visibility",
+      "commit": "9eb378e3b3b9e8f48f4622c67f855d474a12958b",
       "dirty": false,
       "repository": "github.com/complydoc/complydoc",
       "url": null,
@@ -2560,7 +2560,7 @@
     "duration_seconds": 0.0,
     "extracted_text_used": true,
     "extractor": "documents",
-    "finished_at": "2026-12-28T17:49:39+00:00",
+    "finished_at": "2026-12-29T15:05:39+00:00",
     "jobs": 1,
     "monthly_volume": null,
     "ner_available": false,
@@ -2576,10 +2576,10 @@
     "sample_size": null,
     "sampled_from": null,
     "schema_version": 28,
-    "started_at": "2026-12-28T17:49:39+00:00",
+    "started_at": "2026-12-29T15:05:39+00:00",
     "target": "documents",
     "timeout_seconds": null,
-    "tool_version": "0.8.12",
+    "tool_version": "0.8.13",
     "verify_model": null,
     "verify_scope": null
   },
@@ -2629,7 +2629,7 @@
       "pypdf": "6.21.4"
     },
     "name": "instruction_line",
-    "overhead_seconds": 0.1,
+    "overhead_seconds": 0.09,
     "scan": "patterns",
     "seconds": 0.0,
     "stages": [
@@ -2770,8 +2770,8 @@
           }
         ],
         "ids": [
-          "5101c880-dd5a-4a04-96a0-d2b2c82f5c7d",
-          "6a8545ed-311a-4a41-b4ae-7a5eb1e9709d"
+          "43870ab1-c188-4f03-9569-f75a19e77caa",
+          "8d8db13e-d869-48c8-ae1c-bf237929d91e"
         ],
         "index": 1,
         "kind": "store",
