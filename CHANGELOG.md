@@ -6,6 +6,8 @@ follows complydoc's report schema, which is versioned separately, as `run.schema
 
 ## [Unreleased]
 
+## [0.1.3] — 2026-12-29
+
 ### Added
 
 - Detect Turkish citizen numbers, with or without a label, and tax numbers beside a tax label, and validate their check digits, as complydoc does.
@@ -20,6 +22,9 @@ follows complydoc's report schema, which is versioned separately, as `run.schema
 ### Fixed
 
 - Find a label in Turkish capitals (`VERGİ KİMLİK`), and one in capitals that runs into the next word (`NIFdo cliente`), as complydoc does.
+- Take out the Spanish footer that asks the model to add something to its summary, as complydoc 0.8.13 does.
+- Clean Word, Excel and PowerPoint copies as complydoc does: links to outside addresses, the application
+  properties and the workbook's author, description and status are removed, and identifiers inside links are masked.
 - Include `complydoc4j-onnx` alongside `complydoc4j-core` and `complydoc4j-langchain4j` in the
   GitHub release and Maven Central publishing workflows.
 
@@ -87,9 +92,7 @@ follows complydoc's report schema, which is versioned separately, as `run.schema
   phone number a phone word, an IBAN its country's length, and a French social security
   number is one identifier.
 
-## Unreleased
-
-Catching up with complydoc 0.8.7.
+The rest of 0.1.2 catches up with complydoc 0.8.7.
 
 ### Added
 

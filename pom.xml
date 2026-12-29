@@ -6,7 +6,7 @@
 
   <groupId>io.github.complydoc</groupId>
   <artifactId>complydoc4j</artifactId>
-  <version>0.1.2</version>
+  <version>0.1.3</version>
   <packaging>pom</packaging>
 
   <name>complydoc4j</name>
