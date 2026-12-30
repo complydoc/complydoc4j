@@ -6,6 +6,8 @@ follows complydoc's report schema, which is versioned separately, as `run.schema
 
 ## [Unreleased]
 
+## [0.1.4] — 2026-12-30
+
 ### Fixed
 
 - Thousands of tabs, spaces or line breaks in a row no longer slow a scan down, as in complydoc.
