@@ -50,7 +50,7 @@ public final class MarkupVisibility {
     private static final Pattern RULE = PyRegex.compile("([^{}@]+)\\{([^{}]*)\\}");
     private static final Pattern CSS_COMMENT = Pattern.compile("/\\*.*?\\*/", Pattern.DOTALL);
     private static final Pattern SELECTOR = PyRegex.compile("^([a-zA-Z][a-zA-Z0-9]*)?(?:([.#])([\\w-]+))?$");
-    private static final Pattern LENGTH = PyRegex.compile("^(-?\\d*\\.?\\d+)\\s*(px|pt|em|rem|%)?$");
+    private static final Pattern LENGTH = PyRegex.compile("^(-?(?:\\d+(?:\\.\\d+)?|\\.\\d+))\\s*(px|pt|em|rem|%)?$");
     private static final Pattern HEX = PyRegex.compile("#([0-9a-f]{3}|[0-9a-f]{6})");
     private static final Pattern RGB = PyRegex.compile("rgba?\\((\\d+),(\\d+),(\\d+)(?:,[\\d.]+)?\\)");
 
