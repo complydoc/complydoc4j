@@ -247,13 +247,13 @@ public final class Scanner {
      * a card word right against the digits still names them.
      */
     private static final Pattern GLUED_CARD_WORD = PyRegex.compile(
-            "(?i)(?:card|cart[ãa]o|tarjeta|carte|karte)(?:[ ]?(?:number|no\\.?))?[ \\t]*[:#]?[ \\t]*$");
+            "(?i)(?:card|cart[ãa]o|tarjeta|carte|karte)(?:[ ]?(?:number|no\\.?))?[ \\t]*(?:[:#][ \\t]*)?$");
     /**
      * On an Indian invoice "PAN" is the Permanent Account Number, a tax identifier, not a card's
      * primary account number: {@code PAN: AAPFU0939F} names no card.
      */
     private static final Pattern IN_PAN_LABEL = PyRegex.compile(
-            "(?i)\\bpan\\b(?:[ \\t]*(?:no|number|#)\\.?)?[ \\t]*[:#-]?[ \\t]*"
+            "(?i)\\bpan\\b(?:[ \\t]*(?:no|number|#)\\.?)?[ \\t]*(?:[:#-][ \\t]*)?"
             + "(?-i:[A-Z]{3}[ABCFGHJLPT][A-Z]\\d{4}[A-Z])\\b");
     private static final Pattern UNSPACED_UK = PyRegex.compile("0\\d{9,10}");
     private static final Set<String> PHONES = Set.of("phone_number", "international_phone", "us_phone", "in_mobile", "pt_phone");

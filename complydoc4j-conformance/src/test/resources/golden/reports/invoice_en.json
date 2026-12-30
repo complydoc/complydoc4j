@@ -374,10 +374,10 @@
           }
         ],
         "batch_per_1000_usd": 0.178,
-        "display_name": "Claude Opus 5.5",
+        "display_name": "Claude Opus 5.6",
         "input_per_mtok_usd": 4.0,
         "max_input_tokens": 1000000,
-        "model_id": "claude-opus-5-5",
+        "model_id": "claude-opus-5-6",
         "price_source": "imported",
         "provider": "anthropic",
         "supports_vision": true,
@@ -422,10 +422,58 @@
           }
         ],
         "batch_per_1000_usd": 0.089,
-        "display_name": "Claude Sonnet 5.5",
+        "display_name": "Claude Sonnet 5.6",
         "input_per_mtok_usd": 2.0,
         "max_input_tokens": 1000000,
-        "model_id": "claude-sonnet-5-5",
+        "model_id": "claude-sonnet-5-6",
+        "price_source": "imported",
+        "provider": "anthropic",
+        "supports_vision": true,
+        "tokenizer": "o200k_basex1",
+        "vision_formula": "width_height_area"
+      },
+      {
+        "accepts_pdf": true,
+        "architectures": [
+          {
+            "annual_usd": null,
+            "documents_served": 0,
+            "documents_total": 1,
+            "folder_usd": null,
+            "key": "text_layer",
+            "label": "Text layer",
+            "note": "Only documents that already carry a text layer.",
+            "per_1000_usd": null,
+            "per_document_usd": null
+          },
+          {
+            "annual_usd": null,
+            "documents_served": 1,
+            "documents_total": 1,
+            "folder_usd": 0.000712,
+            "key": "text_ocr",
+            "label": "Text + local OCR",
+            "note": "Every document. Scans are read locally first, which costs nothing to send.",
+            "per_1000_usd": 0.712,
+            "per_document_usd": 0.000712
+          },
+          {
+            "annual_usd": null,
+            "documents_served": 0,
+            "documents_total": 1,
+            "folder_usd": null,
+            "key": "vision",
+            "label": "Vision",
+            "note": "Every document, sent as page images.",
+            "per_1000_usd": null,
+            "per_document_usd": null
+          }
+        ],
+        "batch_per_1000_usd": 0.356,
+        "display_name": "Claude Fable 5.2",
+        "input_per_mtok_usd": 8.0,
+        "max_input_tokens": 1000000,
+        "model_id": "claude-fable-5-2",
         "price_source": "imported",
         "provider": "anthropic",
         "supports_vision": true,
@@ -623,54 +671,6 @@
         "supports_vision": true,
         "tokenizer": "o200k_basex1",
         "vision_formula": "tiled_512"
-      },
-      {
-        "accepts_pdf": true,
-        "architectures": [
-          {
-            "annual_usd": null,
-            "documents_served": 0,
-            "documents_total": 1,
-            "folder_usd": null,
-            "key": "text_layer",
-            "label": "Text layer",
-            "note": "Only documents that already carry a text layer.",
-            "per_1000_usd": null,
-            "per_document_usd": null
-          },
-          {
-            "annual_usd": null,
-            "documents_served": 1,
-            "documents_total": 1,
-            "folder_usd": 0.000712,
-            "key": "text_ocr",
-            "label": "Text + local OCR",
-            "note": "Every document. Scans are read locally first, which costs nothing to send.",
-            "per_1000_usd": 0.712,
-            "per_document_usd": 0.000712
-          },
-          {
-            "annual_usd": null,
-            "documents_served": 0,
-            "documents_total": 1,
-            "folder_usd": null,
-            "key": "vision",
-            "label": "Vision",
-            "note": "Every document, sent as page images.",
-            "per_1000_usd": null,
-            "per_document_usd": null
-          }
-        ],
-        "batch_per_1000_usd": 0.356,
-        "display_name": "Claude Fable 5.2",
-        "input_per_mtok_usd": 8.0,
-        "max_input_tokens": 1000000,
-        "model_id": "claude-fable-5-2",
-        "price_source": "imported",
-        "provider": "anthropic",
-        "supports_vision": true,
-        "tokenizer": "o200k_basex1",
-        "vision_formula": "width_height_area"
       },
       {
         "accepts_pdf": false,
@@ -1441,6 +1441,54 @@
         "vision_formula": "tiled_512"
       },
       {
+        "accepts_pdf": false,
+        "architectures": [
+          {
+            "annual_usd": null,
+            "documents_served": 0,
+            "documents_total": 1,
+            "folder_usd": null,
+            "key": "text_layer",
+            "label": "Text layer",
+            "note": "Only documents that already carry a text layer.",
+            "per_1000_usd": null,
+            "per_document_usd": null
+          },
+          {
+            "annual_usd": null,
+            "documents_served": 1,
+            "documents_total": 1,
+            "folder_usd": 2.67e-05,
+            "key": "text_ocr",
+            "label": "Text + local OCR",
+            "note": "Every document. Scans are read locally first, which costs nothing to send.",
+            "per_1000_usd": 0.026699999999999998,
+            "per_document_usd": 2.67e-05
+          },
+          {
+            "annual_usd": null,
+            "documents_served": 0,
+            "documents_total": 1,
+            "folder_usd": null,
+            "key": "vision",
+            "label": "Vision",
+            "note": "Every document, sent as page images.",
+            "per_1000_usd": null,
+            "per_document_usd": null
+          }
+        ],
+        "batch_per_1000_usd": null,
+        "display_name": "Kimi K3.2 Flash",
+        "input_per_mtok_usd": 0.3,
+        "max_input_tokens": 1048576,
+        "model_id": "kimi-k3.2-flash",
+        "price_source": "imported",
+        "provider": "moonshot",
+        "supports_vision": true,
+        "tokenizer": "o200k_basex1",
+        "vision_formula": "tiled_512"
+      },
+      {
         "accepts_pdf": true,
         "architectures": [
           {
@@ -1477,7 +1525,7 @@
             "per_document_usd": null
           }
         ],
-        "batch_per_1000_usd": null,
+        "batch_per_1000_usd": 0.009345,
         "display_name": "Mistral 5 Flash",
         "input_per_mtok_usd": 0.21,
         "max_input_tokens": 1048576,
@@ -1525,7 +1573,7 @@
             "per_document_usd": null
           }
         ],
-        "batch_per_1000_usd": null,
+        "batch_per_1000_usd": 0.0046725,
         "display_name": "Mistral 5 Nano",
         "input_per_mtok_usd": 0.105,
         "max_input_tokens": 1048576,
@@ -1573,7 +1621,7 @@
             "per_document_usd": null
           }
         ],
-        "batch_per_1000_usd": null,
+        "batch_per_1000_usd": 0.031149999999999997,
         "display_name": "Mistral Large 4",
         "input_per_mtok_usd": 0.7,
         "max_input_tokens": 1048576,
@@ -1621,7 +1669,7 @@
             "per_document_usd": null
           }
         ],
-        "batch_per_1000_usd": null,
+        "batch_per_1000_usd": 0.06674999999999999,
         "display_name": "Mistral Medium 3.5",
         "input_per_mtok_usd": 1.5,
         "max_input_tokens": 262144,
@@ -1633,7 +1681,7 @@
         "vision_formula": "tiled_512"
       }
     ],
-    "prices_as_of": "2026-12-21",
+    "prices_as_of": "2026-12-30",
     "resolutions": [
       "low",
       "medium",
@@ -2254,7 +2302,7 @@
       "affected": [],
       "area": "Price provenance",
       "severity": "info",
-      "statement": "Prices are as of 2026-12-21, from the price table complydoc carries, refreshed each week from models.dev and litellm. A provider can change a price between refreshes."
+      "statement": "Prices are as of 2026-12-30, from the price table complydoc carries, refreshed each week from models.dev and litellm. A provider can change a price between refreshes."
     },
     {
       "affected": [
@@ -2284,8 +2332,10 @@
         "claude-opus-4-7",
         "claude-opus-4-8",
         "claude-opus-5",
+        "claude-opus-5-5",
         "claude-sonnet-4-6",
         "claude-sonnet-5",
+        "claude-sonnet-5-5",
         "codestral-2508",
         "codestral-latest",
         "deepseek-v4-1-flash-1017",
@@ -2389,13 +2439,14 @@
       ],
       "area": "Models not costed",
       "severity": "info",
-      "statement": "112 model entr(y/ies) in pricing.yaml carry no price and are switched off, so no cost was computed for them. complydoc does not invent prices; fill them in and set last_verified to include them."
+      "statement": "114 model entr(y/ies) in pricing.yaml carry no price and are switched off, so no cost was computed for them. complydoc does not invent prices; fill them in and set last_verified to include them."
     },
     {
       "affected": [
+        "Claude Fable 5.2",
         "Claude Haiku 5.5",
-        "Claude Opus 5.5",
-        "Claude Sonnet 5.5"
+        "Claude Opus 5.6",
+        "Claude Sonnet 5.6"
       ],
       "area": "Token counting",
       "severity": "info",
@@ -2424,14 +2475,6 @@
       "area": "Token counting",
       "severity": "info",
       "statement": "zai does not publish an offline tokenizer; token counts are approximated with the o200k_base encoding.\n"
-    },
-    {
-      "affected": [
-        "Claude Fable 5.2"
-      ],
-      "area": "Token counting",
-      "severity": "info",
-      "statement": "anthropic does not publish an offline tokenizer; token counts are approximated with the o200k_base encoding."
     },
     {
       "affected": [
@@ -2474,7 +2517,8 @@
     {
       "affected": [
         "Kimi K2.7 Code",
-        "Kimi K3.1 Pro"
+        "Kimi K3.1 Pro",
+        "Kimi K3.2 Flash"
       ],
       "area": "Token counting",
       "severity": "info",
@@ -2602,12 +2646,12 @@
       "readiness",
       "sensitive"
     ],
-    "config_digest": "1efc0cf3bdafe1ca",
+    "config_digest": "7a28e1ab03b02554",
     "config_dir": "<complydoc>/src/complydoc/config",
     "content_sent_to": [],
     "context": {
-      "branch": "feat/ai-visibility",
-      "commit": "9eb378e3b3b9e8f48f4622c67f855d474a12958b",
+      "branch": "fix/whitespace-slowdown",
+      "commit": "b3488ae20f7517f8aed67555340b8a447a364f72",
       "dirty": false,
       "repository": "github.com/complydoc/complydoc",
       "url": null,
@@ -2617,7 +2661,7 @@
     "duration_seconds": 0.0,
     "extracted_text_used": true,
     "extractor": "documents",
-    "finished_at": "2026-12-29T15:05:40+00:00",
+    "finished_at": "2026-12-30T16:43:13+00:00",
     "jobs": 1,
     "monthly_volume": null,
     "ner_available": false,
@@ -2633,10 +2677,10 @@
     "sample_size": null,
     "sampled_from": null,
     "schema_version": 28,
-    "started_at": "2026-12-29T15:05:40+00:00",
+    "started_at": "2026-12-30T16:43:13+00:00",
     "target": "documents",
     "timeout_seconds": null,
-    "tool_version": "0.8.13",
+    "tool_version": "0.8.15",
     "verify_model": null,
     "verify_scope": null
   },
@@ -2686,7 +2730,7 @@
       "pypdf": "6.21.4"
     },
     "name": "invoice_en",
-    "overhead_seconds": 0.095,
+    "overhead_seconds": 0.105,
     "scan": "patterns",
     "seconds": 0.0,
     "stages": [
@@ -2881,9 +2925,9 @@
           }
         ],
         "ids": [
-          "676e5eb9-9120-4e99-a020-a93de01705dd",
-          "605ba00c-ae70-46d3-bf89-443c4e90e915",
-          "77b9f893-39c8-42b4-8070-fbecda170732"
+          "dcf6d4bc-cdf6-4eea-b3c2-f29e27691236",
+          "5e9f7e18-953b-4d5c-a81e-d62aae53d9d7",
+          "8a8e6f7b-27da-425c-acee-f2765f57f275"
         ],
         "index": 1,
         "kind": "store",
