@@ -197,7 +197,13 @@ public final class VeilInstructionsMini implements AutoCloseable {
      * registered later replaces it, and {@code InstructionClassifiers.register(null)} turns it off.
      */
     public void register() {
-        InstructionClassifiers.register(classifier(ConfigLoader.shipped()));
+        registerClassifier();
+    }
+
+    InstructionClassifiers.Classifier registerClassifier() {
+        InstructionClassifiers.Classifier c = classifier(ConfigLoader.shipped());
+        InstructionClassifiers.register(c);
+        return c;
     }
 
     @Override

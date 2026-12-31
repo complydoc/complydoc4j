@@ -30,6 +30,11 @@ public final class InstructionClassifiers {
         CLASSIFIER.set(classifier);
     }
 
+    /** Removes the registered classifier only if it is still {@code expected}. */
+    public static boolean unregister(Classifier expected) {
+        return CLASSIFIER.compareAndSet(expected, null);
+    }
+
     public static Classifier registered() {
         return CLASSIFIER.get();
     }
