@@ -158,6 +158,7 @@ public final class TesseractOcr implements Ocr {
     }
 
     private static void destroyAndWait(Process process) {
+        process.descendants().forEach(ProcessHandle::destroyForcibly);
         process.destroyForcibly();
         try {
             process.waitFor(2, TimeUnit.SECONDS);
