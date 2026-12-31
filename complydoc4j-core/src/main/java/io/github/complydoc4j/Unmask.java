@@ -217,11 +217,7 @@ public final class Unmask {
             entry.put("decision", decision);
             entry.put("asker", asker);
             try {
-                if (path.getParent() != null) {
-                    Files.createDirectories(path.getParent());
-                }
-                Files.writeString(path, line(entry) + "\n", StandardCharsets.UTF_8, StandardOpenOption.CREATE,
-                        StandardOpenOption.APPEND);
+                Governance.appendPrivateLine(path, line(entry) + "\n");
             } catch (IOException e) {
                 throw new UncheckedIOException(e);
             }

@@ -59,6 +59,11 @@ public final class Detectors {
         REGISTERED.remove(id);
     }
 
+    /** Removes the detector under {@code id} only if it is still {@code expected}. */
+    public static boolean unregister(String id, Detector expected) {
+        return REGISTERED.remove(id, expected);
+    }
+
     /** Whether a detector is registered under {@code id}. */
     public static boolean isRegistered(String id) {
         return REGISTERED.containsKey(id);

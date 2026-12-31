@@ -1,12 +1,15 @@
 package io.github.complydoc4j.read;
 
 import io.github.complydoc4j.text.Py;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * OCR through the system {@code tesseract} binary, matching complydoc's zero-native-dependency
@@ -14,16 +17,26 @@ import java.util.concurrent.TimeUnit;
  */
 public final class TesseractOcr implements Ocr {
 
-    private static final long PROBE_TIMEOUT_SECONDS = 5;
-    private static final long READ_TIMEOUT_SECONDS = 60;
+    private static final long PROBE_TIMEOUT_MILLIS = TimeUnit.SECONDS.toMillis(5);
+    private static final long READ_TIMEOUT_MILLIS = TimeUnit.SECONDS.toMillis(60);
+    private static final int MAX_STDOUT_BYTES = 32 * 1024 * 1024;
+    private static final int MAX_STDERR_BYTES = 1024 * 1024;
 
     private final String binary;
     private final String language;
+    private final long probeTimeoutMillis;
+    private final long readTimeoutMillis;
     private volatile Boolean available;
 
     public TesseractOcr(String binary, String language) {
+        this(binary, language, PROBE_TIMEOUT_MILLIS, READ_TIMEOUT_MILLIS);
+    }
+
+    TesseractOcr(String binary, String language, long probeTimeoutMillis, long readTimeoutMillis) {
         this.binary = (binary == null || binary.isBlank()) ? "tesseract" : binary;
         this.language = (language == null || language.isBlank()) ? null : language.strip();
+        this.probeTimeoutMillis = probeTimeoutMillis;
+        this.readTimeoutMillis = readTimeoutMillis;
     }
 
     @Override
@@ -44,16 +57,11 @@ public final class TesseractOcr implements Ocr {
 
     private boolean probe() {
         try {
-            Process process = new ProcessBuilder(binary, "--version")
-                    .redirectErrorStream(true)
-                    .start();
-            process.getInputStream().readAllBytes();
-            boolean finished = process.waitFor(PROBE_TIMEOUT_SECONDS, TimeUnit.SECONDS);
-            if (!finished) {
-                process.destroyForcibly();
-                return false;
-            }
-            return process.exitValue() == 0;
+            ProcessResult result = runProcess(
+                    new ProcessBuilder(binary, "--version").redirectErrorStream(true),
+                    probeTimeoutMillis,
+                    true);
+            return !result.timedOut && result.exitCode == 0;
         } catch (IOException e) {
             return false;
         } catch (InterruptedException e) {
@@ -75,24 +83,97 @@ public final class TesseractOcr implements Ocr {
             command.add("-l");
             command.add(language);
         }
-        Process process = new ProcessBuilder(command).start();
-        byte[] stdout = process.getInputStream().readAllBytes();
-        byte[] stderr = process.getErrorStream().readAllBytes();
+        ProcessResult result;
         try {
-            if (!process.waitFor(READ_TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
-                process.destroyForcibly();
-                throw new IOException("tesseract timed out after " + READ_TIMEOUT_SECONDS + "s on " + imagePath);
-            }
+            result = runProcess(new ProcessBuilder(command), readTimeoutMillis, false);
         } catch (InterruptedException e) {
-            process.destroyForcibly();
             Thread.currentThread().interrupt();
             throw new IOException("interrupted while running tesseract", e);
         }
-        if (process.exitValue() != 0) {
-            String message = new String(stderr, StandardCharsets.UTF_8).strip();
-            throw new IOException("tesseract exited with " + process.exitValue()
+        if (result.timedOut) {
+            throw new IOException("tesseract timed out after " + readTimeoutMillis + "ms on " + imagePath);
+        }
+        if (result.exitCode != 0) {
+            String message = new String(result.stderr, StandardCharsets.UTF_8).strip();
+            throw new IOException("tesseract exited with " + result.exitCode
                     + (message.isEmpty() ? "" : ": " + message));
         }
-        return Py.rstrip(new String(stdout, StandardCharsets.UTF_8).replace("\r\n", "\n"));
+        return Py.rstrip(new String(result.stdout, StandardCharsets.UTF_8).replace("\r\n", "\n"));
+    }
+
+    private record ProcessResult(boolean timedOut, int exitCode, byte[] stdout, byte[] stderr) {}
+
+    private static ProcessResult runProcess(ProcessBuilder builder, long timeoutMillis, boolean mergedStderr)
+            throws IOException, InterruptedException {
+        Process process = builder.start();
+        AtomicReference<byte[]> outRef = new AtomicReference<>(new byte[0]);
+        AtomicReference<byte[]> errRef = new AtomicReference<>(new byte[0]);
+        Thread outThread = startDrainThread(process.getInputStream(), MAX_STDOUT_BYTES, outRef);
+        Thread errThread = mergedStderr
+                ? null
+                : startDrainThread(process.getErrorStream(), MAX_STDERR_BYTES, errRef);
+        try {
+            boolean finished = process.waitFor(timeoutMillis, TimeUnit.MILLISECONDS);
+            if (!finished) {
+                destroyAndWait(process);
+                joinQuietly(outThread);
+                joinQuietly(errThread);
+                return new ProcessResult(true, -1, outRef.get(), errRef.get());
+            }
+            joinQuietly(outThread);
+            joinQuietly(errThread);
+            return new ProcessResult(false, process.exitValue(), outRef.get(), errRef.get());
+        } catch (InterruptedException e) {
+            destroyAndWait(process);
+            joinQuietly(outThread);
+            joinQuietly(errThread);
+            throw e;
+        }
+    }
+
+    private static Thread startDrainThread(InputStream stream, int maxBytes, AtomicReference<byte[]> target) {
+        Thread thread = new Thread(() -> target.set(readBounded(stream, maxBytes)), "tesseract-drain");
+        thread.setDaemon(true);
+        thread.start();
+        return thread;
+    }
+
+    private static byte[] readBounded(InputStream stream, int maxBytes) {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        byte[] buf = new byte[8192];
+        int kept = 0;
+        try (InputStream in = stream) {
+            int n;
+            while ((n = in.read(buf)) != -1) {
+                if (kept < maxBytes) {
+                    int toWrite = Math.min(n, maxBytes - kept);
+                    out.write(buf, 0, toWrite);
+                    kept += toWrite;
+                }
+            }
+        } catch (IOException ignored) {
+            // Stream closed after forcible process termination.
+        }
+        return out.toByteArray();
+    }
+
+    private static void destroyAndWait(Process process) {
+        process.destroyForcibly();
+        try {
+            process.waitFor(2, TimeUnit.SECONDS);
+        } catch (InterruptedException ignored) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    private static void joinQuietly(Thread thread) {
+        if (thread == null) {
+            return;
+        }
+        try {
+            thread.join(2000);
+        } catch (InterruptedException ignored) {
+            Thread.currentThread().interrupt();
+        }
     }
 }
